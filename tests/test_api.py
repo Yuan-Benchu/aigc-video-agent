@@ -72,6 +72,37 @@ def test_paid_video_models_list_their_price_and_default_to_the_cheapest(client_w
     assert defaults["duration"] == 2
 
 
+def test_paid_image_models_tell_the_page_their_price_per_image(client_without_keys):
+    models = models_by_id(client_without_keys)
+
+    assert models["fake"]["yuan_per_image"] == 0
+    assert models["siliconflow-kolors"]["yuan_per_image"] == 0
+    assert models["siliconflow-z-image-turbo"]["yuan_per_image"] == 0.1
+    assert models["bailian-wan27-image-pro"]["yuan_per_image"] == 0.5
+    assert models["bailian-qwen-image-2"]["missing_settings"] == [
+        "BAILIAN_API_KEY",
+        "BAILIAN_WORKSPACE_ID",
+    ]
+
+
+def test_page_script_is_always_rechecked_so_the_price_on_the_button_is_never_stale(
+    client_without_keys,
+):
+    response = client_without_keys.get("/app.js")
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-cache"
+    assert "yuan_per_image" in response.text
+
+
+def test_the_first_usable_model_for_every_capability_is_free(client_without_keys):
+    """页面默认选每个能力下排在最前面的型号，它必须是不花钱的假接口。"""
+    models = client_without_keys.get("/api/meta").json()["models"]
+
+    assert models[0]["id"] == "fake"
+    assert models[0]["yuan_per_image"] == 0 and models[0]["yuan_per_second"] == {}
+
+
 def test_task_for_a_model_without_key_is_rejected_before_anything_is_sent(client_without_keys):
     response = client_without_keys.post(
         "/api/tasks",

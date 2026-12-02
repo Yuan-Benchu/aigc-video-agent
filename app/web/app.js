@@ -131,13 +131,16 @@ function collectParams() {
   return params;
 }
 
-// 按秒收费的型号：把这一次大约花多少钱直接写在按钮上，点之前就看得到。
+// 收费的型号：把这一次大约花多少钱直接写在按钮上，点之前就看得到。
+// 视频按「每秒单价 × 时长」算，图片按张算。
 function updateCost() {
+  const model = selectedModel();
   const params = collectParams();
-  const yuanPerSecond = selectedModel().yuan_per_second[params.resolution];
-  submitButton.textContent = yuanPerSecond === undefined
-    ? "生成"
-    : `生成（约 ${(yuanPerSecond * params.duration).toFixed(2)} 元）`;
+  const yuanPerSecond = model.yuan_per_second[params.resolution];
+  let yuan = null;
+  if (yuanPerSecond !== undefined) yuan = yuanPerSecond * params.duration;
+  else if (model.yuan_per_image > 0) yuan = model.yuan_per_image;
+  submitButton.textContent = yuan === null ? "生成" : `生成（约 ${yuan.toFixed(2)} 元）`;
 }
 
 form.addEventListener("submit", async (event) => {

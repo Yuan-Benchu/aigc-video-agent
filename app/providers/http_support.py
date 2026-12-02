@@ -70,6 +70,17 @@ async def download_bytes(client: httpx.AsyncClient, url: str) -> bytes:
     raise DownloadFailed(f"结果文件下载了 {DOWNLOAD_ATTEMPTS} 次都没成功：{last_error!r}")
 
 
+async def download_generated_image(client: httpx.AsyncClient, url: str) -> bytes:
+    """同步生图拿到链接后下载。下载不下来也不让任务系统重试。
+
+    图已经生成、钱已经算了，再提交一次就是再生成一张、再收一次钱。
+    """
+    try:
+        return await download_bytes(client, url)
+    except DownloadFailed as error:
+        raise ProviderError(ErrorKind.NETWORK, str(error), retryable=False) from error
+
+
 def response_json(response: httpx.Response) -> dict:
     """对方的返回不一定是 JSON 对象（有的出错时只回一句话），统一包成字典。"""
     try:

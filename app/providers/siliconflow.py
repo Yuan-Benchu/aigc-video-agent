@@ -1,14 +1,11 @@
-"""硅基流动的两个型号：Kolors（生图，免费）和 MiniMax H3（生视频，按秒收费）。
+"""硅基流动的 MiniMax H3（生视频，按秒收费），和这家几个型号共用的小工具。
 
-两个型号用同一个密钥，但调用方式不一样：
-- Kolors 是同步的：发一次请求，等几秒到几十秒，直接拿到图片链接。
-- MiniMax H3 是异步的：提交后只拿到一个编号 requestId，要拿编号反复去查，
-  查到「成功」才有视频链接。
+H3 是异步的：提交后只拿到一个编号 requestId，要拿编号反复去查，查到「成功」才有视频链接。
+视频链接只留一小时，所以拿到链接马上下载到本机。
 
-图片和视频的链接都只留一小时，所以拿到链接马上下载到本机。
+生图型号（Kolors、Z-Image、Qwen-Image）在 siliconflow_images.py，和 H3 用同一个密钥。
 
 接口文档：
-  https://api-docs.siliconflow.cn/docs/api/images-generations-post
   https://api-docs.siliconflow.cn/docs/api/video-submit-post
   https://api-docs.siliconflow.cn/docs/api/video-status-post
 """
@@ -28,8 +25,6 @@ from app.providers.base import (
 )
 from app.providers.http_support import (
     ASYNC_CALL_TIMEOUT_SECONDS,
-    SYNC_IMAGE_TIMEOUT_SECONDS,
-    DownloadFailed,
     download_bytes,
     error_preview,
     extension_from_url,
@@ -42,10 +37,6 @@ from app.providers.http_support import (
 from app.tasks.models import Capability, ErrorKind
 
 BASE_URL = "https://api.siliconflow.cn/v1"
-KOLORS_MODEL = "Kwai-Kolors/Kolors"
-KOLORS_IMAGE_SIZES = ("1024x1024", "960x1280", "768x1024", "720x1440", "720x1280")
-KOLORS_INFERENCE_STEPS = 20  # 文档里的默认值，明确写出来，换了默认值也不受影响
-KOLORS_GUIDANCE_SCALE = 7.5
 H3_MODEL = "MiniMaxAI/MiniMax-H3"
 H3_RESOLUTIONS = ("480p", "768p")
 H3_DURATIONS_SECONDS = (5, 10, 15)
@@ -72,11 +63,11 @@ VIDEO_STATES = {
 }
 
 
-def _auth_headers(api_key: str) -> dict:
+def auth_headers(api_key: str) -> dict:
     return {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
 
 
-def _error_from_response(response: httpx.Response) -> ProviderError:
+def error_from_response(response: httpx.Response) -> ProviderError:
     status = response.status_code
     if status in STATUS_MEANINGS:
         kind, retryable, meaning = STATUS_MEANINGS[status]
@@ -89,74 +80,13 @@ def _error_from_response(response: httpx.Response) -> ProviderError:
     )
 
 
-class KolorsImageProvider:
-    name = "siliconflow-kolors"
-    label = "Kolors（硅基流动，免费）"
-    capabilities = frozenset({Capability.TEXT_TO_IMAGE, Capability.IMAGE_TO_IMAGE})
-    cost_note = "免费"
-    yuan_per_second: dict[str, float] = {}
-
-    def __init__(self, api_key: str, transport: httpx.AsyncBaseTransport | None = None) -> None:
-        self._api_key = api_key
-        self._transport = transport
-
-    def supports_seed(self, capability: Capability) -> bool:
-        return True
-
-    def param_fields(self, capability: Capability) -> tuple[ParamField, ...]:
-        return (ParamField("image_size", "图片尺寸", KOLORS_IMAGE_SIZES, KOLORS_IMAGE_SIZES[0]),)
-
-    async def submit(self, request: GenerationRequest) -> SubmitOutcome:
-        body = {
-            "model": KOLORS_MODEL,
-            "prompt": request.prompt,
-            "image_size": request.params["image_size"],
-            "seed": request.seed,
-            "num_inference_steps": KOLORS_INFERENCE_STEPS,
-            "guidance_scale": KOLORS_GUIDANCE_SCALE,
-        }
-        logged_request = dict(body)
-        if request.input_image_path:
-            body["image"] = image_data_uri(request.input_image_path)
-            logged_request["image"] = image_placeholder(request.input_image_path)
-
-        async with new_client(self._transport, SYNC_IMAGE_TIMEOUT_SECONDS) as client:
-            response = await send_submit(
-                client, f"{BASE_URL}/images/generations", _auth_headers(self._api_key), body
-            )
-            if response.status_code != 200:
-                raise _error_from_response(response)
-            payload = response_json(response)
-            image_url = _first_url(payload.get("images"))
-            if image_url is None:
-                raise ProviderError(
-                    ErrorKind.PROVIDER, "对方说成功了，但返回里没有图片地址", retryable=False
-                )
-            try:
-                image_bytes = await download_bytes(client, image_url)
-            except DownloadFailed as error:
-                # 图已经生成了，再提交一次就是再生成一张，所以这里不让任务系统重试
-                raise ProviderError(ErrorKind.NETWORK, str(error), retryable=False) from error
-
-        return SubmitOutcome(
-            raw_request=logged_request,
-            raw_response=payload,
-            result_bytes=image_bytes,
-            result_extension=extension_from_url(image_url, default="png"),
-        )
-
-    async def query(self, provider_task_id: str) -> QueryOutcome:
-        raise ProviderError(
-            ErrorKind.PROGRAM, "Kolors 是同步接口，没有任务号可查", retryable=False
-        )
-
-
 class MiniMaxH3VideoProvider:
     name = "siliconflow-minimax-h3"
     label = "MiniMax H3（硅基流动，每秒 0.50 元）"
     capabilities = frozenset({Capability.TEXT_TO_VIDEO, Capability.IMAGE_TO_VIDEO})
     cost_note = "每秒 0.50 元。官方价格页只写了这一个价，480p 是不是同价没核实"
     yuan_per_second = {resolution: H3_YUAN_PER_SECOND for resolution in H3_RESOLUTIONS}
+    yuan_per_image = 0.0
 
     def __init__(self, api_key: str, transport: httpx.AsyncBaseTransport | None = None) -> None:
         self._api_key = api_key
@@ -192,13 +122,13 @@ class MiniMaxH3VideoProvider:
 
         async with new_client(self._transport, ASYNC_CALL_TIMEOUT_SECONDS) as client:
             response = await send_submit(
-                client, f"{BASE_URL}/video/submit", _auth_headers(self._api_key), body
+                client, f"{BASE_URL}/video/submit", auth_headers(self._api_key), body
             )
         if response.status_code == HTTP_GATEWAY_TIMEOUT:
             # 网关超时：请求可能已经到了后面的服务并开始计费，和「没等到回音」一样对待
             raise SubmitUncertainError("对方网关超时（HTTP 504），不知道任务建没建成")
         if response.status_code != 200:
-            raise _error_from_response(response)
+            raise error_from_response(response)
         payload = response_json(response)
         request_id = payload.get("requestId")
         if not isinstance(request_id, str) or not request_id:
@@ -213,12 +143,12 @@ class MiniMaxH3VideoProvider:
         async with new_client(self._transport, ASYNC_CALL_TIMEOUT_SECONDS) as client:
             response = await client.post(
                 f"{BASE_URL}/video/status",
-                headers=_auth_headers(self._api_key),
+                headers=auth_headers(self._api_key),
                 json={"requestId": provider_task_id},
             )
             if response.status_code != 200:
                 # 查询出错不代表生成失败。抛出去，任务系统会记一笔，下一轮再问
-                raise _error_from_response(response)
+                raise error_from_response(response)
             payload = response_json(response)
             state = VIDEO_STATES.get(payload.get("status"))
             if state is None:
@@ -238,7 +168,7 @@ class MiniMaxH3VideoProvider:
                 return QueryOutcome(state, payload)
 
             results = payload.get("results")
-            video_url = _first_url(results.get("videos") if isinstance(results, dict) else None)
+            video_url = first_url(results.get("videos") if isinstance(results, dict) else None)
             if video_url is None:
                 return QueryOutcome(
                     RemoteState.FAILED,
@@ -256,7 +186,7 @@ class MiniMaxH3VideoProvider:
         )
 
 
-def _first_url(items: object) -> str | None:
+def first_url(items: object) -> str | None:
     """从 [{"url": "..."}] 这种返回里取第一个地址。对方的返回不能默认可信，逐层检查。"""
     if not isinstance(items, list) or not items or not isinstance(items[0], dict):
         return None

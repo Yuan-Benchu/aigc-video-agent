@@ -30,6 +30,7 @@ class ScriptedProvider:
     capabilities = frozenset(Capability)
     cost_note = "免费"
     yuan_per_second: dict[str, float] = {}
+    yuan_per_image = 0.0
 
     def __init__(self, submit_script=(), query_script=(), seed_supported=True, fields=()):
         self.submit_script = list(submit_script)
