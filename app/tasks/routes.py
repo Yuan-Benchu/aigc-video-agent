@@ -70,6 +70,7 @@ def model_to_json(listing: ModelListing) -> dict:
         "missing_settings": list(listing.missing_settings),
         "cost_note": provider.cost_note,
         "yuan_per_second": provider.yuan_per_second,
+        "yuan_per_image": provider.yuan_per_image,
         "capabilities": [
             {
                 "value": capability.value,

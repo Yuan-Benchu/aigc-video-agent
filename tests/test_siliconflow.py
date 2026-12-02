@@ -12,7 +12,8 @@ import httpx
 import pytest
 
 from app.providers.base import ProviderError, RemoteState, SubmitUncertainError
-from app.providers.siliconflow import KolorsImageProvider, MiniMaxH3VideoProvider
+from app.providers.siliconflow import MiniMaxH3VideoProvider
+from app.providers.siliconflow_images import KOLORS, SiliconFlowImageProvider
 from app.tasks.models import Capability, ErrorKind
 from tests.provider_helpers import (
     RESULT_FILE_HOST,
@@ -46,7 +47,7 @@ def failing_server(status: int) -> RecordingServer:
 
 def test_kolors_sends_seed_and_every_parameter_explicitly():
     server = kolors_server()
-    provider = KolorsImageProvider(TEST_API_KEY, server.transport)
+    provider = SiliconFlowImageProvider(KOLORS, TEST_API_KEY, server.transport)
 
     outcome = asyncio.run(
         provider.submit(generation_request(Capability.TEXT_TO_IMAGE, KOLORS_PARAMS))
@@ -68,7 +69,7 @@ def test_kolors_sends_seed_and_every_parameter_explicitly():
 
 def test_kolors_never_leaks_the_key_into_records_or_the_download():
     server = kolors_server()
-    provider = KolorsImageProvider(TEST_API_KEY, server.transport)
+    provider = SiliconFlowImageProvider(KOLORS, TEST_API_KEY, server.transport)
 
     outcome = asyncio.run(
         provider.submit(generation_request(Capability.TEXT_TO_IMAGE, KOLORS_PARAMS))
@@ -81,7 +82,7 @@ def test_kolors_never_leaks_the_key_into_records_or_the_download():
 
 def test_kolors_image_to_image_sends_base64_but_records_a_short_placeholder(tmp_path):
     server = kolors_server()
-    provider = KolorsImageProvider(TEST_API_KEY, server.transport)
+    provider = SiliconFlowImageProvider(KOLORS, TEST_API_KEY, server.transport)
     image_path = write_small_image(tmp_path)
 
     outcome = asyncio.run(
@@ -104,7 +105,7 @@ def test_kolors_image_to_image_sends_base64_but_records_a_short_placeholder(tmp_
     ],
 )
 def test_kolors_classifies_http_errors(status, kind, retryable):
-    provider = KolorsImageProvider(TEST_API_KEY, failing_server(status).transport)
+    provider = SiliconFlowImageProvider(KOLORS, TEST_API_KEY, failing_server(status).transport)
 
     with pytest.raises(ProviderError) as caught:
         asyncio.run(provider.submit(generation_request(Capability.TEXT_TO_IMAGE, KOLORS_PARAMS)))
@@ -117,7 +118,7 @@ def test_connection_never_established_is_safe_to_retry():
     def refuse(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("连不上")
 
-    provider = KolorsImageProvider(TEST_API_KEY, httpx.MockTransport(refuse))
+    provider = SiliconFlowImageProvider(KOLORS, TEST_API_KEY, httpx.MockTransport(refuse))
 
     with pytest.raises(ProviderError) as caught:
         asyncio.run(provider.submit(generation_request(Capability.TEXT_TO_IMAGE, KOLORS_PARAMS)))
@@ -138,7 +139,7 @@ def test_timeout_after_sending_is_uncertain_and_not_retryable():
 
 def test_kolors_does_not_regenerate_when_only_the_download_fails():
     server = kolors_server(download_status=500)
-    provider = KolorsImageProvider(TEST_API_KEY, server.transport)
+    provider = SiliconFlowImageProvider(KOLORS, TEST_API_KEY, server.transport)
 
     with pytest.raises(ProviderError) as caught:
         asyncio.run(provider.submit(generation_request(Capability.TEXT_TO_IMAGE, KOLORS_PARAMS)))

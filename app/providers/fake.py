@@ -91,6 +91,7 @@ class FakeProvider:
     capabilities = frozenset(Capability)
     cost_note = "免费，不联网"
     yuan_per_second: dict[str, float] = {}
+    yuan_per_image = 0.0
 
     def supports_seed(self, capability: Capability) -> bool:
         return True

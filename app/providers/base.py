@@ -90,7 +90,8 @@ class Provider(Protocol):
     label: str  # 页面上显示的名字
     capabilities: frozenset[Capability]
     cost_note: str  # 一句话说明价格
-    yuan_per_second: dict[str, float]  # 按清晰度的每秒单价；免费的型号留空
+    yuan_per_second: dict[str, float]  # 按清晰度的每秒单价；不按秒收费的型号留空
+    yuan_per_image: float  # 每张图的单价；免费或不按张收费的型号是 0
 
     def supports_seed(self, capability: Capability) -> bool:
         """这个能力的接口能不能指定 seed。不能的话页面要置灰并说明。"""

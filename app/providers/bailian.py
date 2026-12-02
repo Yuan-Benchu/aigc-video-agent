@@ -90,7 +90,12 @@ GONE_TASK_MESSAGES = {
 }
 
 
-def _classify(code: str, http_status: int) -> tuple[ErrorKind, bool, str]:
+def base_url_for(workspace_id: str) -> str:
+    """百炼的接口地址里带着业务空间编号（Workspace ID），北京地域。"""
+    return f"https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1"
+
+
+def classify_error(code: str, http_status: int) -> tuple[ErrorKind, bool, str]:
     for prefixes, kind, retryable, meaning in ERROR_CODE_RULES:
         if code.startswith(prefixes):
             return kind, retryable, meaning
@@ -99,12 +104,27 @@ def _classify(code: str, http_status: int) -> tuple[ErrorKind, bool, str]:
     return ErrorKind.PROGRAM, False, "请求被拒绝"
 
 
+def submit_error(payload: dict, http_status: int) -> Exception:
+    """提交被拒绝时该抛哪种错。生视频和生图的出错格式一样，共用这一个。"""
+    code = str(payload.get("code", ""))
+    if code == SERVER_TIMEOUT_CODE:
+        # 对方自己处理超时：任务可能已经建了，和「没等到回音」一样对待
+        return SubmitUncertainError("对方处理超时（RequestTimeOut），不知道生成了没有")
+    kind, retryable, meaning = classify_error(code, http_status)
+    return ProviderError(
+        kind,
+        f"{meaning}（{code or http_status}）：{payload.get('message', '')}",
+        retryable=retryable,
+    )
+
+
 class Wan3VideoProvider:
     name = "bailian-wan3-video"
     label = "万相 wan3.0（阿里百炼，480P 每秒 0.3 元）"
     capabilities = frozenset({Capability.TEXT_TO_VIDEO, Capability.IMAGE_TO_VIDEO})
     cost_note = "480P 每秒 0.3 元，720P 每秒 0.6 元。生成失败不收费"
     yuan_per_second = YUAN_PER_SECOND
+    yuan_per_image = 0.0
 
     def __init__(
         self,
@@ -113,7 +133,7 @@ class Wan3VideoProvider:
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self._api_key = api_key
-        self._base_url = f"https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1"
+        self._base_url = base_url_for(workspace_id)
         self._transport = transport
 
     def supports_seed(self, capability: Capability) -> bool:
@@ -170,16 +190,7 @@ class Wan3VideoProvider:
             )
         payload = response_json(response)
         if response.status_code != 200:
-            code = str(payload.get("code", ""))
-            if code == SERVER_TIMEOUT_CODE:
-                # 对方自己处理超时：任务可能已经建了，和「没等到回音」一样对待
-                raise SubmitUncertainError("对方处理超时（RequestTimeOut），不知道任务建没建成")
-            kind, retryable, meaning = _classify(code, response.status_code)
-            raise ProviderError(
-                kind,
-                f"{meaning}（{code or response.status_code}）：{payload.get('message', '')}",
-                retryable=retryable,
-            )
+            raise submit_error(payload, response.status_code)
 
         output = payload.get("output")
         task_id = output.get("task_id") if isinstance(output, dict) else None

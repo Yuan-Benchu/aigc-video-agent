@@ -12,9 +12,11 @@ from dataclasses import dataclass
 
 from app.config import Settings
 from app.providers.bailian import Wan3VideoProvider
+from app.providers.bailian_images import BAILIAN_IMAGE_SPECS, BailianImageProvider
 from app.providers.base import Provider
 from app.providers.fake import FakeProvider
-from app.providers.siliconflow import KolorsImageProvider, MiniMaxH3VideoProvider
+from app.providers.siliconflow import MiniMaxH3VideoProvider
+from app.providers.siliconflow_images import SILICONFLOW_IMAGE_SPECS, SiliconFlowImageProvider
 
 SILICONFLOW_KEY_SETTING = "SILICONFLOW_API_KEY"
 BAILIAN_KEY_SETTING = "BAILIAN_API_KEY"
@@ -43,12 +45,18 @@ def build_model_listings(settings: Settings) -> list[ModelListing]:
             BAILIAN_WORKSPACE_SETTING: settings.bailian_workspace_id,
         }
     )
+    siliconflow_key = settings.siliconflow_api_key
+    bailian_key, workspace_id = settings.bailian_api_key, settings.bailian_workspace_id
+    siliconflow_images = [
+        SiliconFlowImageProvider(spec, siliconflow_key) for spec in SILICONFLOW_IMAGE_SPECS
+    ]
+    bailian_images = [
+        BailianImageProvider(spec, bailian_key, workspace_id) for spec in BAILIAN_IMAGE_SPECS
+    ]
     return [
         ModelListing(FakeProvider()),
-        ModelListing(KolorsImageProvider(settings.siliconflow_api_key), siliconflow_missing),
-        ModelListing(MiniMaxH3VideoProvider(settings.siliconflow_api_key), siliconflow_missing),
-        ModelListing(
-            Wan3VideoProvider(settings.bailian_api_key, settings.bailian_workspace_id),
-            bailian_missing,
-        ),
+        *(ModelListing(provider, siliconflow_missing) for provider in siliconflow_images),
+        *(ModelListing(provider, bailian_missing) for provider in bailian_images),
+        ModelListing(MiniMaxH3VideoProvider(siliconflow_key), siliconflow_missing),
+        ModelListing(Wan3VideoProvider(bailian_key, workspace_id), bailian_missing),
     ]

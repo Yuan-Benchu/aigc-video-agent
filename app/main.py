@@ -24,6 +24,19 @@ WEB_DIR = Path(__file__).resolve().parent / "web"
 logger = logging.getLogger("aigc")
 
 
+class AlwaysFreshStaticFiles(StaticFiles):
+    """页面文件每次都先问一下后端「改过没有」，没改才用浏览器存的那份。
+
+    不这样的话，更新代码以后浏览器可能还在用旧的页面脚本：
+    新加的收费型号已经出现在列表里，按钮上却不显示这一次要花多少钱。
+    """
+
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 async def _poll_forever(service: TaskService, interval_seconds: float) -> None:
     while True:
         try:
@@ -78,5 +91,5 @@ def create_app(
     app.include_router(evaluation_router)
     settings.files_dir.mkdir(parents=True, exist_ok=True)
     app.mount("/files", StaticFiles(directory=settings.files_dir), name="files")
-    app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")
+    app.mount("/", AlwaysFreshStaticFiles(directory=WEB_DIR, html=True), name="web")
     return app
