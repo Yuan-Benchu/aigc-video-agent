@@ -104,6 +104,12 @@ pre.events {
 .evaluation td { padding: 2px 12px 2px 0; }
 .evaluation tr.failed td { color: var(--error); font-weight: 600; }
 
+dialog.ask { width: min(460px, 90vw); border: 1px solid #ccd; border-radius: 8px; padding: 18px; }
+dialog.ask::backdrop { background: rgba(0, 0, 0, 0.35); }
+dialog.ask label { margin-top: 0; font-weight: 400; }
+dialog.ask input { display: block; width: 100%; margin-top: 10px; }
+dialog.ask button { margin: 14px 8px 0 0; padding: 6px 14px; }
+
 @media (max-width: 760px) {
   main { grid-template-columns: 1fr; }
   .task { grid-template-columns: 1fr; }

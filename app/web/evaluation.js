@@ -16,11 +16,43 @@ function renderEvaluationButton(task, redraw) {
   return button;
 }
 
+// 弹一个小窗口问「画面里应该出现哪些字」。点取消或按 Esc 得到 null。
+// 不用浏览器自带的 prompt()：有的内嵌浏览器不支持它，点了按钮会没反应。
+// 小窗口挂在页面最外层，不在任务列表里，所以列表定时重画时不会把正在填的字冲掉。
+function askExpectedText() {
+  return new Promise((resolve) => {
+    const dialog = document.createElement("dialog");
+    dialog.className = "ask";
+    const form = document.createElement("form");
+    form.method = "dialog";
+    const label = document.createElement("label");
+    label.textContent = "画面里应该出现哪些字？多串用逗号隔开。"
+      + "没有字、或者想让它自动读输入图里的字，就留空直接点「开始评测」。";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.placeholder = "比如：赤壁，周瑜";
+    label.append(input);
+    const confirm = document.createElement("button");
+    confirm.value = "confirm";
+    confirm.textContent = "开始评测";
+    const cancel = document.createElement("button");
+    cancel.value = "cancel";
+    cancel.className = "secondary";
+    cancel.textContent = "取消";
+    form.append(label, confirm, cancel);
+    dialog.append(form);
+    dialog.addEventListener("close", () => {
+      resolve(dialog.returnValue === "confirm" ? input.value : null);
+      dialog.remove();
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+    input.focus();
+  });
+}
+
 async function runEvaluation(taskId, redraw) {
-  const expected = window.prompt(
-    "画面里应该出现哪些字？多串用逗号隔开。\n没有字、或者想让它自动读参考图里的字，就直接点确定。",
-    ""
-  );
+  const expected = await askExpectedText();
   if (expected === null) return; // 点了取消
   const body = new FormData();
   body.append("expected_text", expected);
