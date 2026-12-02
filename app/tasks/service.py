@@ -18,6 +18,7 @@ from pathlib import Path
 
 from app.providers.base import (
     GenerationRequest,
+    ParamField,
     Provider,
     ProviderError,
     RemoteState,
@@ -44,19 +45,42 @@ class InvalidTaskInput(ValueError):
     """用户填的内容不合要求。页面会把这句话原样显示出来。"""
 
 
+def _resolve_params(fields: tuple[ParamField, ...], given: dict) -> dict:
+    """把页面传来的参数对一遍：没传的用默认值，传了的必须是允许的选项。
+
+    清晰度、时长直接决定花多少钱，所以不认识的参数和选项以外的值一律拒绝，
+    不悄悄改成别的值。
+    """
+    known_names = {field.name for field in fields}
+    unknown_names = set(given) - known_names
+    if unknown_names:
+        raise InvalidTaskInput(f"这个型号没有这些参数：{sorted(unknown_names)}")
+    resolved = {}
+    for field in fields:
+        value = given.get(field.name, field.default)
+        if value not in field.options:
+            raise InvalidTaskInput(
+                f"{field.label}只能选 {list(field.options)}，收到的是 {value!r}"
+            )
+        # 存选项表里的那个值，不存页面传来的写法（比如 5.0 统一成 5）
+        resolved[field.name] = field.options[field.options.index(value)]
+    return resolved
+
+
 class TaskService:
     def __init__(
         self,
         store: TaskStore,
-        provider: Provider,
+        providers: dict[str, Provider],
         files_dir: Path,
         deadline_seconds: float,
         *,
         clock: Callable[[], float] = time.time,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ) -> None:
+        """providers：现在能用的型号，按型号编号查。没填密钥的型号不在里面。"""
         self._store = store
-        self._provider = provider
+        self._providers = providers
         self._files_dir = files_dir
         self._deadline_seconds = deadline_seconds
         self._clock = clock
@@ -66,6 +90,7 @@ class TaskService:
     def create_task(
         self,
         *,
+        model: str,
         capability: Capability,
         prompt: str,
         seed: int | None,
@@ -78,12 +103,18 @@ class TaskService:
         if existing:
             return existing, False
 
+        provider = self._providers.get(model)
+        if provider is None:
+            raise InvalidTaskInput(f"型号 {model} 现在不能用：没有这个型号，或者还没填它的密钥")
+        if capability not in provider.capabilities:
+            raise InvalidTaskInput(f"{provider.label} 不支持这个能力")
         if not prompt.strip():
             raise InvalidTaskInput("提示词不能为空")
         if capability.needs_input_image and input_image is None:
             raise InvalidTaskInput("图生图和图生视频需要先上传一张图")
         if seed is not None and not 0 <= seed <= MAX_SEED:
             raise InvalidTaskInput(f"seed 要在 0 到 {MAX_SEED} 之间")
+        resolved_params = _resolve_params(provider.param_fields(capability), params)
 
         task_id = uuid.uuid4().hex
         # seed 留空时自己抽一个并记下来，这样每次用了哪个 seed 都查得到
@@ -100,10 +131,10 @@ class TaskService:
             capability=capability,
             prompt=prompt.strip(),
             seed=chosen_seed,
-            seed_applied=self._provider.supports_seed(capability),
-            params=params,
+            seed_applied=provider.supports_seed(capability),
+            params=resolved_params,
             input_image_path=input_image_path,
-            provider=self._provider.name,
+            provider=provider.name,
             status=TaskStatus.CREATED,
             provider_task_id=None,
             result_path=None,
@@ -120,6 +151,16 @@ class TaskService:
 
     async def submit(self, task_id: str) -> None:
         task = self._require(task_id)
+        provider = self._providers.get(task.provider)
+        if provider is None:
+            self._finish(
+                task_id,
+                TaskStatus.FAILED,
+                {"reason": "型号不可用"},
+                error_kind=ErrorKind.PROGRAM,
+                error_message=f"型号 {task.provider} 现在不能用，多半是 .env 里的密钥被拿掉了。",
+            )
+            return
         request = GenerationRequest(
             capability=task.capability,
             prompt=task.prompt,
@@ -132,7 +173,7 @@ class TaskService:
         for attempt_number in range(1, len(RETRY_DELAYS_SECONDS) + 2):
             self._store.update(task_id, attempts=attempt_number)
             try:
-                outcome = await self._provider.submit(request)
+                outcome = await provider.submit(request)
             except SubmitUncertainError as error:
                 self._finish(
                     task_id,
@@ -213,8 +254,8 @@ class TaskService:
 
     async def _query_and_apply(self, task: Task) -> None:
         try:
-            outcome = await self._provider.query(task.provider_task_id)
-        except Exception as error:  # 查询失败不改状态，下一轮再问
+            outcome = await self._providers[task.provider].query(task.provider_task_id)
+        except Exception as error:  # 查询失败（包括型号的密钥被拿掉）不改状态，下一轮再问
             self._store.add_event(
                 task.id, self._clock(), task.status, {"query_error": repr(error)}
             )

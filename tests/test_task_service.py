@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from app.providers.base import (
+    ParamField,
     ProviderError,
     QueryOutcome,
     RemoteState,
@@ -25,16 +26,24 @@ class ScriptedProvider:
     """按剧本演出的模型接口：提交和查询各按预先排好的结果依次返回。"""
 
     name = "scripted"
+    label = "按剧本演出的型号"
+    capabilities = frozenset(Capability)
+    cost_note = "免费"
+    yuan_per_second: dict[str, float] = {}
 
-    def __init__(self, submit_script=(), query_script=(), seed_supported=True):
+    def __init__(self, submit_script=(), query_script=(), seed_supported=True, fields=()):
         self.submit_script = list(submit_script)
         self.query_script = list(query_script)
         self.seed_supported = seed_supported
+        self.fields = tuple(fields)
         self.submit_calls = 0
         self.query_calls = 0
 
     def supports_seed(self, capability):
         return self.seed_supported
+
+    def param_fields(self, capability):
+        return self.fields
 
     async def submit(self, request):
         self.submit_calls += 1
@@ -76,7 +85,7 @@ def build(tmp_path: Path, provider, clock=None):
 
     service = TaskService(
         store,
-        provider,
+        {provider.name: provider},
         tmp_path / "files",
         DEADLINE_SECONDS,
         clock=clock or FakeClock(),
@@ -87,6 +96,7 @@ def build(tmp_path: Path, provider, clock=None):
 
 def new_task(service, capability=Capability.TEXT_TO_IMAGE, request_id="req-1", **overrides):
     arguments = dict(
+        model=ScriptedProvider.name,
         capability=capability,
         prompt="一只猫",
         seed=42,
@@ -131,6 +141,49 @@ def test_invalid_input_is_rejected(tmp_path, overrides, message):
     _, service, _ = build(tmp_path, ScriptedProvider())
     with pytest.raises(InvalidTaskInput, match=message):
         new_task(service, **overrides)
+
+
+def test_unknown_or_unconfigured_model_is_rejected(tmp_path):
+    _, service, _ = build(tmp_path, ScriptedProvider())
+    with pytest.raises(InvalidTaskInput, match="不能用"):
+        new_task(service, model="没填密钥的型号")
+
+
+RESOLUTION_AND_DURATION = (
+    ParamField("resolution", "清晰度", ("480P", "720P"), "480P"),
+    ParamField("duration", "时长（秒）", (2, 5), 2),
+)
+
+
+def test_missing_params_fall_back_to_the_cheapest_defaults(tmp_path):
+    _, service, _ = build(tmp_path, ScriptedProvider(fields=RESOLUTION_AND_DURATION))
+    task, _ = new_task(service, params={"duration": 5})
+    assert task.params == {"resolution": "480P", "duration": 5}
+
+
+@pytest.mark.parametrize(
+    "params, message",
+    [
+        ({"resolution": "1080P"}, "清晰度只能选"),
+        ({"duration": 30}, "时长"),
+        ({"fps": 60}, "没有这些参数"),
+    ],
+)
+def test_params_outside_the_allowed_options_are_rejected(tmp_path, params, message):
+    _, service, _ = build(tmp_path, ScriptedProvider(fields=RESOLUTION_AND_DURATION))
+    with pytest.raises(InvalidTaskInput, match=message):
+        new_task(service, params=params)
+
+
+def test_task_fails_clearly_when_its_model_is_no_longer_configured(tmp_path):
+    store, service, _ = build(tmp_path, ScriptedProvider())
+    task, _ = new_task(service)
+    # 模拟：任务建好后后端重启，而这时 .env 里的密钥已经被拿掉，这个型号不在可用清单里了
+    restarted = TaskService(store, {}, tmp_path / "files", DEADLINE_SECONDS)
+    asyncio.run(restarted.submit(task.id))
+    saved = store.get(task.id)
+    assert saved.status is TaskStatus.FAILED
+    assert saved.error_kind is ErrorKind.PROGRAM
 
 
 def test_sync_image_succeeds_and_file_is_saved(tmp_path):

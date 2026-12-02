@@ -11,16 +11,20 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.config import PROJECT_ROOT, load_settings  # noqa: E402
+from app.providers.catalog import build_model_listings  # noqa: E402
 
 
 def main() -> None:
     env_file = PROJECT_ROOT / ".env"
     settings = load_settings()
-    print(f".env 文件：{'有' if env_file.exists() else '没有（会用默认值，模型接口是 fake）'}")
-    print(f"模型接口：{settings.provider_name}")
+    print(f".env 文件：{'有' if env_file.exists() else '没有（只能用不花钱的假接口）'}")
     print(f"数据目录：{settings.data_dir}")
     print(f"轮询间隔：{settings.poll_interval_seconds} 秒")
     print(f"任务期限：{settings.task_deadline_seconds} 秒")
+    print("型号：")
+    for listing in build_model_listings(settings):
+        state = "能用" if listing.available else f"还没填 {'、'.join(listing.missing_settings)}"
+        print(f"  {listing.provider.label}：{state}")
 
 
 if __name__ == "__main__":

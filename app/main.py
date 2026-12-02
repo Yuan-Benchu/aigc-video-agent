@@ -1,4 +1,4 @@
-"""后端入口：把配置、数据库、模型接口、任务规则、页面拼在一起。
+"""后端入口：把配置、数据库、型号清单、任务规则、页面拼在一起。
 
 启动命令见 README。
 """
@@ -14,20 +14,13 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.config import Settings, load_settings
-from app.providers.base import Provider
-from app.providers.fake import FakeProvider
+from app.providers.catalog import ModelListing, build_model_listings
 from app.tasks.routes import router as tasks_router
 from app.tasks.service import TaskService
 from app.tasks.store import TaskStore
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
 logger = logging.getLogger("aigc")
-
-
-def build_provider(name: str) -> Provider:
-    if name == "fake":
-        return FakeProvider()
-    raise ValueError(f"还没有接入这家模型接口：{name}。现在可用：fake")
 
 
 async def _poll_forever(service: TaskService, interval_seconds: float) -> None:
@@ -39,19 +32,26 @@ async def _poll_forever(service: TaskService, interval_seconds: float) -> None:
         await asyncio.sleep(interval_seconds)
 
 
-def create_app(settings: Settings | None = None, provider: Provider | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, model_listings: list[ModelListing] | None = None
+) -> FastAPI:
     settings = settings or load_settings()
-    provider = provider or build_provider(settings.provider_name)
+    model_listings = model_listings or build_model_listings(settings)
+    usable_providers = {
+        listing.provider.name: listing.provider
+        for listing in model_listings
+        if listing.available
+    }
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         store = TaskStore(settings.database_path)
         service = TaskService(
-            store, provider, settings.files_dir, settings.task_deadline_seconds
+            store, usable_providers, settings.files_dir, settings.task_deadline_seconds
         )
         app.state.task_store = store
         app.state.task_service = service
-        app.state.provider = provider
+        app.state.model_listings = model_listings
         app.state.background_jobs = set()
 
         # 重启恢复：上次没走完的任务，按规则各归各位

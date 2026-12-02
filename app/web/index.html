@@ -9,7 +9,7 @@
 <body>
   <header>
     <h1>AIGC 生图生视频平台</h1>
-    <p class="muted">当前模型接口：<span id="provider-name">…</span></p>
+    <p class="muted">现在能用的型号：<span id="usable-models">…</span></p>
   </header>
 
   <main>
@@ -19,6 +19,12 @@
         <fieldset id="capability-options">
           <legend>能力</legend>
         </fieldset>
+
+        <label for="model">型号</label>
+        <select id="model"></select>
+        <p id="model-note" class="muted"></p>
+
+        <div id="param-fields"></div>
 
         <label for="prompt">提示词（prompt）</label>
         <textarea id="prompt" rows="4" required placeholder="写下你想生成的画面"></textarea>

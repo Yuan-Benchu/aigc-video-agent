@@ -1,5 +1,5 @@
 // 页面脚本。页面只跟自己的后端说话，一共用到这几个接口：
-//   GET  /api/meta               读取四个能力、各自支不支持 seed
+//   GET  /api/meta               读取四个能力、有哪些型号、每个型号的参数和价格
 //   POST /api/tasks              新建任务（唯一会触发生成的请求）
 //   GET  /api/tasks              任务列表（定时查询用）
 //   GET  /api/tasks/{id}         单个任务和它的状态记录
@@ -26,14 +26,22 @@ const formMessage = document.getElementById("form-message");
 const liveStatus = document.getElementById("live-status");
 const taskList = document.getElementById("task-list");
 
+const modelSelect = document.getElementById("model");
+const paramFields = document.getElementById("param-fields");
+
 let capabilities = [];
+let models = [];
 let pendingRequestId = null; // 一次点击对应一个编号；提交失败后重试沿用同一个，后端就不会建两条
 let openEventsTaskId = null;
 
 async function loadMeta() {
   const meta = await (await fetch("/api/meta")).json();
   capabilities = meta.capabilities;
-  document.getElementById("provider-name").textContent = meta.provider;
+  models = meta.models;
+  document.getElementById("usable-models").textContent = models
+    .filter((model) => model.available)
+    .map((model) => model.label)
+    .join("、");
   const options = document.getElementById("capability-options");
   capabilities.forEach((capability, index) => {
     const label = document.createElement("label");
@@ -46,6 +54,7 @@ async function loadMeta() {
     label.append(radio, " " + CAPABILITY_LABELS[capability.value]);
     options.append(label);
   });
+  modelSelect.addEventListener("change", applyModel);
   applyCapability();
 }
 
@@ -54,13 +63,80 @@ function selectedCapability() {
   return capabilities.find((capability) => capability.value === value);
 }
 
+function selectedModel() {
+  return models.find((model) => model.id === modelSelect.value);
+}
+
+// 选中的型号在选中的能力下的设置：支不支持 seed、能选哪些参数
+function selectedModelCapability() {
+  return selectedModel().capabilities.find((item) => item.value === selectedCapability().value);
+}
+
+// 换了能力：只列出支持这个能力的型号。没填密钥的型号也列出来，但不能选。
 function applyCapability() {
   const capability = selectedCapability();
   document.getElementById("image-field").hidden = !capability.needs_input_image;
-  seedInput.disabled = !capability.supports_seed;
-  document.getElementById("seed-note").textContent = capability.supports_seed
+  const candidates = models.filter((model) =>
+    model.capabilities.some((item) => item.value === capability.value));
+  modelSelect.replaceChildren(...candidates.map((model) => {
+    const option = document.createElement("option");
+    option.value = model.id;
+    option.disabled = !model.available;
+    option.textContent = model.available
+      ? model.label
+      : `${model.label}（.env 里还没填 ${model.missing_settings.join("、")}）`;
+    return option;
+  }));
+  modelSelect.value = candidates.find((model) => model.available).id;
+  applyModel();
+}
+
+// 换了型号：seed 能不能填、有哪些参数可选、怎么收费，都跟着型号变。
+function applyModel() {
+  const modelCapability = selectedModelCapability();
+  seedInput.disabled = !modelCapability.supports_seed;
+  document.getElementById("seed-note").textContent = modelCapability.supports_seed
     ? ""
-    : "这个能力的模型接口不支持指定 seed，所以这里不能填。";
+    : "这个型号的接口不支持指定 seed，所以这里不能填。";
+  document.getElementById("model-note").textContent = `价格：${selectedModel().cost_note}`;
+  paramFields.replaceChildren(...modelCapability.params.flatMap(renderParamField));
+  updateCost();
+}
+
+function renderParamField(field) {
+  const label = document.createElement("label");
+  label.htmlFor = `param-${field.name}`;
+  label.textContent = field.label;
+  const select = document.createElement("select");
+  select.id = `param-${field.name}`;
+  select.name = field.name;
+  field.options.forEach((value) => {
+    const option = document.createElement("option");
+    option.textContent = value;
+    option.selected = value === field.default;
+    select.append(option);
+  });
+  select.addEventListener("change", updateCost);
+  return [label, select];
+}
+
+// 下拉框里的值都是文字。这里按位置取回接口给的原值，时长这类数字就还是数字。
+function collectParams() {
+  const params = {};
+  selectedModelCapability().params.forEach((field) => {
+    const select = document.getElementById(`param-${field.name}`);
+    params[field.name] = field.options[select.selectedIndex];
+  });
+  return params;
+}
+
+// 按秒收费的型号：把这一次大约花多少钱直接写在按钮上，点之前就看得到。
+function updateCost() {
+  const params = collectParams();
+  const yuanPerSecond = selectedModel().yuan_per_second[params.resolution];
+  submitButton.textContent = yuanPerSecond === undefined
+    ? "生成"
+    : `生成（约 ${(yuanPerSecond * params.duration).toFixed(2)} 元）`;
 }
 
 form.addEventListener("submit", async (event) => {
@@ -70,7 +146,9 @@ form.addEventListener("submit", async (event) => {
   pendingRequestId = pendingRequestId || crypto.randomUUID();
 
   const body = new FormData();
+  body.append("model", modelSelect.value);
   body.append("capability", selectedCapability().value);
+  body.append("params", JSON.stringify(collectParams()));
   body.append("prompt", document.getElementById("prompt").value);
   body.append("seed", seedInput.disabled ? "" : seedInput.value);
   body.append("request_id", pendingRequestId);
@@ -158,7 +236,11 @@ function renderDetails(task) {
   status.textContent = STATUS_LABELS[task.status] || task.status;
   const seedText = task.seed_applied ? `seed ${task.seed}` : "seed 未生效（接口不支持）";
   const elapsed = task.elapsed_seconds === null ? "" : ` · 耗时 ${task.elapsed_seconds} 秒`;
-  facts.append(status, ` · ${CAPABILITY_LABELS[task.capability]} · ${seedText}${elapsed} · 提交 ${task.attempts} 次`);
+  const usedModel = models.find((model) => model.id === task.provider);
+  const modelText = usedModel ? usedModel.label : task.provider;
+  const paramValues = Object.values(task.params);
+  const paramsText = paramValues.length ? ` · ${paramValues.join(" / ")}` : "";
+  facts.append(status, ` · ${CAPABILITY_LABELS[task.capability]} · ${modelText}${paramsText} · ${seedText}${elapsed} · 提交 ${task.attempts} 次`);
 
   details.append(prompt, facts);
 
