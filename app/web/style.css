@@ -40,7 +40,7 @@ label, legend { display: block; margin: 14px 0 6px; font-weight: 600; font-size:
 fieldset { border: 0; padding: 0; margin: 0; }
 fieldset label { display: inline-block; font-weight: 400; margin: 0 14px 6px 0; }
 
-textarea, input[type="number"], input[type="file"] {
+textarea, select, input[type="number"], input[type="file"] {
   width: 100%;
   padding: 8px;
   border: 1px solid var(--line);

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -16,10 +16,13 @@ DEFAULT_TASK_DEADLINE_SECONDS = 1800.0
 
 @dataclass(frozen=True)
 class Settings:
-    provider_name: str
     data_dir: Path
     poll_interval_seconds: float
     task_deadline_seconds: float
+    # repr=False：万一有人把配置打印进日志，密钥也不会跟着出来
+    siliconflow_api_key: str = field(default="", repr=False)
+    bailian_api_key: str = field(default="", repr=False)
+    bailian_workspace_id: str = field(default="", repr=False)
 
     @property
     def database_path(self) -> Path:
@@ -34,7 +37,6 @@ def load_settings() -> Settings:
     load_dotenv(PROJECT_ROOT / ".env")
     data_dir = Path(os.getenv("DATA_DIR", PROJECT_ROOT / "data"))
     return Settings(
-        provider_name=os.getenv("PROVIDER", "fake"),
         data_dir=data_dir,
         poll_interval_seconds=float(
             os.getenv("POLL_INTERVAL_SECONDS", DEFAULT_POLL_INTERVAL_SECONDS)
@@ -42,4 +44,7 @@ def load_settings() -> Settings:
         task_deadline_seconds=float(
             os.getenv("TASK_DEADLINE_SECONDS", DEFAULT_TASK_DEADLINE_SECONDS)
         ),
+        siliconflow_api_key=os.getenv("SILICONFLOW_API_KEY", "").strip(),
+        bailian_api_key=os.getenv("BAILIAN_API_KEY", "").strip(),
+        bailian_workspace_id=os.getenv("BAILIAN_WORKSPACE_ID", "").strip(),
     )

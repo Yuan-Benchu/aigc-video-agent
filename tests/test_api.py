@@ -1,0 +1,112 @@
+"""从页面的角度测一遍后端接口：型号清单、选型号建任务、没填密钥的型号被拒绝。
+
+用 FastAPI 自带的测试客户端，后端在测试进程里跑，不占端口、不联网。
+"""
+
+from __future__ import annotations
+
+import time
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.config import Settings
+from app.main import create_app
+
+WAIT_FOR_TASK_SECONDS = 5.0
+
+
+def settings_for(tmp_path: Path, **keys: str) -> Settings:
+    return Settings(
+        data_dir=tmp_path, poll_interval_seconds=0.1, task_deadline_seconds=60.0, **keys
+    )
+
+
+@pytest.fixture
+def client_without_keys(tmp_path):
+    with TestClient(create_app(settings_for(tmp_path))) as client:
+        yield client
+
+
+def models_by_id(client: TestClient) -> dict:
+    return {model["id"]: model for model in client.get("/api/meta").json()["models"]}
+
+
+def test_without_keys_only_the_fake_model_is_usable(client_without_keys):
+    models = models_by_id(client_without_keys)
+
+    assert models["fake"]["available"] is True
+    assert models["siliconflow-kolors"]["missing_settings"] == ["SILICONFLOW_API_KEY"]
+    assert models["siliconflow-minimax-h3"]["available"] is False
+    assert models["bailian-wan3-video"]["missing_settings"] == [
+        "BAILIAN_API_KEY",
+        "BAILIAN_WORKSPACE_ID",
+    ]
+
+
+def test_filled_keys_make_the_real_models_usable(tmp_path):
+    settings = settings_for(
+        tmp_path,
+        siliconflow_api_key="k1",
+        bailian_api_key="k2",
+        bailian_workspace_id="ws",
+    )
+    with TestClient(create_app(settings)) as client:
+        assert all(model["available"] for model in models_by_id(client).values())
+
+
+def test_meta_never_contains_a_key(tmp_path):
+    settings = settings_for(tmp_path, siliconflow_api_key="secret-value-123")
+    with TestClient(create_app(settings)) as client:
+        assert "secret-value-123" not in client.get("/api/meta").text
+
+
+def test_paid_video_models_list_their_price_and_default_to_the_cheapest(client_without_keys):
+    wan = models_by_id(client_without_keys)["bailian-wan3-video"]
+    text_to_video = next(item for item in wan["capabilities"] if item["value"] == "t2v")
+    defaults = {field["name"]: field["default"] for field in text_to_video["params"]}
+
+    assert wan["yuan_per_second"] == {"480P": 0.3, "720P": 0.6}
+    assert defaults["resolution"] == "480P"
+    assert defaults["duration"] == 2
+
+
+def test_task_for_a_model_without_key_is_rejected_before_anything_is_sent(client_without_keys):
+    response = client_without_keys.post(
+        "/api/tasks",
+        data={
+            "model": "bailian-wan3-video",
+            "capability": "t2v",
+            "prompt": "一只猫",
+            "request_id": "req-no-key",
+        },
+    )
+
+    assert response.status_code == 400
+    assert "不能用" in response.json()["detail"]
+    assert client_without_keys.get("/api/tasks").json()["tasks"] == []
+
+
+def test_fake_model_generates_an_image_end_to_end(client_without_keys):
+    created = client_without_keys.post(
+        "/api/tasks",
+        data={
+            "model": "fake",
+            "capability": "t2i",
+            "prompt": "一只猫",
+            "seed": "7",
+            "request_id": "req-fake",
+        },
+    ).json()
+    task_id = created["task"]["id"]
+
+    deadline = time.monotonic() + WAIT_FOR_TASK_SECONDS
+    task = created["task"]
+    while task["status"] != "succeeded" and time.monotonic() < deadline:
+        time.sleep(0.05)
+        task = client_without_keys.get(f"/api/tasks/{task_id}").json()["task"]
+
+    assert task["status"] == "succeeded"
+    assert task["provider"] == "fake"
+    assert client_without_keys.get(task["result_url"]).status_code == 200

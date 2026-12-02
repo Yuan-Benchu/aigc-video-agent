@@ -1,7 +1,7 @@
 """模型接口的统一形状。
 
-后端只认这里定义的几个方法。换一家模型接口，只需要新写一个实现这些方法的文件，
-任务系统和页面都不用动。
+后端只认这里定义的几个属性和方法。每个「型号」是一个实现了它们的类，
+新接一个型号只需要新写一个类，任务系统和页面都不用动。
 """
 
 from __future__ import annotations
@@ -22,6 +22,19 @@ class GenerationRequest:
     input_image_path: str | None
 
 
+@dataclass(frozen=True)
+class ParamField:
+    """页面上的一个下拉选项，比如清晰度、时长。
+
+    只允许从 options 里选：清晰度和时长直接决定花多少钱，不能让页面随便填。
+    """
+
+    name: str
+    label: str
+    options: tuple[str | int, ...]
+    default: str | int
+
+
 class RemoteState(str, Enum):
     QUEUED = "queued"
     RUNNING = "running"
@@ -35,6 +48,8 @@ class SubmitOutcome:
 
     同步接口（多数生图）：一次请求就拿到结果，result_bytes 有值。
     异步接口（生视频）：只拿到一个任务号 provider_task_id，结果要之后再查。
+
+    raw_request 会存进数据库并显示在页面上，所以里面不能有密钥。
     """
 
     raw_request: dict
@@ -71,10 +86,18 @@ class SubmitUncertainError(Exception):
 
 
 class Provider(Protocol):
-    name: str
+    name: str  # 型号编号，存进数据库
+    label: str  # 页面上显示的名字
+    capabilities: frozenset[Capability]
+    cost_note: str  # 一句话说明价格
+    yuan_per_second: dict[str, float]  # 按清晰度的每秒单价；免费的型号留空
 
     def supports_seed(self, capability: Capability) -> bool:
         """这个能力的接口能不能指定 seed。不能的话页面要置灰并说明。"""
+        ...
+
+    def param_fields(self, capability: Capability) -> tuple[ParamField, ...]:
+        """这个能力除了提示词和 seed 以外，还能选哪些参数。"""
         ...
 
     async def submit(self, request: GenerationRequest) -> SubmitOutcome: ...

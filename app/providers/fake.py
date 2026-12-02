@@ -24,6 +24,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from app.providers.base import (
     GenerationRequest,
+    ParamField,
     ProviderError,
     QueryOutcome,
     RemoteState,
@@ -86,9 +87,16 @@ def _gif_bytes(frames: list[Image.Image]) -> bytes:
 
 class FakeProvider:
     name = "fake"
+    label = "假接口（本机画图，不花钱）"
+    capabilities = frozenset(Capability)
+    cost_note = "免费，不联网"
+    yuan_per_second: dict[str, float] = {}
 
     def supports_seed(self, capability: Capability) -> bool:
         return True
+
+    def param_fields(self, capability: Capability) -> tuple[ParamField, ...]:
+        return ()
 
     async def submit(self, request: GenerationRequest) -> SubmitOutcome:
         raw_request = {

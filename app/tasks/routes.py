@@ -14,6 +14,7 @@ from pathlib import Path
 from fastapi import APIRouter, Form, HTTPException, Request, UploadFile
 from fastapi.responses import StreamingResponse
 
+from app.providers.catalog import ModelListing
 from app.tasks.models import TERMINAL_STATUSES, Capability, Task
 from app.tasks.service import InvalidTaskInput, TaskService
 from app.tasks.store import TaskStore
@@ -60,25 +61,51 @@ def _file_url(path: str | None) -> str | None:
     return f"/files/{Path(path).name}" if path else None
 
 
-@router.get("/meta")
-def read_meta(request: Request) -> dict:
-    provider = request.app.state.provider
+def model_to_json(listing: ModelListing) -> dict:
+    provider = listing.provider
     return {
-        "provider": provider.name,
+        "id": provider.name,
+        "label": provider.label,
+        "available": listing.available,
+        "missing_settings": list(listing.missing_settings),
+        "cost_note": provider.cost_note,
+        "yuan_per_second": provider.yuan_per_second,
         "capabilities": [
             {
                 "value": capability.value,
-                "needs_input_image": capability.needs_input_image,
                 "supports_seed": provider.supports_seed(capability),
+                "params": [
+                    {
+                        "name": field.name,
+                        "label": field.label,
+                        "options": list(field.options),
+                        "default": field.default,
+                    }
+                    for field in provider.param_fields(capability)
+                ],
             }
             for capability in Capability
+            if capability in provider.capabilities
         ],
+    }
+
+
+@router.get("/meta")
+def read_meta(request: Request) -> dict:
+    """页面开头读一次：有哪些能力、哪些型号、每个型号能选什么参数、怎么收费。"""
+    return {
+        "capabilities": [
+            {"value": capability.value, "needs_input_image": capability.needs_input_image}
+            for capability in Capability
+        ],
+        "models": [model_to_json(listing) for listing in request.app.state.model_listings],
     }
 
 
 @router.post("/tasks")
 async def create_task(
     request: Request,
+    model: str = Form(...),
     capability: str = Form(...),
     prompt: str = Form(...),
     request_id: str = Form(...),
@@ -99,6 +126,7 @@ async def create_task(
     service = _service(request)
     try:
         task, created = service.create_task(
+            model=model,
             capability=parsed_capability,
             prompt=prompt,
             seed=parsed_seed,

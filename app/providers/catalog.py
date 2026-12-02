@@ -1,0 +1,54 @@
+"""型号清单：平台认识哪些型号，哪些现在能用。
+
+一个型号能不能用，只看它需要的密钥有没有填在 .env 里。
+没填的型号照样列出来，页面上显示成灰色并说明缺什么，这样一眼能看出还差哪一步。
+
+假接口排在最前面：页面默认选第一个能用的型号，所以默认永远不花钱。
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from app.config import Settings
+from app.providers.bailian import Wan3VideoProvider
+from app.providers.base import Provider
+from app.providers.fake import FakeProvider
+from app.providers.siliconflow import KolorsImageProvider, MiniMaxH3VideoProvider
+
+SILICONFLOW_KEY_SETTING = "SILICONFLOW_API_KEY"
+BAILIAN_KEY_SETTING = "BAILIAN_API_KEY"
+BAILIAN_WORKSPACE_SETTING = "BAILIAN_WORKSPACE_ID"
+
+
+@dataclass(frozen=True)
+class ModelListing:
+    provider: Provider
+    missing_settings: tuple[str, ...] = ()  # .env 里还没填的配置项名字
+
+    @property
+    def available(self) -> bool:
+        return not self.missing_settings
+
+
+def _missing(**settings_by_name: str) -> tuple[str, ...]:
+    return tuple(name for name, value in settings_by_name.items() if not value)
+
+
+def build_model_listings(settings: Settings) -> list[ModelListing]:
+    siliconflow_missing = _missing(**{SILICONFLOW_KEY_SETTING: settings.siliconflow_api_key})
+    bailian_missing = _missing(
+        **{
+            BAILIAN_KEY_SETTING: settings.bailian_api_key,
+            BAILIAN_WORKSPACE_SETTING: settings.bailian_workspace_id,
+        }
+    )
+    return [
+        ModelListing(FakeProvider()),
+        ModelListing(KolorsImageProvider(settings.siliconflow_api_key), siliconflow_missing),
+        ModelListing(MiniMaxH3VideoProvider(settings.siliconflow_api_key), siliconflow_missing),
+        ModelListing(
+            Wan3VideoProvider(settings.bailian_api_key, settings.bailian_workspace_id),
+            bailian_missing,
+        ),
+    ]
