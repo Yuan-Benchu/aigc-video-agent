@@ -1,0 +1,293 @@
+"""任务的业务规则：建任务、提交、轮询、重启恢复。
+
+三条最要紧的规则：
+1. 同一个请求编号只建一条任务（防连点两次）。
+2. 提交时没等到回音，标成「提交结果不明」，不自动重发（防生成两次、扣两次钱）。
+3. 只有限流、对方服务器出错这类「等一会儿可能就好」的错才重试。
+"""
+
+from __future__ import annotations
+
+import asyncio
+import os
+import random
+import time
+import uuid
+from collections.abc import Awaitable, Callable
+from pathlib import Path
+
+from app.providers.base import (
+    GenerationRequest,
+    Provider,
+    ProviderError,
+    RemoteState,
+    SubmitUncertainError,
+)
+from app.tasks.models import (
+    POLLABLE_STATUSES,
+    Capability,
+    ErrorKind,
+    Task,
+    TaskStatus,
+)
+from app.tasks.store import TaskStore
+
+MAX_SEED = 2_147_483_647
+RETRY_DELAYS_SECONDS = (1.0, 2.0, 4.0)
+REMOTE_STATE_TO_STATUS = {
+    RemoteState.QUEUED: TaskStatus.QUEUED,
+    RemoteState.RUNNING: TaskStatus.RUNNING,
+}
+
+
+class InvalidTaskInput(ValueError):
+    """用户填的内容不合要求。页面会把这句话原样显示出来。"""
+
+
+class TaskService:
+    def __init__(
+        self,
+        store: TaskStore,
+        provider: Provider,
+        files_dir: Path,
+        deadline_seconds: float,
+        *,
+        clock: Callable[[], float] = time.time,
+        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+    ) -> None:
+        self._store = store
+        self._provider = provider
+        self._files_dir = files_dir
+        self._deadline_seconds = deadline_seconds
+        self._clock = clock
+        self._sleep = sleep
+        files_dir.mkdir(parents=True, exist_ok=True)
+
+    def create_task(
+        self,
+        *,
+        capability: Capability,
+        prompt: str,
+        seed: int | None,
+        params: dict,
+        input_image: tuple[bytes, str] | None,
+        request_id: str,
+    ) -> tuple[Task, bool]:
+        """返回（任务，是不是这次新建的）。"""
+        existing = self._store.get_by_request_id(request_id)
+        if existing:
+            return existing, False
+
+        if not prompt.strip():
+            raise InvalidTaskInput("提示词不能为空")
+        if capability.needs_input_image and input_image is None:
+            raise InvalidTaskInput("图生图和图生视频需要先上传一张图")
+        if seed is not None and not 0 <= seed <= MAX_SEED:
+            raise InvalidTaskInput(f"seed 要在 0 到 {MAX_SEED} 之间")
+
+        task_id = uuid.uuid4().hex
+        # seed 留空时自己抽一个并记下来，这样每次用了哪个 seed 都查得到
+        chosen_seed = seed if seed is not None else random.randrange(0, MAX_SEED + 1)
+        input_image_path = None
+        if input_image is not None:
+            image_bytes, extension = input_image
+            input_image_path = str(self._save_file(f"{task_id}_input.{extension}", image_bytes))
+
+        now = self._clock()
+        task = Task(
+            id=task_id,
+            request_id=request_id,
+            capability=capability,
+            prompt=prompt.strip(),
+            seed=chosen_seed,
+            seed_applied=self._provider.supports_seed(capability),
+            params=params,
+            input_image_path=input_image_path,
+            provider=self._provider.name,
+            status=TaskStatus.CREATED,
+            provider_task_id=None,
+            result_path=None,
+            error_kind=None,
+            error_message=None,
+            attempts=0,
+            created_at=now,
+            updated_at=now,
+            finished_at=None,
+        )
+        self._store.insert(task)
+        self._store.add_event(task.id, now, TaskStatus.CREATED, {})
+        return task, True
+
+    async def submit(self, task_id: str) -> None:
+        task = self._require(task_id)
+        request = GenerationRequest(
+            capability=task.capability,
+            prompt=task.prompt,
+            seed=task.seed,
+            params=task.params,
+            input_image_path=task.input_image_path,
+        )
+        self._move(task_id, TaskStatus.SUBMITTING, {})
+
+        for attempt_number in range(1, len(RETRY_DELAYS_SECONDS) + 2):
+            self._store.update(task_id, attempts=attempt_number)
+            try:
+                outcome = await self._provider.submit(request)
+            except SubmitUncertainError as error:
+                self._finish(
+                    task_id,
+                    TaskStatus.SUBMIT_UNKNOWN,
+                    {"reason": str(error)},
+                    error_kind=ErrorKind.NETWORK,
+                    error_message="提交时没等到回音，不知道对方收没收到。没有自动重发，请人工决定。",
+                )
+                return
+            except ProviderError as error:
+                retries_left = attempt_number <= len(RETRY_DELAYS_SECONDS)
+                if error.retryable and retries_left:
+                    delay = RETRY_DELAYS_SECONDS[attempt_number - 1]
+                    self._move(
+                        task_id,
+                        TaskStatus.SUBMITTING,
+                        {"retry_in_seconds": delay, "error": str(error)},
+                    )
+                    await self._sleep(delay)
+                    continue
+                self._finish(
+                    task_id,
+                    TaskStatus.FAILED,
+                    {"error": str(error)},
+                    error_kind=error.kind,
+                    error_message=str(error),
+                )
+                return
+
+            detail = {"raw_request": outcome.raw_request, "raw_response": outcome.raw_response}
+            if outcome.result_bytes is not None:
+                self._store_result(task_id, outcome.result_bytes, outcome.result_extension, detail)
+            else:
+                self._store.update(task_id, provider_task_id=outcome.provider_task_id)
+                self._move(task_id, TaskStatus.QUEUED, detail)
+            return
+
+    async def poll_once(self) -> None:
+        """把所有还没到终点的任务各问一遍。后台每隔几秒调一次。"""
+        for task in self._store.list_by_statuses(POLLABLE_STATUSES):
+            if self._clock() - task.created_at > self._deadline_seconds:
+                self._finish(
+                    task.id,
+                    TaskStatus.TIMEOUT,
+                    {"deadline_seconds": self._deadline_seconds},
+                    error_kind=ErrorKind.PROVIDER,
+                    error_message="等太久了，先标成超时。任务号还在，可以手动再查。",
+                )
+                continue
+            await self._query_and_apply(task)
+
+    async def requery(self, task_id: str) -> Task:
+        """手动再查一次。只对超时的任务有意义：也许对方后来做完了。"""
+        task = self._require(task_id)
+        if task.status is TaskStatus.TIMEOUT and task.provider_task_id:
+            await self._query_and_apply(task)
+        return self._require(task_id)
+
+    def recover_after_restart(self) -> list[str]:
+        """后端重启后调用。返回需要重新提交的任务编号。
+
+        - 已创建：还没发出去过，可以放心提交。
+        - 提交中：重启前发没发出去不知道，按「提交结果不明」处理，不重发。
+        - 下载中：对方已经做完，退回「生成中」，下一轮轮询会重新取结果。
+        - 排队、生成中：什么都不用做，轮询器凭任务号接着查。
+        """
+        for task in self._store.list_by_statuses((TaskStatus.SUBMITTING,)):
+            self._finish(
+                task.id,
+                TaskStatus.SUBMIT_UNKNOWN,
+                {"reason": "后端在提交过程中重启"},
+                error_kind=ErrorKind.PROGRAM,
+                error_message="提交到一半后端重启了，不知道对方收没收到。没有自动重发。",
+            )
+        for task in self._store.list_by_statuses((TaskStatus.DOWNLOADING,)):
+            self._move(task.id, TaskStatus.RUNNING, {"reason": "重启后重新取结果"})
+        return [task.id for task in self._store.list_by_statuses((TaskStatus.CREATED,))]
+
+    async def _query_and_apply(self, task: Task) -> None:
+        try:
+            outcome = await self._provider.query(task.provider_task_id)
+        except Exception as error:  # 查询失败不改状态，下一轮再问
+            self._store.add_event(
+                task.id, self._clock(), task.status, {"query_error": repr(error)}
+            )
+            return
+
+        detail = {"raw_response": outcome.raw_response}
+        if outcome.state is RemoteState.SUCCEEDED:
+            self._store_result(task.id, outcome.result_bytes, outcome.result_extension, detail)
+        elif outcome.state is RemoteState.FAILED:
+            self._finish(
+                task.id,
+                TaskStatus.FAILED,
+                detail,
+                error_kind=outcome.error_kind or ErrorKind.MODEL_LIMIT,
+                error_message=outcome.error_message or "生成失败",
+            )
+        else:
+            new_status = REMOTE_STATE_TO_STATUS[outcome.state]
+            if new_status is not task.status:
+                self._move(task.id, new_status, detail)
+
+    def _store_result(
+        self, task_id: str, result_bytes: bytes | None, extension: str | None, detail: dict
+    ) -> None:
+        if not result_bytes:
+            self._finish(
+                task_id,
+                TaskStatus.FAILED,
+                detail,
+                error_kind=ErrorKind.PROVIDER,
+                error_message="对方说成功了，但没有给出结果文件",
+            )
+            return
+        self._move(task_id, TaskStatus.DOWNLOADING, detail)
+        result_path = self._save_file(f"{task_id}.{extension or 'bin'}", result_bytes)
+        self._store.update(task_id, result_path=str(result_path))
+        self._finish(task_id, TaskStatus.SUCCEEDED, {"result_file": result_path.name})
+
+    def _save_file(self, file_name: str, content: bytes) -> Path:
+        """先写临时文件再改名：写到一半断电，不会留下一个打不开的半截文件。"""
+        final_path = self._files_dir / file_name
+        temporary_path = final_path.with_suffix(final_path.suffix + ".part")
+        temporary_path.write_bytes(content)
+        os.replace(temporary_path, final_path)
+        return final_path
+
+    def _move(self, task_id: str, status: TaskStatus, detail: dict) -> None:
+        now = self._clock()
+        self._store.update(task_id, status=status, updated_at=now)
+        self._store.add_event(task_id, now, status, detail)
+
+    def _finish(
+        self,
+        task_id: str,
+        status: TaskStatus,
+        detail: dict,
+        *,
+        error_kind: ErrorKind | None = None,
+        error_message: str | None = None,
+    ) -> None:
+        now = self._clock()
+        self._store.update(
+            task_id,
+            status=status,
+            updated_at=now,
+            finished_at=now,
+            error_kind=error_kind,
+            error_message=error_message,
+        )
+        self._store.add_event(task_id, now, status, detail)
+
+    def _require(self, task_id: str) -> Task:
+        task = self._store.get(task_id)
+        if task is None:
+            raise KeyError(task_id)
+        return task
