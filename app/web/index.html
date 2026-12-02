@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIGC 生图生视频平台</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>AIGC 生图生视频平台</h1>
+    <p class="muted">当前模型接口：<span id="provider-name">…</span></p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>新建任务</h2>
+      <form id="task-form">
+        <fieldset id="capability-options">
+          <legend>能力</legend>
+        </fieldset>
+
+        <label for="prompt">提示词（prompt）</label>
+        <textarea id="prompt" rows="4" required placeholder="写下你想生成的画面"></textarea>
+
+        <label for="seed">随机种子（seed）</label>
+        <input id="seed" type="number" min="0" max="2147483647" placeholder="留空就随机，用了哪个会显示在任务里">
+        <p id="seed-note" class="muted"></p>
+
+        <div id="image-field" hidden>
+          <label for="image">参考图</label>
+          <input id="image" type="file" accept="image/png,image/jpeg,image/webp,image/bmp">
+        </div>
+
+        <button id="submit-button" type="submit">生成</button>
+        <p id="form-message" class="message" role="status"></p>
+      </form>
+      <p id="live-status" class="muted"></p>
+    </section>
+
+    <section class="panel">
+      <h2>任务</h2>
+      <p class="muted">刷新页面不会丢：任务都存在后端的数据库里。</p>
+      <ul id="task-list"></ul>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

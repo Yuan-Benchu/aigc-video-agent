@@ -1,0 +1,11 @@
+# 密钥：真的密钥只放 .env，永远不进仓库
+.env
+
+# 生成的图片、视频和数据库
+data/
+
+# Python 环境和缓存
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
