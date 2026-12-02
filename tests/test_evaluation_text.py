@@ -1,0 +1,184 @@
+"""文字评测：比字的算法，以及「准确率、丢字、稳定度、抖动、多余字、字形」这几个数算得对不对。"""
+
+from __future__ import annotations
+
+import cv2
+import numpy as np
+import pytest
+
+from app.evaluation.glyph import crop_width_for, glyph_similarity, rectify
+from app.evaluation.text import OcrBox, measure_text, read_reference_texts
+from app.evaluation.text_matching import (
+    edit_distance,
+    normalize,
+    string_similarity,
+    substring_edit_distance,
+    target_similarity,
+)
+from tests.evaluation_helpers import box, clip_of, numbered_frames, scripted_engine, wavy
+
+
+def measure(script, targets):
+    clip = clip_of(numbered_frames(len(script)))
+    return measure_text(clip, targets, scripted_engine(script))
+
+
+# ---- 比字 ----
+
+
+def test_normalize_drops_spaces_punctuation_case_and_full_width():
+    assert normalize("火烧 赤壁，２０８！ABC") == "火烧赤壁208abc"
+
+
+def test_edit_distance_counts_changed_missing_and_added_characters():
+    assert edit_distance("赤壁", "赤壁") == 0
+    assert edit_distance("赤壁", "赤碧") == 1
+    assert edit_distance("赤壁", "赤") == 1
+    assert edit_distance("赤壁", "火烧赤壁") == 2
+
+
+def test_substring_distance_ignores_extra_text_around_the_target():
+    assert substring_edit_distance("赤壁", "火烧赤壁208") == 0
+    assert substring_edit_distance("赤壁", "火烧赤碧208") == 1
+    assert substring_edit_distance("赤壁", "") == 2
+
+
+def test_target_similarity_is_share_of_target_characters_found():
+    assert target_similarity("江东周瑜", "江东周瑜") == 1.0
+    assert target_similarity("江东周瑜", "江乐周愉") == 0.5
+    assert target_similarity("江东周瑜", "") == 0.0
+
+
+def test_string_similarity_of_two_empty_strings_is_one():
+    assert string_similarity("", "") == 1.0
+    assert string_similarity("赤壁", "赤碧") == 0.5
+
+
+# ---- 一串目标字的各项分数 ----
+
+
+def test_text_that_stays_correct_gets_full_marks():
+    result = measure([[box("江东周瑜")]] * 6, ["江东周瑜"])
+    target = result["targets"][0]
+
+    assert target["char_accuracy"] == 1.0
+    assert target["exact_rate"] == 1.0
+    assert target["missing_rate"] == 0.0
+    assert target["stability"] == 1.0
+    assert target["text_changes"] == 0
+    assert target["first_wrong_time"] is None
+    assert result["extra_text_ratio"] == 0.0
+
+
+def test_text_swapped_halfway_lowers_accuracy_and_reports_when():
+    script = [[box("江东周瑜")]] * 3 + [[box("江乐周愉")]] * 3
+    target = measure(script, ["江东周瑜"])["targets"][0]
+
+    assert target["char_accuracy"] == 0.75  # 三帧全对、三帧对一半
+    assert target["exact_rate"] == 0.5
+    assert target["text_changes"] == 1
+    assert target["first_wrong_time"] == round(3 / 24, 2)
+    assert target["missing_rate"] == 0.0
+
+
+def test_stably_wrong_text_is_stable_but_inaccurate():
+    """稳定度满分不代表写对了：这就是两个数必须一起看的原因。"""
+    target = measure([[box("江乐周愉")]] * 5, ["江东周瑜"])["targets"][0]
+
+    assert target["stability"] == 1.0
+    assert target["char_accuracy"] == 0.5
+
+
+def test_frames_without_the_text_count_as_missing():
+    script = [[box("江东周瑜")], [box("江东周瑜")], [], []]
+    target = measure(script, ["江东周瑜"])["targets"][0]
+
+    assert target["missing_rate"] == 0.5
+    assert target["char_accuracy"] == 0.5
+
+
+def test_low_confidence_reading_is_treated_as_not_read():
+    target = measure([[box("江东周瑜", confidence=0.3)]] * 2, ["江东周瑜"])["targets"][0]
+
+    assert target["missing_rate"] == 1.0
+    assert target["stability"] is None
+
+
+def test_target_split_across_two_boxes_is_joined_in_reading_order():
+    script = [[box("周瑜", left=130), box("江东", left=20)]] * 2
+    target = measure(script, ["江东周瑜"])["targets"][0]
+
+    assert target["char_accuracy"] == 1.0
+
+
+def test_unasked_text_counts_as_extra():
+    script = [[box("江东周瑜"), box("限时特价", top=120)]] * 2
+    result = measure(script, ["江东周瑜"])
+
+    assert result["extra_text_ratio"] == 0.5
+
+
+def test_without_targets_it_just_lists_what_it_saw():
+    result = measure([[box("限时特价")], [box("限时特价")], []], [])
+
+    assert result["targets"] == []
+    assert result["text_seen"] == ["限时特价"]
+
+
+def test_platform_watermark_is_not_counted_as_text_the_model_wrote():
+    script = [[box("江东周瑜"), box("AI 生成", top=200)], [box("江东周瑜"), box("生成", top=200)]]
+    result = measure(script, ["江东周瑜"])
+
+    assert result["extra_text_ratio"] == 0.0
+
+
+def test_steady_drift_has_no_jitter_but_shaking_does():
+    steady = [[box("江东周瑜", left=20 + 5 * step)] for step in range(6)]
+    shaking = [[box("江东周瑜", left=20 + (12 if step % 2 else 0))] for step in range(6)]
+
+    assert measure(steady, ["江东周瑜"])["targets"][0]["jitter"] == pytest.approx(0.0, abs=1e-6)
+    assert measure(shaking, ["江东周瑜"])["targets"][0]["jitter"] > 0.03
+
+
+def test_reference_texts_keep_only_confident_readings_of_two_or_more_characters():
+    engine = scripted_engine([[box("江东周瑜", 0.99), box("火烧赤壁", 0.6), box("国", 0.99)]])
+
+    assert read_reference_texts(engine, numbered_frames(1)[0]) == ["江东周瑜"]
+
+
+# ---- 字形 ----
+
+
+def lettered_frame() -> tuple[np.ndarray, np.ndarray]:
+    frame = np.full((240, 240, 3), 60, dtype=np.uint8)
+    cv2.putText(frame, "CHIBI 208", (22, 60), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 3)
+    corners = np.float32([[16, 28], [200, 28], [200, 70], [16, 70]])
+    return frame, corners
+
+
+def test_glyphs_match_themselves_and_drop_when_warped():
+    frame, corners = lettered_frame()
+    width = crop_width_for(corners)
+    reference = rectify(frame, corners, width)
+
+    same = glyph_similarity(reference, rectify(frame.copy(), corners, width))
+    warped = glyph_similarity(reference, rectify(wavy(frame, 6.0), corners, width))
+
+    assert same > 0.98
+    assert warped < 0.6
+
+
+def test_text_metrics_report_glyph_damage_even_when_reading_stays_correct():
+    """认字程序还读得对，但字已经扭了：准确率满分，字形分数掉下来。"""
+    frame, corners = lettered_frame()
+    frames = [frame, frame.copy(), wavy(frame, 6.0), wavy(frame, 6.0)]
+    readable = [OcrBox("CHIBI 208", 0.95, tuple(map(tuple, corners.tolist())))]
+
+    def engine(_frame):
+        return readable
+
+    target = measure_text(clip_of(frames), ["CHIBI 208"], engine)["targets"][0]
+
+    assert target["char_accuracy"] == 1.0
+    assert target["glyph_reference"] == "first_seen_frame"
+    assert target["glyph_similarity_min"] < 0.6

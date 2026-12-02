@@ -14,6 +14,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.config import Settings, load_settings
+from app.evaluation.routes import router as evaluation_router
 from app.providers.catalog import ModelListing, build_model_listings
 from app.tasks.routes import router as tasks_router
 from app.tasks.service import TaskService
@@ -53,6 +54,9 @@ def create_app(
         app.state.task_service = service
         app.state.model_listings = model_listings
         app.state.background_jobs = set()
+        app.state.evaluations_dir = settings.evaluations_dir
+        app.state.evaluation_lock = asyncio.Lock()
+        app.state.ocr_engine = None  # 认字模型第一次评测时才加载，不拖慢启动
 
         # 重启恢复：上次没走完的任务，按规则各归各位
         for task_id in service.recover_after_restart():
@@ -71,6 +75,7 @@ def create_app(
 
     app = FastAPI(title="AIGC 生图生视频平台", lifespan=lifespan)
     app.include_router(tasks_router)
+    app.include_router(evaluation_router)
     settings.files_dir.mkdir(parents=True, exist_ok=True)
     app.mount("/files", StaticFiles(directory=settings.files_dir), name="files")
     app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")

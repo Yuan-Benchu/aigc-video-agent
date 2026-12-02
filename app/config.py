@@ -32,6 +32,10 @@ class Settings:
     def files_dir(self) -> Path:
         return self.data_dir / "files"
 
+    @property
+    def evaluations_dir(self) -> Path:
+        return self.data_dir / "evaluations"
+
 
 def load_settings() -> Settings:
     load_dotenv(PROJECT_ROOT / ".env")

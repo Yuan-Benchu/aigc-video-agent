@@ -98,6 +98,12 @@ pre.events {
   overflow-wrap: anywhere;
 }
 
+.evaluation { grid-column: 1 / -1; font-size: 13px; }
+.evaluation p { margin: 0 0 6px; }
+.evaluation table { border-collapse: collapse; margin-bottom: 6px; }
+.evaluation td { padding: 2px 12px 2px 0; }
+.evaluation tr.failed td { color: var(--error); font-weight: 600; }
+
 @media (max-width: 760px) {
   main { grid-template-columns: 1fr; }
   .task { grid-template-columns: 1fr; }
