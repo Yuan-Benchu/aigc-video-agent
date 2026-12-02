@@ -1,0 +1,19 @@
+{
+  "说明": "每条规则是一条及格线。keep=at_least 表示不能低于 line，at_most 表示不能高于 line。这些数是起步值，是拿 5 条人造测试视频和 2 条真实生成的视频试出来的，可以按自己的标准改。",
+  "rules": [
+    {"metric": "sharpness.retention", "label": "清晰度保持（最糊一帧 ÷ 第一帧）", "keep": "at_least", "line": 0.5},
+    {"metric": "temporal.warp_error_mean", "label": "扭曲误差（平均）", "keep": "at_most", "line": 0.05},
+    {"metric": "temporal.abrupt_count", "label": "突变帧数", "keep": "at_most", "line": 0},
+    {"metric": "temporal.brightness_jump_max", "label": "最大亮度跳变", "keep": "at_most", "line": 0.05},
+    {"metric": "consistency.color_similarity_min", "label": "颜色保持（最差一帧）", "keep": "at_least", "line": 0.5},
+    {"metric": "consistency.first_frame_ssim", "label": "首帧和输入图的相似度", "keep": "at_least", "line": 0.5},
+    {"metric": "consistency.rigid_inlier_ratio_min", "label": "形状保持（最差一帧）", "keep": "at_least", "line": 0.5, "only_when": "rigid_subject"},
+    {"metric": "text.target.char_accuracy", "label": "字符准确率", "keep": "at_least", "line": 0.9},
+    {"metric": "text.target.missing_rate", "label": "丢字率", "keep": "at_most", "line": 0.1},
+    {"metric": "text.target.stability", "label": "文字稳定度", "keep": "at_least", "line": 0.95},
+    {"metric": "text.target.glyph_similarity_min", "label": "字形保持（最差一帧）", "keep": "at_least", "line": 0.6},
+    {"metric": "text.target.confidence_min", "label": "认字把握度（最低一帧）", "keep": "at_least", "line": 0.8},
+    {"metric": "text.extra_text_ratio", "label": "多余字占比", "keep": "at_most", "line": 0.3},
+    {"metric": "adherence.score", "label": "指令遵循度", "keep": "at_least", "line": 0.67}
+  ]
+}

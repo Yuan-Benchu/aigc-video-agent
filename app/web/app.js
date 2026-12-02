@@ -4,6 +4,7 @@
 //   GET  /api/tasks              任务列表（定时查询用）
 //   GET  /api/tasks/{id}         单个任务和它的状态记录
 //   GET  /api/tasks/{id}/stream  SSE：后端把状态变化一条条推过来
+// 评测那部分在 evaluation.js 里。
 
 const CAPABILITY_LABELS = { t2i: "文生图", i2i: "图生图", t2v: "文生视频", i2v: "图生视频" };
 const STATUS_LABELS = {
@@ -198,6 +199,8 @@ function renderTask(task) {
   item.className = "task";
   item.dataset.taskId = task.id;
   item.append(renderPreview(task), renderDetails(task));
+  const evaluationPanel = renderEvaluationPanel(task.id);
+  if (evaluationPanel) item.append(evaluationPanel);
   return item;
 }
 
@@ -258,7 +261,7 @@ function renderDetails(task) {
     download.href = task.result_url;
     download.download = "";
     download.textContent = "下载";
-    actions.append(download);
+    actions.append(download, renderEvaluationButton(task, refreshTasks));
   }
   const eventsButton = document.createElement("button");
   eventsButton.type = "button";

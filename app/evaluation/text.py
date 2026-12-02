@@ -1,0 +1,252 @@
+"""视频（或图片）里的字对不对、稳不稳、样子坏没坏。
+
+做法：隔几帧抽一帧，每帧交给认字程序（OCR），得到「读到了什么字、有几成把握、字在哪个框里」。
+然后针对每一串「应该出现的字」（目标字）算几个数：
+
+- 字符准确率 char_accuracy：每帧读到的字和目标字对了几成，再取平均。回答「写对了没有」。
+  （TextVBench 叫 spatial fidelity，ViTeX-Bench 叫 CharAcc）
+- 全对率 exact_rate：一个字都不差的帧占多少。（ViTeX-Bench 的 SeqAcc）
+- 丢字率 missing_rate：根本找不到这串字的帧占多少。
+- 稳定度 stability：相邻两帧读到的字像几成。回答「字有没有一会儿一个样」。
+  （TextVBench 的 temporal fidelity，ViTeX-Bench 的 TTS）
+- 字形保持 glyph_similarity：把字抠出来拉正，和参考的字比样子（见 glyph.py）。回答「字扭没扭」。
+- 把握度 confidence：认字程序自己打的分。笔画糊了、扭了，把握会掉，是字形坏了的旁证。
+- 抖动 jitter：字框中心的「加速度」。镜头平稳移动时字框匀速走，加速度接近 0；字在乱抖就大。
+- 多余字占比 extra_text_ratio：读到的字里有多少不属于任何目标字，用来抓模型乱加字。
+
+准确率和稳定度必须一起看：一直稳定地写成错字，稳定度是满分，准确率却很低。
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Callable
+
+import numpy as np
+
+from app.evaluation.glyph import crop_width_for, glyph_similarity, rectify
+from app.evaluation.media import Clip, pick_evenly
+from app.evaluation.text_matching import normalize, string_similarity, target_similarity
+
+Corners = tuple[tuple[float, float], ...]  # 左上、右上、右下、左下
+OcrEngine = Callable[[np.ndarray], list["OcrBox"]]
+
+FRAMES_TO_READ = 16
+MIN_CONFIDENCE = 0.5  # 把握低于这个数的框当作没读到
+FOUND_SIMILARITY = 0.5  # 对了不到一半就算这一帧没找到这串字（ViTeX-Bench 用的线）
+REFERENCE_MIN_CONFIDENCE = 0.8  # 从输入图里自动找目标字时，只收读得很有把握的
+REFERENCE_MIN_LENGTH = 2
+# 平台自己盖的水印不是模型写的字，不算进「多余字」，也不当成要检查的目标字
+WATERMARK_TEXTS = ("ai生成",)
+
+
+@dataclass(frozen=True)
+class OcrBox:
+    text: str
+    confidence: float
+    corners: Corners
+
+    @property
+    def center(self) -> tuple[float, float]:
+        xs, ys = zip(*self.corners)
+        return sum(xs) / len(xs), sum(ys) / len(ys)
+
+
+@dataclass(frozen=True)
+class _Sighting:
+    """某一帧里，某串目标字的读取结果。"""
+
+    similarity: float
+    observed: str
+    confidence: float | None
+    corners: Corners | None  # 目标字落在单独一个框里才有；几个框拼出来的没有
+    used_boxes: tuple[int, ...]
+
+    @property
+    def found(self) -> bool:
+        return self.similarity >= FOUND_SIMILARITY
+
+
+def build_rapidocr_engine() -> OcrEngine:
+    """RapidOCR：百度 PP-OCR 模型的 ONNX 版，只用 CPU，一帧零点几秒。用到时才加载。"""
+    from rapidocr_onnxruntime import RapidOCR
+
+    engine = RapidOCR()
+
+    def read(frame: np.ndarray) -> list[OcrBox]:
+        found, _ = engine(frame)
+        return [
+            OcrBox(text, float(confidence), tuple((float(x), float(y)) for x, y in points))
+            for points, text, confidence in found or []
+        ]
+
+    return read
+
+
+def read_reference_texts(engine: OcrEngine, image: np.ndarray) -> list[str]:
+    """图生视频没说要检查什么字时，就看输入图里本来有哪些字，后面检查它们还在不在。"""
+    return [
+        box.text
+        for box in engine(image)
+        if box.confidence >= REFERENCE_MIN_CONFIDENCE
+        and len(normalize(box.text)) >= REFERENCE_MIN_LENGTH
+        and not _is_watermark(box.text)
+    ]
+
+
+def measure_text(
+    clip: Clip,
+    targets: list[str],
+    engine: OcrEngine,
+    *,
+    reference_image: np.ndarray | None = None,
+    frames_to_read: int = FRAMES_TO_READ,
+) -> dict:
+    positions = pick_evenly(len(clip.frames), frames_to_read)
+    frames = [clip.frames[position] for position in positions]
+    frames_boxes = [_confident(engine(frame)) for frame in frames]
+    times = [round(clip.time_of(position), 2) for position in positions]
+
+    if not targets:
+        seen = [normalize("".join(box.text for box in boxes)) for boxes in frames_boxes]
+        return {"targets": [], "frames_read": len(positions), "text_seen": _dedupe(seen)}
+
+    reference_boxes = _confident(engine(reference_image)) if reference_image is not None else []
+    diagonal = float(np.hypot(*frames[0].shape[:2]))
+    per_target = []
+    used_per_frame: list[set[int]] = [set() for _ in positions]
+    for target in targets:
+        wanted = normalize(target)
+        sightings = [_look_for(wanted, boxes) for boxes in frames_boxes]
+        for used, sighting in zip(used_per_frame, sightings):
+            if sighting.found:
+                used.update(sighting.used_boxes)
+        summary = _summarize(target, sightings, times, diagonal)
+        summary.update(_glyph_scores(wanted, sightings, frames, reference_image, reference_boxes))
+        per_target.append(summary)
+
+    return {
+        "targets": per_target,
+        "frames_read": len(positions),
+        "extra_text_ratio": _extra_text_ratio(frames_boxes, used_per_frame),
+    }
+
+
+def _is_watermark(text: str) -> bool:
+    """水印字小，常常只读出一部分（「生成」），所以读到水印的一段也算水印。"""
+    seen = normalize(text)
+    return len(seen) >= 2 and any(seen in mark for mark in WATERMARK_TEXTS)
+
+
+def _confident(boxes: list[OcrBox]) -> list[OcrBox]:
+    return [
+        box
+        for box in boxes
+        if box.confidence >= MIN_CONFIDENCE and not _is_watermark(box.text)
+    ]
+
+
+def _look_for(target: str, boxes: list[OcrBox]) -> _Sighting:
+    best = _Sighting(0.0, "", None, None, ())
+    for number, box in enumerate(boxes):
+        observed = normalize(box.text)
+        similarity = target_similarity(target, observed)
+        if similarity > best.similarity:
+            best = _Sighting(similarity, observed, box.confidence, box.corners, (number,))
+    if best.similarity < 1.0 and len(boxes) > 1:
+        # 一串字被拆成几个框时，按从上到下、从左到右接起来再比一次
+        order = sorted(range(len(boxes)), key=lambda n: (round(boxes[n].center[1] / 20), boxes[n].center[0]))
+        joined = normalize("".join(boxes[number].text for number in order))
+        similarity = target_similarity(target, joined)
+        if similarity > best.similarity:
+            confidence = float(np.mean([box.confidence for box in boxes]))
+            best = _Sighting(similarity, joined, confidence, None, tuple(order))
+    return best
+
+
+def _summarize(target: str, sightings: list[_Sighting], times: list[float], diagonal: float) -> dict:
+    similarities = [sighting.similarity for sighting in sightings]
+    pair_scores, changes = [], 0
+    for earlier, later in zip(sightings, sightings[1:]):
+        if earlier.found and later.found:
+            pair_scores.append(string_similarity(earlier.observed, later.observed))
+            changes += earlier.observed != later.observed
+    confidences = [s.confidence for s in sightings if s.found and s.confidence is not None]
+    first_wrong = next((time for time, value in zip(times, similarities) if value < 1.0), None)
+    return {
+        "target": target,
+        "char_accuracy": round(float(np.mean(similarities)), 3),
+        "exact_rate": round(float(np.mean([value == 1.0 for value in similarities])), 3),
+        "missing_rate": round(float(np.mean([not sighting.found for sighting in sightings])), 3),
+        # 只有一帧（图片）或相邻两帧没同时找到字时，稳定度没法算，记成 None
+        "stability": round(float(np.mean(pair_scores)), 3) if pair_scores else None,
+        "text_changes": changes,
+        "confidence_mean": round(float(np.mean(confidences)), 3) if confidences else None,
+        "confidence_min": round(min(confidences), 3) if confidences else None,
+        "jitter": _jitter(sightings, diagonal),
+        "first_wrong_time": first_wrong,
+        "trace": [
+            {"time": time, "observed": sighting.observed, "similarity": round(sighting.similarity, 3)}
+            for time, sighting in zip(times, sightings)
+        ],
+    }
+
+
+def _jitter(sightings: list[_Sighting], diagonal: float) -> float | None:
+    accelerations = []
+    for before, here, after in zip(sightings, sightings[1:], sightings[2:]):
+        trio = (before, here, after)
+        if all(s.found and s.corners is not None for s in trio):
+            first, middle, last = (np.mean(np.asarray(s.corners), axis=0) for s in trio)
+            accelerations.append(float(np.linalg.norm(last - 2 * middle + first)) / diagonal)
+    return round(float(np.mean(accelerations)), 5) if accelerations else None
+
+
+def _glyph_scores(
+    target: str,
+    sightings: list[_Sighting],
+    frames: list[np.ndarray],
+    reference_image: np.ndarray | None,
+    reference_boxes: list[OcrBox],
+) -> dict:
+    usable = [(frame, s) for frame, s in zip(frames, sightings) if s.found and s.corners is not None]
+    source = None
+    if reference_image is not None:
+        in_reference = _look_for(target, reference_boxes)
+        if in_reference.found and in_reference.corners is not None:
+            source, reference_frame, reference_corners = "input_image", reference_image, in_reference.corners
+    if source is None and len(usable) >= 2:
+        (reference_frame, first_sighting), usable = usable[0], usable[1:]
+        source, reference_corners = "first_seen_frame", first_sighting.corners
+    if source is None or not usable:
+        return {"glyph_similarity_mean": None, "glyph_similarity_min": None, "glyph_reference": None}
+
+    corners = np.asarray(reference_corners, dtype=np.float32)
+    width = crop_width_for(corners)
+    reference_crop = rectify(reference_frame, corners, width)
+    scores = [
+        glyph_similarity(reference_crop, rectify(frame, np.asarray(s.corners, dtype=np.float32), width))
+        for frame, s in usable
+    ]
+    return {
+        "glyph_similarity_mean": round(float(np.mean(scores)), 3),
+        "glyph_similarity_min": round(min(scores), 3),
+        "glyph_reference": source,
+    }
+
+
+def _extra_text_ratio(frames_boxes: list[list[OcrBox]], used_per_frame: list[set[int]]) -> float:
+    extra = matched = 0
+    for boxes, used in zip(frames_boxes, used_per_frame):
+        for number, box in enumerate(boxes):
+            length = len(normalize(box.text))
+            if number in used:
+                matched += length
+            else:
+                extra += length
+    total = extra + matched
+    return round(extra / total, 3) if total else 0.0
+
+
+def _dedupe(values: list[str]) -> list[str]:
+    return list(dict.fromkeys(value for value in values if value))
