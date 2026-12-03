@@ -22,6 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable
 
+import cv2
 import numpy as np
 
 from app.evaluation.glyph import crop_width_for, glyph_similarity, rectify
@@ -38,6 +39,8 @@ REFERENCE_MIN_CONFIDENCE = 0.8  # 从输入图里自动找目标字时，只收�
 REFERENCE_MIN_LENGTH = 2
 # 平台自己盖的水印不是模型写的字，不算进「多余字」，也不当成要检查的目标字
 WATERMARK_TEXTS = ("ai生成",)
+EDGE_PADDING_SHARE = 0.15  # 补边的宽度占画面短边的几成
+EDGE_TOUCH_PIXELS = 2  # 字框离画面边缘不到这么多像素，就算被边缘切到了
 
 
 @dataclass(frozen=True)
@@ -80,7 +83,29 @@ def build_rapidocr_engine() -> OcrEngine:
             for points, text, confidence in found or []
         ]
 
-    return read
+    return with_edge_retry(read)
+
+
+def with_edge_retry(read: OcrEngine) -> OcrEngine:
+    """一帧什么都没读到时，四周补一圈边再读一次。
+
+    字顶到画面边缘时（比如镜头推近，字越来越大），找字的模型常常整串漏掉；
+    补一圈边、让字离开边缘就能读到。补边用的是把边上的像素往外拉，不会凭空多出字。
+    读到的框的位置要减掉补上的边，换回原图里的位置。
+    """
+
+    def read_with_retry(frame: np.ndarray) -> list[OcrBox]:
+        boxes = read(frame)
+        if boxes:
+            return boxes
+        margin = int(min(frame.shape[:2]) * EDGE_PADDING_SHARE)
+        padded = cv2.copyMakeBorder(frame, margin, margin, margin, margin, cv2.BORDER_REPLICATE)
+        return [
+            OcrBox(box.text, box.confidence, tuple((x - margin, y - margin) for x, y in box.corners))
+            for box in read(padded)
+        ]
+
+    return read_with_retry
 
 
 def read_reference_texts(engine: OcrEngine, image: np.ndarray) -> list[str]:
@@ -209,7 +234,10 @@ def _glyph_scores(
     reference_image: np.ndarray | None,
     reference_boxes: list[OcrBox],
 ) -> dict:
-    usable = [(frame, s) for frame, s in zip(frames, sightings) if s.found and s.corners is not None]
+    located = [(frame, s) for frame, s in zip(frames, sightings) if s.found and s.corners is not None]
+    # 字被画面边缘切掉一块的帧不比字形：字本身不完整，比出来的低分不是字坏了
+    usable = [(frame, s) for frame, s in located if not _cut_by_frame_edge(s.corners, frame)]
+    skipped = {"glyph_frames_cut_by_edge": len(located) - len(usable)}
     source = None
     if reference_image is not None:
         in_reference = _look_for(target, reference_boxes)
@@ -219,7 +247,12 @@ def _glyph_scores(
         (reference_frame, first_sighting), usable = usable[0], usable[1:]
         source, reference_corners = "first_seen_frame", first_sighting.corners
     if source is None or not usable:
-        return {"glyph_similarity_mean": None, "glyph_similarity_min": None, "glyph_reference": None}
+        return {
+            "glyph_similarity_mean": None,
+            "glyph_similarity_min": None,
+            "glyph_reference": None,
+            **skipped,
+        }
 
     corners = np.asarray(reference_corners, dtype=np.float32)
     width = crop_width_for(corners)
@@ -232,7 +265,19 @@ def _glyph_scores(
         "glyph_similarity_mean": round(float(np.mean(scores)), 3),
         "glyph_similarity_min": round(min(scores), 3),
         "glyph_reference": source,
+        **skipped,
     }
+
+
+def _cut_by_frame_edge(corners: Corners, frame: np.ndarray) -> bool:
+    height, width = frame.shape[:2]
+    xs, ys = zip(*corners)
+    return (
+        min(xs) <= EDGE_TOUCH_PIXELS
+        or min(ys) <= EDGE_TOUCH_PIXELS
+        or max(xs) >= width - 1 - EDGE_TOUCH_PIXELS
+        or max(ys) >= height - 1 - EDGE_TOUCH_PIXELS
+    )
 
 
 def _extra_text_ratio(frames_boxes: list[list[OcrBox]], used_per_frame: list[set[int]]) -> float:
