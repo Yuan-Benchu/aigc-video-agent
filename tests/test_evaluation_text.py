@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from app.evaluation.glyph import crop_width_for, glyph_similarity, rectify
-from app.evaluation.text import OcrBox, measure_text, read_reference_texts
+from app.evaluation.text import OcrBox, measure_text, read_reference_texts, with_edge_retry
 from app.evaluation.text_matching import (
     edit_distance,
     normalize,
@@ -182,3 +182,41 @@ def test_text_metrics_report_glyph_damage_even_when_reading_stays_correct():
     assert target["char_accuracy"] == 1.0
     assert target["glyph_reference"] == "first_seen_frame"
     assert target["glyph_similarity_min"] < 0.6
+
+
+# ---- 字顶到画面边缘 ----
+
+
+def test_text_touching_the_frame_edge_is_read_on_a_second_try_with_a_border():
+    sizes_read = []
+
+    def read_only_when_padded(frame: np.ndarray) -> list[OcrBox]:
+        sizes_read.append(frame.shape[:2])
+        return [] if frame.shape[0] == 100 else [box("赤壁", left=35, top=25)]
+
+    boxes = with_edge_retry(read_only_when_padded)(np.zeros((100, 200, 3), dtype=np.uint8))
+
+    assert sizes_read == [(100, 200), (130, 230)]  # 第二次四周各补了 15 个像素
+    assert boxes[0].text == "赤壁"
+    assert boxes[0].corners[0] == (20, 10)  # 位置换回了原图里的位置
+
+
+def test_a_frame_that_reads_fine_is_not_read_twice():
+    calls = []
+
+    def read(frame: np.ndarray) -> list[OcrBox]:
+        calls.append(1)
+        return [box("赤壁")]
+
+    assert with_edge_retry(read)(np.zeros((100, 200, 3), dtype=np.uint8)) == [box("赤壁")]
+    assert len(calls) == 1
+
+
+def test_frames_where_the_frame_edge_cuts_the_text_are_left_out_of_the_glyph_score():
+    inside = box("赤壁", left=40, top=40)
+    cut_off = box("赤壁", left=40, top=0)  # 字框顶到了画面上边
+    result = measure([[inside], [inside], [cut_off]], ["赤壁"])["targets"][0]
+
+    assert result["glyph_frames_cut_by_edge"] == 1
+    assert result["glyph_similarity_min"] > 0.9  # 只比了完整的那两帧，画面一样所以接近满分
+    assert result["char_accuracy"] == 1.0  # 认字照常算，不受影响
