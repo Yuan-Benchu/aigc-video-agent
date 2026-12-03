@@ -7,6 +7,8 @@
 - 扭曲误差（EvalCrafter 的 warping error）：按光流把下一帧「挪回去」，
   和上一帧比。正常运动挪回去能对上；画面凭空变形、长出东西就对不上，误差就大。
 原版用神经网络 RAFT 算光流，这里用 OpenCV 自带的 Farneback 算法，精度低一些但不用显卡。
+
+切镜头的那几帧扭曲误差一定很大，但那不是画面崩了。所以切镜头单独数（cut_count），不算进突变帧。
 """
 
 from __future__ import annotations
@@ -15,15 +17,20 @@ import cv2
 import numpy as np
 
 from app.evaluation.media import Clip, resize_to_side, to_gray
+from app.evaluation.shots import Cut
 
 FLOW_SIDE = 320
 ABRUPT_RATIO = 3.0  # 某一对帧的扭曲误差超过中位数这么多倍，记成「突变」
 ABRUPT_FLOOR = 0.03  # 同时还得超过这个绝对值，免得几乎不动的片子被误报
 
 
-def measure_temporal(clip: Clip) -> dict | None:
+def measure_temporal(clip: Clip, cuts: list[Cut] | None = None) -> dict | None:
+    """cuts：片子里的切镜头（app.evaluation.shots.find_cuts 找出来的）。不给就当没有切镜头。"""
     if len(clip.frames) < 2:
         return None
+    cuts = cuts or []
+    # 第 n 对帧是「第 n 帧和第 n+1 帧」。正在切镜头的那几对不算突变
+    cutting = {pair for cut in cuts for pair in range(cut.last_before, cut.first_after)}
     grays = [to_gray(resize_to_side(frame, FLOW_SIDE)) for frame in clip.frames]
     diagonal = float(np.hypot(*grays[0].shape))
     flicker, brightness_jump, motion, warp_error = [], [], [], []
@@ -39,7 +46,7 @@ def measure_temporal(clip: Clip) -> dict | None:
     abrupt = [
         round(clip.time_of(position + 1), 2)
         for position, value in enumerate(warp_error)
-        if value > limit
+        if value > limit and position not in cutting
     ]
     return {
         "sample_interval_seconds": round(clip.sample_interval_seconds, 3),
@@ -51,6 +58,8 @@ def measure_temporal(clip: Clip) -> dict | None:
         "warp_error_max": round(max(warp_error), 4),
         "abrupt_count": len(abrupt),
         "abrupt_times": abrupt,
+        "cut_count": len(cuts),
+        "cut_times": [round(clip.time_of(cut.last_before + 1), 2) for cut in cuts],
     }
 
 

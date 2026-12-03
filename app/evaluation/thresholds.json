@@ -1,11 +1,19 @@
 {
-  "说明": "每条规则是一条及格线。keep=at_least 表示不能低于 line，at_most 表示不能高于 line。这些数是起步值，是拿 5 条人造测试视频和 2 条真实生成的视频试出来的，可以按自己的标准改。",
+  "说明": "每条规则是一条及格线。keep=at_least 表示不能低于 line，at_most 表示不能高于 line。这些数是起步值，是拿 5 条人造测试视频和 4 条真实生成的视频试出来的，可以按自己的标准改；攒够人工判定以后，成绩表会给出往哪儿挪的建议。",
   "rules": [
-    {"metric": "sharpness.retention", "label": "清晰度保持（最糊一帧 ÷ 第一帧）", "keep": "at_least", "line": 0.5},
+    {"metric": "quality.sharpness_min", "label": "清晰度（0 到 1，最糊一帧）", "keep": "at_least", "line": 0.5},
+    {"metric": "quality.brightness", "label": "亮度（不能太暗）", "keep": "at_least", "line": 0.08},
+    {"metric": "quality.overexposed_share", "label": "过曝面积占比", "keep": "at_most", "line": 0.3},
+    {"metric": "quality.contrast", "label": "明暗反差（不能灰蒙蒙）", "keep": "at_least", "line": 0.25},
+    {"metric": "edit.changed_share", "label": "改图：改动面积（不能原样还回来）", "keep": "at_least", "line": 0.02},
+    {"metric": "edit.kept_feature_rate", "label": "改图：原图认得出的比例", "keep": "at_least", "line": 0.05},
+    {"metric": "defects.defect_rate", "label": "看图模型说有没有画坏（1 是有，0 是没有）", "keep": "at_most", "line": 0.34},
+    {"metric": "shared_region.sharpness_retention_min", "label": "清晰度保持（只比前后都看得到的那一块，最差一帧）", "keep": "at_least", "line": 0.5},
     {"metric": "temporal.warp_error_mean", "label": "扭曲误差（平均）", "keep": "at_most", "line": 0.05},
     {"metric": "temporal.abrupt_count", "label": "突变帧数", "keep": "at_most", "line": 0},
+    {"metric": "temporal.cut_count", "label": "切镜头次数（只要一个镜头的片子不该有）", "keep": "at_most", "line": 0},
     {"metric": "temporal.brightness_jump_max", "label": "最大亮度跳变", "keep": "at_most", "line": 0.05},
-    {"metric": "consistency.color_similarity_min", "label": "颜色保持（最差一帧）", "keep": "at_least", "line": 0.5},
+    {"metric": "shared_region.color_similarity_min", "label": "颜色保持（只比前后都看得到的那一块，最差一帧）", "keep": "at_least", "line": 0.5},
     {"metric": "consistency.first_frame_ssim", "label": "首帧和输入图的相似度", "keep": "at_least", "line": 0.5},
     {"metric": "consistency.rigid_inlier_ratio_min", "label": "形状保持（最差一帧）", "keep": "at_least", "line": 0.5, "only_when": "rigid_subject"},
     {"metric": "text.target.char_accuracy", "label": "字符准确率", "keep": "at_least", "line": 0.9},
@@ -14,6 +22,16 @@
     {"metric": "text.target.glyph_similarity_min", "label": "字形保持（最差一帧）", "keep": "at_least", "line": 0.6},
     {"metric": "text.target.confidence_min", "label": "认字把握度（最低一帧）", "keep": "at_least", "line": 0.8},
     {"metric": "text.extra_text_ratio", "label": "多余字占比", "keep": "at_most", "line": 0.3},
-    {"metric": "adherence.score", "label": "指令遵循度", "keep": "at_least", "line": 0.67}
-  ]
+    {"metric": "adherence.score", "label": "照提示词做（看图模型回答「是」的问题占比）", "keep": "at_least", "line": 0.67}
+  ],
+  "diversity": {
+    "说明": "多样性算好还是算坏，看这批结果拿来干什么。量的是「差别程度」：0 是全都一个样，1 是个个不同。用途是「挑」（同一句话出几张来挑）时不能低于 explore_min_spread；用途是「接」（几个结果要接在一起或互相替换）时不能高于 keep_max_spread。两个数是起步值。",
+    "explore_min_spread": 0.5,
+    "keep_max_spread": 0.3
+  },
+  "joins": {
+    "说明": "分镜的几段视频接成一条时，相邻两镜接不接得上：拿前一镜的最后一帧和后一镜的第一帧比。色调相似度低于 min_tone_similarity，或者亮度差高于 max_brightness_jump，就提醒人去看一眼。只是提醒，不判不过。两个数是起步值。",
+    "min_tone_similarity": 0.3,
+    "max_brightness_jump": 0.15
+  }
 }

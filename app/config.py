@@ -36,6 +36,14 @@ class Settings:
     def evaluations_dir(self) -> Path:
         return self.data_dir / "evaluations"
 
+    @property
+    def verdicts_dir(self) -> Path:
+        return self.data_dir / "verdicts"
+
+    @property
+    def storyboards_dir(self) -> Path:
+        return self.data_dir / "storyboards"
+
 
 def load_settings() -> Settings:
     load_dotenv(PROJECT_ROOT / ".env")

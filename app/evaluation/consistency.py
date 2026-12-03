@@ -5,57 +5,38 @@
   这批点应该整体按同一个透视变换（单应矩阵 homography）移动。
   用 RANSAC 找出「服从同一个变换」的点占多少，占比低就说明东西自己变形了。
   人物转头、头发飘这类本来就不是硬的运动，也会拉低这个数，所以它只适合看商品这类硬物。
-- 颜色：比色相和饱和度的直方图，看整体色调漂没漂。
+- 颜色：比色相和饱和度的直方图，看整体色调漂没漂。这里比的是整幅画面，只报数；
+  设了及格线的是 alignment.py 里「只比两帧都看得到的那一块」的版本，镜头推近时不会误报。
 - 首帧保真：图生视频时，第一帧应该就是给的那张图，用 SSIM（结构相似度）量。
 """
 
 from __future__ import annotations
 
-import cv2
 import numpy as np
 
-from app.evaluation.media import Clip, pick_evenly, resize_to_side, to_gray
+from app.evaluation.alignment import ANALYSIS_SIDE, FRAMES_TO_CHECK, ReferenceMatcher, color_similarity
+from app.evaluation.media import Clip, pick_evenly, resize_to_side
 from app.evaluation.similarity import ssim
-
-ANALYSIS_SIDE = 640
-FEATURE_COUNT = 1500
-RATIO_TEST = 0.75  # 最像的那个点要比第二像的明显更像，才算配对上
-MIN_MATCHES = 12  # 配对太少就不算变换，直接记 0
-RANSAC_PIXELS = 4.0
-FRAMES_TO_CHECK = 8
 
 
 def measure_consistency(clip: Clip, input_image: np.ndarray | None = None) -> dict | None:
     """input_image 是图生视频时给模型的那张图；没有就拿第一帧当参考。"""
-    if input_image is None and len(clip.frames) < 2:
-        return None
-    if not clip.is_video:
-        # 图生图本来就是要把图改掉，像不像输入图没有对错，只报数、不设线
-        return {
-            "reference": "input_image",
-            "input_similarity_ssim": round(ssim(input_image, clip.frames[0]), 3),
-            "input_color_similarity": round(
-                _color_similarity(
-                    resize_to_side(input_image, ANALYSIS_SIDE), resize_to_side(clip.frames[0], ANALYSIS_SIDE)
-                ),
-                3,
-            ),
-        }
+    if not clip.is_video or (input_image is None and len(clip.frames) < 2):
+        return None  # 图片没有前后可比；图生图和原图的关系在 edit.py 里量
     reference = input_image if input_image is not None else clip.frames[0]
     positions = pick_evenly(len(clip.frames), FRAMES_TO_CHECK)
     if input_image is None:
         positions = [position for position in positions if position != 0]
 
     reference_small = resize_to_side(reference, ANALYSIS_SIDE)
-    orb = cv2.ORB_create(nfeatures=FEATURE_COUNT)
-    reference_points, reference_descriptors = orb.detectAndCompute(to_gray(reference_small), None)
+    matcher = ReferenceMatcher(reference_small)
     inlier_ratios, match_rates, color_scores = [], [], []
     for position in positions:
         frame_small = resize_to_side(clip.frames[position], ANALYSIS_SIDE)
-        inlier_ratio, match_rate = _rigid_match(orb, reference_points, reference_descriptors, frame_small)
-        inlier_ratios.append(inlier_ratio)
-        match_rates.append(match_rate)
-        color_scores.append(_color_similarity(reference_small, frame_small))
+        match = matcher.match(frame_small)
+        inlier_ratios.append(match.inlier_ratio)
+        match_rates.append(match.match_rate)
+        color_scores.append(color_similarity(reference_small, frame_small))
 
     worst = int(np.argmin(inlier_ratios))
     result = {
@@ -69,30 +50,3 @@ def measure_consistency(clip: Clip, input_image: np.ndarray | None = None) -> di
     if input_image is not None:
         result["first_frame_ssim"] = round(ssim(input_image, clip.frames[0]), 3)
     return result
-
-
-def _rigid_match(orb, reference_points, reference_descriptors, frame: np.ndarray) -> tuple[float, float]:
-    points, descriptors = orb.detectAndCompute(to_gray(frame), None)
-    if reference_descriptors is None or descriptors is None or len(points) < 2:
-        return 0.0, 0.0
-    pairs = cv2.BFMatcher(cv2.NORM_HAMMING).knnMatch(reference_descriptors, descriptors, k=2)
-    good = [pair[0] for pair in pairs if len(pair) == 2 and pair[0].distance < RATIO_TEST * pair[1].distance]
-    match_rate = len(good) / len(reference_points)
-    if len(good) < MIN_MATCHES:
-        return 0.0, match_rate
-    source = np.float32([reference_points[match.queryIdx].pt for match in good]).reshape(-1, 1, 2)
-    target = np.float32([points[match.trainIdx].pt for match in good]).reshape(-1, 1, 2)
-    _, inlier_mask = cv2.findHomography(source, target, cv2.RANSAC, RANSAC_PIXELS)
-    if inlier_mask is None:
-        return 0.0, match_rate
-    return float(inlier_mask.sum()) / len(good), match_rate
-
-
-def _color_similarity(first: np.ndarray, second: np.ndarray) -> float:
-    histograms = []
-    for image in (first, second):
-        hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
-        histogram = cv2.calcHist([hsv], [0, 1], None, [30, 32], [0, 180, 0, 256])
-        histograms.append(cv2.normalize(histogram, None).flatten())
-    return float(cv2.compareHist(histograms[0], histograms[1], cv2.HISTCMP_CORREL))
-

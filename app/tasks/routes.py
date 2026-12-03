@@ -16,7 +16,8 @@ from fastapi.responses import StreamingResponse
 
 from app.providers.catalog import ModelListing
 from app.tasks.models import TERMINAL_STATUSES, Capability, Task
-from app.tasks.service import InvalidTaskInput, TaskService
+from app.tasks.service import InvalidTaskInput, RequestIdConflict, TaskService
+from app.tasks.sidecar import sidecar_path_for
 from app.tasks.store import TaskStore
 
 RECENT_TASK_LIMIT = 50
@@ -49,6 +50,7 @@ def task_to_json(task: Task) -> dict:
         "provider_task_id": task.provider_task_id,
         "input_image_url": _file_url(task.input_image_path),
         "result_url": _file_url(task.result_path),
+        "meta_url": _meta_url(task.result_path),
         "error_kind": task.error_kind.value if task.error_kind else None,
         "error_message": task.error_message,
         "attempts": task.attempts,
@@ -59,6 +61,14 @@ def task_to_json(task: Task) -> dict:
 
 def _file_url(path: str | None) -> str | None:
     return f"/files/{Path(path).name}" if path else None
+
+
+def _meta_url(result_path: str | None) -> str | None:
+    """结果旁边那份生成参数。这个功能上线前生成的老结果没有这份文件。"""
+    if not result_path:
+        return None
+    sidecar = sidecar_path_for(Path(result_path))
+    return f"/files/{sidecar.name}" if sidecar.is_file() else None
 
 
 def model_to_json(listing: ModelListing) -> dict:
@@ -137,13 +147,19 @@ async def create_task(
         )
     except InvalidTaskInput as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
+    except RequestIdConflict as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
 
     if created:
-        # 不等结果：马上把任务还给页面，提交放到后台去做
-        background = asyncio.create_task(service.submit(task.id))
-        request.app.state.background_jobs.add(background)
-        background.add_done_callback(request.app.state.background_jobs.discard)
+        submit_in_background(request.app, task.id)
     return {"task": task_to_json(task), "created": created}
+
+
+def submit_in_background(app, task_id: str) -> None:
+    """不等结果：任务先还给页面，把它发给模型接口这件事放到后台去做。分镜工作流也用这个。"""
+    background = asyncio.create_task(app.state.task_service.submit(task_id))
+    app.state.background_jobs.add(background)
+    background.add_done_callback(app.state.background_jobs.discard)
 
 
 async def _read_upload(image: UploadFile) -> tuple[bytes, str]:

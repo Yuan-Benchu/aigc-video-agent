@@ -3,16 +3,23 @@
 做法：隔几帧抽一帧，每帧交给认字程序（OCR），得到「读到了什么字、有几成把握、字在哪个框里」。
 然后针对每一串「应该出现的字」（目标字）算几个数：
 
-- 字符准确率 char_accuracy：每帧读到的字和目标字对了几成，再取平均。回答「写对了没有」。
-  （TextVBench 叫 spatial fidelity，ViTeX-Bench 叫 CharAcc）
-- 全对率 exact_rate：一个字都不差的帧占多少。（ViTeX-Bench 的 SeqAcc）
+- 字符准确率 char_accuracy：每帧读到的字和目标字对了几成，再取平均；没读到的帧记 0 分，照样算进平均。
+  回答「写对了没有」。（算法照 ViTeX-Bench 的 CharAcc；「没读到记 0」照 TextVBench 的 spatial fidelity）
+- 全对率 exact_rate：一个字都不差的帧占多少。（ViTeX-Bench 的 SeqAcc，前后多读出来的字不算错）
 - 丢字率 missing_rate：根本找不到这串字的帧占多少。
-- 稳定度 stability：相邻两帧读到的字像几成。回答「字有没有一会儿一个样」。
-  （TextVBench 的 temporal fidelity，ViTeX-Bench 的 TTS）
+- 稳定度 stability：相邻两帧都找到字时，读到的字像几成。回答「字有没有一会儿一个样」。
+- 相邻帧一致率 tts：相邻两帧读到的字一模一样的占多少。（ViTeX-Bench 的 TTS）
+- 时间保真 temporal_fidelity：和稳定度一样比相邻帧，但有一帧没找到字就记 0。（TextVBench 的 temporal fidelity）
+- 文字总分 text_v_score：字符准确率和时间保真的调和平均乘 100，有一个是 0 就是 0。（TextVBench 的 TextVScore。
+  它用看图模型帮忙认「哪个框是哪串目标字」，这里是自己按相似度找的，所以只是同一个公式，不能和它的榜单比）
 - 字形保持 glyph_similarity：把字抠出来拉正，和参考的字比样子（见 glyph.py）。回答「字扭没扭」。
-- 把握度 confidence：认字程序自己打的分。笔画糊了、扭了，把握会掉，是字形坏了的旁证。
+  这是这个项目自己的简化办法。公开评测里判字形的是专门的模型：VidScribe 用结构检查模型 TextPecker 找笔画畸形，
+  另用光流对齐后相邻帧文字小块的 LPIPS 看外观稳不稳。
+- 把握度 confidence：认字程序自己打的分。只是旁证：认字程序为了认得出各种字体，对笔画小错很宽容
+  （TextVerifier 论文实测，拿把握度找错字的准头很差），所以另外有字形保持那一项。
 - 抖动 jitter：字框中心的「加速度」。镜头平稳移动时字框匀速走，加速度接近 0；字在乱抖就大。
-- 多余字占比 extra_text_ratio：读到的字里有多少不属于任何目标字，用来抓模型乱加字。
+  这一项是自己加的，没找到公开评测里的同类指标。
+- 多余字占比 extra_text_ratio：读到的字里有多少不属于任何目标字，用来抓模型乱加字。（TextVBench 的 ExtraTextRatio）
 
 准确率和稳定度必须一起看：一直稳定地写成错字，稳定度是满分，准确率却很低。
 """
@@ -197,15 +204,20 @@ def _summarize(target: str, sightings: list[_Sighting], times: list[float], diag
             pair_scores.append(string_similarity(earlier.observed, later.observed))
             changes += earlier.observed != later.observed
     confidences = [s.confidence for s in sightings if s.found and s.confidence is not None]
+    accuracy = float(np.mean(similarities))
+    fidelity = _temporal_fidelity(sightings, accuracy)
     first_wrong = next((time for time, value in zip(times, similarities) if value < 1.0), None)
     return {
         "target": target,
-        "char_accuracy": round(float(np.mean(similarities)), 3),
+        "char_accuracy": round(accuracy, 3),
         "exact_rate": round(float(np.mean([value == 1.0 for value in similarities])), 3),
         "missing_rate": round(float(np.mean([not sighting.found for sighting in sightings])), 3),
         # 只有一帧（图片）或相邻两帧没同时找到字时，稳定度没法算，记成 None
         "stability": round(float(np.mean(pair_scores)), 3) if pair_scores else None,
         "text_changes": changes,
+        "tts": _identical_pair_rate(sightings),
+        "temporal_fidelity": round(fidelity, 3),
+        "text_v_score": round(200 * accuracy * fidelity / (accuracy + fidelity), 1) if accuracy and fidelity else 0.0,
         "confidence_mean": round(float(np.mean(confidences)), 3) if confidences else None,
         "confidence_min": round(min(confidences), 3) if confidences else None,
         "jitter": _jitter(sightings, diagonal),
@@ -215,6 +227,31 @@ def _summarize(target: str, sightings: list[_Sighting], times: list[float], diag
             for time, sighting in zip(times, sightings)
         ],
     }
+
+
+def _seen(sighting: _Sighting) -> str:
+    return sighting.observed if sighting.found else ""
+
+
+def _identical_pair_rate(sightings: list[_Sighting]) -> float | None:
+    pairs = list(zip(sightings, sightings[1:]))
+    if not pairs:
+        return None
+    return round(float(np.mean([_seen(earlier) == _seen(later) for earlier, later in pairs])), 3)
+
+
+def _temporal_fidelity(sightings: list[_Sighting], accuracy: float) -> float:
+    pairs = list(zip(sightings, sightings[1:]))
+    if not pairs:
+        return accuracy  # 只有一帧时没有前后可比，TextVBench 规定这时等于准确率
+    return float(
+        np.mean(
+            [
+                string_similarity(earlier.observed, later.observed) if earlier.found and later.found else 0.0
+                for earlier, later in pairs
+            ]
+        )
+    )
 
 
 def _jitter(sightings: list[_Sighting], diagonal: float) -> float | None:

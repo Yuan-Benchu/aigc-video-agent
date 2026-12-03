@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from app.evaluation.consistency import measure_consistency
-from app.evaluation.diversity import measure_diversity, vendi_score
+from app.evaluation.diversity import judge_diversity, measure_diversity, vendi_score
 from app.evaluation.media import MediaReadError, pick_evenly, read_clip
 from app.evaluation.quality import measure_sharpness
 from app.evaluation.temporal import measure_temporal
@@ -124,11 +124,9 @@ def test_first_frame_is_compared_with_the_input_image():
     assert unfaithful["first_frame_ssim"] < 0.5
 
 
-def test_edited_image_reports_similarity_without_a_pass_line():
-    result = measure_consistency(clip_of([textured_frame(seed=5)]), input_image=textured_frame())
-
-    assert "input_similarity_ssim" in result
-    assert "first_frame_ssim" not in result  # 图生图不该拿「像不像原图」当及格线
+def test_single_image_has_no_before_and_after_to_compare():
+    # 图生图和原图的关系在 edit.py 里量（见 test_evaluation_picture.py），这里不管
+    assert measure_consistency(clip_of([textured_frame(seed=5)]), input_image=textured_frame()) is None
 
 
 # ---- 多样性 ----
@@ -160,6 +158,22 @@ def test_most_alike_pair_is_named():
 def test_vendi_score_bounds():
     assert vendi_score(np.ones((4, 4))) == pytest.approx(1.0)
     assert vendi_score(np.eye(4)) == pytest.approx(4.0)
+
+
+def test_whether_diversity_is_good_depends_on_what_the_batch_is_for():
+    lines = {"explore_min_spread": 0.5, "keep_max_spread": 0.3}
+    same = clip_of([textured_frame(1)])
+    alike = measure_diversity({"a": same, "b": same, "c": same})
+    varied = measure_diversity({name: clip_of([textured_frame(seed)]) for name, seed in (("a", 1), ("b", 2), ("c", 3))})
+
+    assert alike["spread"] == pytest.approx(0.0, abs=1e-3) and varied["spread"] > 0.5
+    # 出几张来挑：个个不同是好事，全一个样是白出
+    assert judge_diversity(varied, "explore", lines)["passed"] and not judge_diversity(alike, "explore", lines)["passed"]
+    # 要接在一起：反过来，全一个样才接得上
+    assert judge_diversity(alike, "keep", lines)["passed"] and not judge_diversity(varied, "keep", lines)["passed"]
+    assert "比换 seed 管用" in judge_diversity(alike, "explore", lines)["words"]
+    with pytest.raises(ValueError):
+        judge_diversity(alike, "anything", lines)
 
 
 def test_diversity_needs_two_results():
