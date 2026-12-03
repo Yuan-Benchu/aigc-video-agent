@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from pathlib import Path
 
 import pytest
@@ -16,7 +17,7 @@ from app.providers.base import (
     SubmitUncertainError,
 )
 from app.tasks.models import Capability, ErrorKind, TaskStatus
-from app.tasks.service import InvalidTaskInput, TaskService
+from app.tasks.service import InvalidTaskInput, RequestIdConflict, TaskService
 from app.tasks.store import TaskStore
 
 DEADLINE_SECONDS = 100.0
@@ -116,6 +117,59 @@ def test_same_request_id_creates_only_one_task(tmp_path):
     assert first_created and not second_created
     assert first.id == second.id
     assert len(store.list_recent(10)) == 1
+
+
+def test_same_request_id_with_an_empty_seed_still_returns_the_first_task(tmp_path):
+    """页面断网重发时 seed 栏可能是空的：空不算「和上次不一样」。"""
+    _, service, _ = build(tmp_path, ScriptedProvider())
+    first, _ = new_task(service, seed=None)
+    second, created = new_task(service, seed=None)
+    assert (second.id, created) == (first.id, False)
+
+
+@pytest.mark.parametrize(
+    "overrides, changed",
+    [
+        ({"prompt": "一只狗"}, "提示词"),
+        ({"seed": 43}, "seed"),
+        ({"capability": Capability.TEXT_TO_VIDEO}, "能力"),
+        ({"model": "another"}, "型号"),
+    ],
+)
+def test_reusing_a_request_id_for_different_content_is_refused(tmp_path, overrides, changed):
+    """同一个编号换了内容，不能悄悄把旧任务还回去，不然用户以为新内容生成了。"""
+    store, service, _ = build(tmp_path, ScriptedProvider())
+    new_task(service)
+
+    with pytest.raises(RequestIdConflict) as raised:
+        new_task(service, **overrides)
+
+    assert changed in str(raised.value)
+    assert len(store.list_recent(10)) == 1
+
+
+def test_reusing_a_request_id_with_a_different_parameter_is_refused(tmp_path):
+    field = ParamField("duration", "时长", (5, 10), 5)
+    _, service, _ = build(tmp_path, ScriptedProvider(fields=[field]))
+    new_task(service, params={"duration": 5})
+
+    assert new_task(service, params={"duration": 5.0})[1] is False  # 同一个值换个写法不算变了
+    with pytest.raises(RequestIdConflict):
+        new_task(service, params={"duration": 10})
+
+
+def test_finished_result_gets_a_record_of_how_it_was_made(tmp_path):
+    store, service, _ = build(tmp_path, ScriptedProvider(submit_script=[image_done()]))
+    task, _ = new_task(service, prompt="木牌上写着赤壁", seed=7)
+
+    asyncio.run(service.submit(task.id))
+
+    result_path = Path(store.get(task.id).result_path)
+    record = json.loads((result_path.parent / f"{task.id}.meta.json").read_text(encoding="utf-8"))
+    assert record["ai_generated"] is True
+    assert (record["model"], record["prompt"], record["seed"]) == ("scripted", "木牌上写着赤壁", 7)
+    assert record["result_file"] == result_path.name
+    assert record["created_at"].startswith("1970-01-01T00:16:40")  # 假时钟的 1000 秒
 
 
 def test_empty_seed_is_drawn_and_recorded(tmp_path):

@@ -1,0 +1,52 @@
+{
+  "frame_height": 480,
+  "first_frame": "ladder_first_frame.png",
+  "clean_video": "ladder_clean.mp4",
+  "targets": [
+    {
+      "text": "净白洗衣液",
+      "pixel_height": 48,
+      "carrier": "商品上的字"
+    },
+    {
+      "text": "深层去渍配方",
+      "pixel_height": 36,
+      "carrier": "商品上的字"
+    },
+    {
+      "text": "天然植物萃取",
+      "pixel_height": 24,
+      "carrier": "商品上的字"
+    },
+    {
+      "text": "一瓶可洗六十次",
+      "pixel_height": 16,
+      "carrier": "商品上的字"
+    },
+    {
+      "text": "请放在儿童拿不到的地方",
+      "pixel_height": 12,
+      "carrier": "商品上的字"
+    },
+    {
+      "text": "生产日期见瓶底保质期三年",
+      "pixel_height": 8,
+      "carrier": "商品上的字"
+    },
+    {
+      "text": "本品不可食用如误入眼请冲洗",
+      "pixel_height": 6,
+      "carrier": "商品上的字"
+    },
+    {
+      "text": "今天的衣服真干净",
+      "pixel_height": 28,
+      "carrier": "字幕"
+    },
+    {
+      "text": "广告画面仅供参考",
+      "pixel_height": 14,
+      "carrier": "字幕"
+    }
+  ]
+}

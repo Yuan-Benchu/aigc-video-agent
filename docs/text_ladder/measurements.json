@@ -1,0 +1,3018 @@
+{
+  "ladder_clean.mp4": [
+    {
+      "text": "净白洗衣液",
+      "pixel_height": 48,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 48.0,
+      "target": "净白洗衣液",
+      "char_accuracy": 1.0,
+      "exact_rate": 1.0,
+      "missing_rate": 0.0,
+      "stability": 1.0,
+      "text_changes": 0,
+      "tts": 1.0,
+      "temporal_fidelity": 1.0,
+      "text_v_score": 100.0,
+      "confidence_mean": 0.997,
+      "confidence_min": 0.994,
+      "jitter": 0.00083,
+      "first_wrong_time": null,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.12,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.25,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.38,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.54,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.67,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.79,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.92,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.04,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.17,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.29,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.42,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.58,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.71,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.83,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.96,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        }
+      ],
+      "glyph_similarity_mean": 0.908,
+      "glyph_similarity_min": 0.848,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "净白洗衣液"
+      ]
+    },
+    {
+      "text": "深层去渍配方",
+      "pixel_height": 36,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 36.0,
+      "target": "深层去渍配方",
+      "char_accuracy": 1.0,
+      "exact_rate": 1.0,
+      "missing_rate": 0.0,
+      "stability": 1.0,
+      "text_changes": 0,
+      "tts": 1.0,
+      "temporal_fidelity": 1.0,
+      "text_v_score": 100.0,
+      "confidence_mean": 0.996,
+      "confidence_min": 0.994,
+      "jitter": 0.00121,
+      "first_wrong_time": null,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.12,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.25,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.38,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.54,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.67,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.79,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.92,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.04,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.17,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.29,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.42,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.58,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.71,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.83,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.96,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        }
+      ],
+      "glyph_similarity_mean": 0.905,
+      "glyph_similarity_min": 0.846,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "深层去渍配方"
+      ]
+    },
+    {
+      "text": "天然植物萃取",
+      "pixel_height": 24,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 24.0,
+      "target": "天然植物萃取",
+      "char_accuracy": 1.0,
+      "exact_rate": 1.0,
+      "missing_rate": 0.0,
+      "stability": 1.0,
+      "text_changes": 0,
+      "tts": 1.0,
+      "temporal_fidelity": 1.0,
+      "text_v_score": 100.0,
+      "confidence_mean": 0.998,
+      "confidence_min": 0.997,
+      "jitter": 0.00102,
+      "first_wrong_time": null,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.12,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.25,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.38,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.54,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.67,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.79,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.92,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.04,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.17,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.29,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.42,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.58,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.71,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.83,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.96,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        }
+      ],
+      "glyph_similarity_mean": 0.795,
+      "glyph_similarity_min": 0.62,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "天然植物萃取"
+      ]
+    },
+    {
+      "text": "一瓶可洗六十次",
+      "pixel_height": 16,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 16.0,
+      "target": "一瓶可洗六十次",
+      "char_accuracy": 1.0,
+      "exact_rate": 1.0,
+      "missing_rate": 0.0,
+      "stability": 1.0,
+      "text_changes": 0,
+      "tts": 1.0,
+      "temporal_fidelity": 1.0,
+      "text_v_score": 100.0,
+      "confidence_mean": 0.978,
+      "confidence_min": 0.96,
+      "jitter": 0.00085,
+      "first_wrong_time": null,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.12,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.25,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.38,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.54,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.67,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.79,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.92,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.04,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.17,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.29,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.42,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.58,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.71,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.83,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.96,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        }
+      ],
+      "glyph_similarity_mean": 0.876,
+      "glyph_similarity_min": 0.81,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "一瓶可洗六十次"
+      ]
+    },
+    {
+      "text": "请放在儿童拿不到的地方",
+      "pixel_height": 12,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 12.0,
+      "target": "请放在儿童拿不到的地方",
+      "char_accuracy": 1.0,
+      "exact_rate": 1.0,
+      "missing_rate": 0.0,
+      "stability": 1.0,
+      "text_changes": 0,
+      "tts": 1.0,
+      "temporal_fidelity": 1.0,
+      "text_v_score": 100.0,
+      "confidence_mean": 0.998,
+      "confidence_min": 0.994,
+      "jitter": 0.00073,
+      "first_wrong_time": null,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.12,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.25,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.38,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.54,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.67,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.79,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.92,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.04,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.17,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.29,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.42,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.58,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.71,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.83,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.96,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        }
+      ],
+      "glyph_similarity_mean": 0.726,
+      "glyph_similarity_min": 0.597,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "请放在儿童拿不到的地方"
+      ]
+    },
+    {
+      "text": "生产日期见瓶底保质期三年",
+      "pixel_height": 8,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 8.0,
+      "target": "生产日期见瓶底保质期三年",
+      "char_accuracy": 1.0,
+      "exact_rate": 1.0,
+      "missing_rate": 0.0,
+      "stability": 1.0,
+      "text_changes": 0,
+      "tts": 1.0,
+      "temporal_fidelity": 1.0,
+      "text_v_score": 100.0,
+      "confidence_mean": 0.971,
+      "confidence_min": 0.896,
+      "jitter": 0.0008,
+      "first_wrong_time": null,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "生产日期见瓶底保质期三年",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.12,
+          "observed": "生产日期见瓶底保质期三年",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.25,
+          "observed": "生产日期见瓶底保质期三年",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.38,
+          "observed": "生产日期见瓶底保质期三年",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.54,
+          "observed": "生产日期见瓶底保质期三年",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.67,
+          "observed": "生产日期见瓶底保质期三年",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.79,
+          "observed": "生产日期见瓶底保质期三年",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.92,
+          "observed": "生产日期见瓶底保质期三年",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.04,
+          "observed": "生产日期见瓶底保质期三年",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.17,
+          "observed": "生产日期见瓶底保质期三年",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.29,
+          "observed": "生产日期见瓶底保质期三年",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.42,
+          "observed": "生产日期见瓶底保质期三年",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.58,
+          "observed": "生产日期见瓶底保质期三年",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.71,
+          "observed": "生产日期见瓶底保质期三年",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.83,
+          "observed": "生产日期见瓶底保质期三年",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.96,
+          "observed": "生产日期见瓶底保质期三年",
+          "similarity": 1.0
+        }
+      ],
+      "glyph_similarity_mean": 0.664,
+      "glyph_similarity_min": 0.521,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "生产日期见瓶底保质期三年"
+      ]
+    },
+    {
+      "text": "本品不可食用如误入眼请冲洗",
+      "pixel_height": 6,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 6.0,
+      "target": "本品不可食用如误入眼请冲洗",
+      "char_accuracy": 0.505,
+      "exact_rate": 0.0,
+      "missing_rate": 0.5,
+      "stability": 0.735,
+      "text_changes": 5,
+      "tts": 0.267,
+      "temporal_fidelity": 0.245,
+      "text_v_score": 33.0,
+      "confidence_mean": 0.793,
+      "confidence_min": 0.705,
+      "jitter": 0.00176,
+      "first_wrong_time": 0.0,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "本品不可食用限人质中",
+          "similarity": 0.462
+        },
+        {
+          "time": 0.12,
+          "observed": "本品不可食用限人顾中",
+          "similarity": 0.462
+        },
+        {
+          "time": 0.25,
+          "observed": "本品不可食用限人顾中",
+          "similarity": 0.462
+        },
+        {
+          "time": 0.38,
+          "observed": "本品不可食用以限人中",
+          "similarity": 0.462
+        },
+        {
+          "time": 0.54,
+          "observed": "本品不可食用现入顾不中请",
+          "similarity": 0.538
+        },
+        {
+          "time": 0.67,
+          "observed": "本品不可食用限入原",
+          "similarity": 0.538
+        },
+        {
+          "time": 0.79,
+          "observed": "本品不可食用限人顾中",
+          "similarity": 0.462
+        },
+        {
+          "time": 0.92,
+          "observed": "本品不可食用限人顾不中",
+          "similarity": 0.462
+        },
+        {
+          "time": 1.04,
+          "observed": "本品不可食用入原中",
+          "similarity": 0.538
+        },
+        {
+          "time": 1.17,
+          "observed": "本品不可食用前限入原中",
+          "similarity": 0.538
+        },
+        {
+          "time": 1.29,
+          "observed": "本品不可食用的限入原先",
+          "similarity": 0.538
+        },
+        {
+          "time": 1.42,
+          "observed": "本品不可食用限入服通",
+          "similarity": 0.538
+        },
+        {
+          "time": 1.58,
+          "observed": "本品不可食用前限入顾洗",
+          "similarity": 0.615
+        },
+        {
+          "time": 1.71,
+          "observed": "本品不可食用现人原不",
+          "similarity": 0.462
+        },
+        {
+          "time": 1.83,
+          "observed": "本品不可食用限入顺中情",
+          "similarity": 0.538
+        },
+        {
+          "time": 1.96,
+          "observed": "本品不可食用的限人中",
+          "similarity": 0.462
+        }
+      ],
+      "glyph_similarity_mean": 0.73,
+      "glyph_similarity_min": 0.653,
+      "glyph_reference": "first_seen_frame",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "本品不可食用限人质中",
+        "本品不可食用限人顾中",
+        "本品不可食用以限人中",
+        "本品不可食用现入顾不中请",
+        "本品不可食用限入原",
+        "本品不可食用限人顾不中",
+        "本品不可食用入原中",
+        "本品不可食用前限入原中",
+        "本品不可食用的限入原先",
+        "本品不可食用限入服通",
+        "本品不可食用前限入顾洗",
+        "本品不可食用现人原不",
+        "本品不可食用限入顺中情",
+        "本品不可食用的限人中"
+      ]
+    },
+    {
+      "text": "今天的衣服真干净",
+      "pixel_height": 28,
+      "carrier": "字幕",
+      "pixel_height_in_video": 28.0,
+      "target": "今天的衣服真干净",
+      "char_accuracy": 1.0,
+      "exact_rate": 1.0,
+      "missing_rate": 0.0,
+      "stability": 1.0,
+      "text_changes": 0,
+      "tts": 1.0,
+      "temporal_fidelity": 1.0,
+      "text_v_score": 100.0,
+      "confidence_mean": 0.991,
+      "confidence_min": 0.982,
+      "jitter": 0.00121,
+      "first_wrong_time": null,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.12,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.25,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.38,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.54,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.67,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.79,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.92,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.04,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.17,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.29,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.42,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.58,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.71,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.83,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.96,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        }
+      ],
+      "glyph_similarity_mean": 0.841,
+      "glyph_similarity_min": 0.742,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "今天的衣服真干净"
+      ]
+    },
+    {
+      "text": "广告画面仅供参考",
+      "pixel_height": 14,
+      "carrier": "字幕",
+      "pixel_height_in_video": 14.0,
+      "target": "广告画面仅供参考",
+      "char_accuracy": 1.0,
+      "exact_rate": 1.0,
+      "missing_rate": 0.0,
+      "stability": 1.0,
+      "text_changes": 0,
+      "tts": 1.0,
+      "temporal_fidelity": 1.0,
+      "text_v_score": 100.0,
+      "confidence_mean": 0.994,
+      "confidence_min": 0.988,
+      "jitter": 0.00104,
+      "first_wrong_time": null,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.12,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.25,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.38,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.54,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.67,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.79,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.92,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.04,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.17,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.29,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.42,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.58,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.71,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.83,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.96,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        }
+      ],
+      "glyph_similarity_mean": 0.789,
+      "glyph_similarity_min": 0.735,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 3,
+      "seen": [
+        "广告画面仅供参考"
+      ]
+    }
+  ],
+  "9eff3cd0991b41bd97cbd1ddcb2116cf.mp4": [
+    {
+      "text": "净白洗衣液",
+      "pixel_height": 48,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 48.6,
+      "target": "净白洗衣液",
+      "char_accuracy": 0.988,
+      "exact_rate": 0.938,
+      "missing_rate": 0.0,
+      "stability": 0.962,
+      "text_changes": 3,
+      "tts": 0.8,
+      "temporal_fidelity": 0.962,
+      "text_v_score": 97.5,
+      "confidence_mean": 0.994,
+      "confidence_min": 0.99,
+      "jitter": 0.03696,
+      "first_wrong_time": 2.13,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.2,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.4,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.6,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.8,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.0,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.2,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.4,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.53,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.73,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.93,
+          "observed": "净白洗衣液观构",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.13,
+          "observed": "净白洗液观构",
+          "similarity": 0.8
+        },
+        {
+          "time": 2.33,
+          "observed": "净白洗衣液观构",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.53,
+          "observed": "净白洗衣液观构",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.73,
+          "observed": "净白洗衣液观构",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.93,
+          "observed": "净白洗衣液观构",
+          "similarity": 1.0
+        }
+      ],
+      "glyph_similarity_mean": 0.506,
+      "glyph_similarity_min": 0.133,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "净白洗衣液",
+        "净白洗衣液观构",
+        "净白洗液观构"
+      ]
+    },
+    {
+      "text": "深层去渍配方",
+      "pixel_height": 36,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 36.4,
+      "target": "深层去渍配方",
+      "char_accuracy": 1.0,
+      "exact_rate": 1.0,
+      "missing_rate": 0.0,
+      "stability": 1.0,
+      "text_changes": 0,
+      "tts": 1.0,
+      "temporal_fidelity": 1.0,
+      "text_v_score": 100.0,
+      "confidence_mean": 0.993,
+      "confidence_min": 0.982,
+      "jitter": 0.03207,
+      "first_wrong_time": null,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.2,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.4,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.6,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.8,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.0,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.2,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.4,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.53,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.73,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.93,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.13,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.33,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.53,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.73,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.93,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        }
+      ],
+      "glyph_similarity_mean": 0.682,
+      "glyph_similarity_min": 0.043,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "深层去渍配方"
+      ]
+    },
+    {
+      "text": "天然植物萃取",
+      "pixel_height": 24,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 24.3,
+      "target": "天然植物萃取",
+      "char_accuracy": 0.99,
+      "exact_rate": 0.938,
+      "missing_rate": 0.0,
+      "stability": 0.978,
+      "text_changes": 2,
+      "tts": 0.867,
+      "temporal_fidelity": 0.978,
+      "text_v_score": 98.4,
+      "confidence_mean": 0.969,
+      "confidence_min": 0.823,
+      "jitter": 0.03415,
+      "first_wrong_time": 2.13,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.2,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.4,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.6,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.8,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.0,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.2,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.4,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.53,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.73,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.93,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.13,
+          "observed": "天然值物萃取",
+          "similarity": 0.833
+        },
+        {
+          "time": 2.33,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.53,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.73,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.93,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        }
+      ],
+      "glyph_similarity_mean": 0.611,
+      "glyph_similarity_min": 0.306,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "天然植物萃取",
+        "天然值物萃取"
+      ]
+    },
+    {
+      "text": "一瓶可洗六十次",
+      "pixel_height": 16,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 16.2,
+      "target": "一瓶可洗六十次",
+      "char_accuracy": 0.804,
+      "exact_rate": 0.438,
+      "missing_rate": 0.125,
+      "stability": 0.931,
+      "text_changes": 3,
+      "tts": 0.533,
+      "temporal_fidelity": 0.683,
+      "text_v_score": 73.8,
+      "confidence_mean": 0.947,
+      "confidence_min": 0.821,
+      "jitter": 0.00263,
+      "first_wrong_time": 1.4,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.2,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.4,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.6,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.8,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.0,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.2,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.4,
+          "observed": "瓶可洗六十次",
+          "similarity": 0.857
+        },
+        {
+          "time": 1.53,
+          "observed": "瓶可洗六十次",
+          "similarity": 0.857
+        },
+        {
+          "time": 1.73,
+          "observed": "瓶可洗六十次",
+          "similarity": 0.857
+        },
+        {
+          "time": 1.93,
+          "observed": "可大十次",
+          "similarity": 0.429
+        },
+        {
+          "time": 2.13,
+          "observed": "一盘可图大十次",
+          "similarity": 0.571
+        },
+        {
+          "time": 2.33,
+          "observed": "一品司大十次",
+          "similarity": 0.429
+        },
+        {
+          "time": 2.53,
+          "observed": "一点可路大十次",
+          "similarity": 0.571
+        },
+        {
+          "time": 2.73,
+          "observed": "一海可大十次",
+          "similarity": 0.571
+        },
+        {
+          "time": 2.93,
+          "observed": "一可六十次",
+          "similarity": 0.714
+        }
+      ],
+      "glyph_similarity_mean": 0.729,
+      "glyph_similarity_min": 0.498,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "一瓶可洗六十次",
+        "瓶可洗六十次",
+        "可大十次",
+        "一盘可图大十次",
+        "一品司大十次",
+        "一点可路大十次",
+        "一海可大十次",
+        "一可六十次"
+      ]
+    },
+    {
+      "text": "请放在儿童拿不到的地方",
+      "pixel_height": 12,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 12.1,
+      "target": "请放在儿童拿不到的地方",
+      "char_accuracy": 0.659,
+      "exact_rate": 0.5,
+      "missing_rate": 0.375,
+      "stability": 0.97,
+      "text_changes": 3,
+      "tts": 0.733,
+      "temporal_fidelity": 0.582,
+      "text_v_score": 61.8,
+      "confidence_mean": 0.968,
+      "confidence_min": 0.923,
+      "jitter": 0.00013,
+      "first_wrong_time": 0.2,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.2,
+          "observed": "请放在儿童享不到的地方",
+          "similarity": 0.909
+        },
+        {
+          "time": 0.4,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.6,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.8,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.0,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.2,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.4,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.53,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.73,
+          "observed": "请放在儿剪拿不到的地方",
+          "similarity": 0.909
+        },
+        {
+          "time": 1.93,
+          "observed": "净白法厕方",
+          "similarity": 0.091
+        },
+        {
+          "time": 2.13,
+          "observed": "净白法厕方",
+          "similarity": 0.091
+        },
+        {
+          "time": 2.33,
+          "observed": "净白法厕方",
+          "similarity": 0.091
+        },
+        {
+          "time": 2.53,
+          "observed": "冷白法前方",
+          "similarity": 0.091
+        },
+        {
+          "time": 2.73,
+          "observed": "9f包要目儿恩限激方",
+          "similarity": 0.182
+        },
+        {
+          "time": 2.93,
+          "observed": "图户监儿财饮方",
+          "similarity": 0.182
+        }
+      ],
+      "glyph_similarity_mean": 0.712,
+      "glyph_similarity_min": 0.474,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "请放在儿童拿不到的地方",
+        "请放在儿童享不到的地方",
+        "请放在儿剪拿不到的地方",
+        "净白法厕方",
+        "冷白法前方",
+        "9f包要目儿恩限激方",
+        "图户监儿财饮方"
+      ]
+    },
+    {
+      "text": "生产日期见瓶底保质期三年",
+      "pixel_height": 8,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 8.1,
+      "target": "生产日期见瓶底保质期三年",
+      "char_accuracy": 0.328,
+      "exact_rate": 0.0,
+      "missing_rate": 0.438,
+      "stability": 0.684,
+      "text_changes": 8,
+      "tts": 0.4,
+      "temporal_fidelity": 0.365,
+      "text_v_score": 34.6,
+      "confidence_mean": 0.714,
+      "confidence_min": 0.614,
+      "jitter": 0.00066,
+      "first_wrong_time": 0.0,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "生产日期见级我保损期三年",
+          "similarity": 0.75
+        },
+        {
+          "time": 0.2,
+          "observed": "生产日现见表视损限三年",
+          "similarity": 0.5
+        },
+        {
+          "time": 0.4,
+          "observed": "生产日期见概预次限三年",
+          "similarity": 0.583
+        },
+        {
+          "time": 0.6,
+          "observed": "生产日限见账建现限三年",
+          "similarity": 0.5
+        },
+        {
+          "time": 0.8,
+          "observed": "生产日取见账建流视明三年",
+          "similarity": 0.5
+        },
+        {
+          "time": 1.0,
+          "observed": "生产日取见账建流换明三年",
+          "similarity": 0.5
+        },
+        {
+          "time": 1.2,
+          "observed": "生产日见账次明三年",
+          "similarity": 0.5
+        },
+        {
+          "time": 1.4,
+          "observed": "生产日期见账期三年",
+          "similarity": 0.667
+        },
+        {
+          "time": 1.53,
+          "observed": "生产日报见账强级三年",
+          "similarity": 0.5
+        },
+        {
+          "time": 1.73,
+          "observed": "瓶可洗六十次",
+          "similarity": 0.083
+        },
+        {
+          "time": 1.93,
+          "observed": "",
+          "similarity": 0.0
+        },
+        {
+          "time": 2.13,
+          "observed": "",
+          "similarity": 0.0
+        },
+        {
+          "time": 2.33,
+          "observed": "",
+          "similarity": 0.0
+        },
+        {
+          "time": 2.53,
+          "observed": "产正班观八通限发方",
+          "similarity": 0.083
+        },
+        {
+          "time": 2.73,
+          "observed": "净日比厕方",
+          "similarity": 0.083
+        },
+        {
+          "time": 2.93,
+          "observed": "",
+          "similarity": 0.0
+        }
+      ],
+      "glyph_similarity_mean": 0.663,
+      "glyph_similarity_min": 0.609,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "生产日期见级我保损期三年",
+        "生产日现见表视损限三年",
+        "生产日期见概预次限三年",
+        "生产日限见账建现限三年",
+        "生产日取见账建流视明三年",
+        "生产日取见账建流换明三年",
+        "生产日见账次明三年",
+        "生产日期见账期三年",
+        "生产日报见账强级三年",
+        "瓶可洗六十次",
+        "（没读到）",
+        "产正班观八通限发方",
+        "净日比厕方"
+      ]
+    },
+    {
+      "text": "本品不可食用如误入眼请冲洗",
+      "pixel_height": 6,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 6.1,
+      "target": "本品不可食用如误入眼请冲洗",
+      "char_accuracy": 0.183,
+      "exact_rate": 0.0,
+      "missing_rate": 1.0,
+      "stability": null,
+      "text_changes": 0,
+      "tts": 1.0,
+      "temporal_fidelity": 0.0,
+      "text_v_score": 0.0,
+      "confidence_mean": null,
+      "confidence_min": null,
+      "jitter": null,
+      "first_wrong_time": 0.0,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "本品不可食的0限人账嘉利机",
+          "similarity": 0.385
+        },
+        {
+          "time": 0.2,
+          "observed": "本品不可自限人明转机",
+          "similarity": 0.308
+        },
+        {
+          "time": 0.4,
+          "observed": "本基不可良现人明是",
+          "similarity": 0.231
+        },
+        {
+          "time": 0.6,
+          "observed": "本不可食现人部是利片",
+          "similarity": 0.308
+        },
+        {
+          "time": 0.8,
+          "observed": "本基不可良现人部是利先",
+          "similarity": 0.231
+        },
+        {
+          "time": 1.0,
+          "observed": "本基不可良现人解利片",
+          "similarity": 0.231
+        },
+        {
+          "time": 1.2,
+          "observed": "本不可良限人解利机",
+          "similarity": 0.231
+        },
+        {
+          "time": 1.4,
+          "observed": "本基不可良限人解离利片",
+          "similarity": 0.231
+        },
+        {
+          "time": 1.53,
+          "observed": "瓶可洗六十次",
+          "similarity": 0.154
+        },
+        {
+          "time": 1.73,
+          "observed": "瓶可洗六十次",
+          "similarity": 0.154
+        },
+        {
+          "time": 1.93,
+          "observed": "净白洗衣",
+          "similarity": 0.077
+        },
+        {
+          "time": 2.13,
+          "observed": "净白洗液观构",
+          "similarity": 0.077
+        },
+        {
+          "time": 2.33,
+          "observed": "净白洗衣液观构",
+          "similarity": 0.077
+        },
+        {
+          "time": 2.53,
+          "observed": "净白洗衣液观构",
+          "similarity": 0.077
+        },
+        {
+          "time": 2.73,
+          "observed": "净白洗衣液观构",
+          "similarity": 0.077
+        },
+        {
+          "time": 2.93,
+          "observed": "净白洗衣液观构",
+          "similarity": 0.077
+        }
+      ],
+      "glyph_similarity_mean": null,
+      "glyph_similarity_min": null,
+      "glyph_reference": null,
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "本品不可食的0限人账嘉利机",
+        "本品不可自限人明转机",
+        "本基不可良现人明是",
+        "本不可食现人部是利片",
+        "本基不可良现人部是利先",
+        "本基不可良现人解利片",
+        "本不可良限人解利机",
+        "本基不可良限人解离利片",
+        "瓶可洗六十次",
+        "净白洗衣",
+        "净白洗液观构",
+        "净白洗衣液观构"
+      ]
+    },
+    {
+      "text": "今天的衣服真干净",
+      "pixel_height": 28,
+      "carrier": "字幕",
+      "pixel_height_in_video": 28.3,
+      "target": "今天的衣服真干净",
+      "char_accuracy": 0.711,
+      "exact_rate": 0.562,
+      "missing_rate": 0.312,
+      "stability": 0.963,
+      "text_changes": 2,
+      "tts": 0.8,
+      "temporal_fidelity": 0.642,
+      "text_v_score": 67.5,
+      "confidence_mean": 0.978,
+      "confidence_min": 0.925,
+      "jitter": 0.00229,
+      "first_wrong_time": 1.73,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.2,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.4,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.6,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.8,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.0,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.2,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.4,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.53,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.73,
+          "observed": "今天的衣服真于净",
+          "similarity": 0.875
+        },
+        {
+          "time": 1.93,
+          "observed": "天的衣服真干净",
+          "similarity": 0.875
+        },
+        {
+          "time": 2.13,
+          "observed": "净白法厕方",
+          "similarity": 0.125
+        },
+        {
+          "time": 2.33,
+          "observed": "净白法厕方",
+          "similarity": 0.125
+        },
+        {
+          "time": 2.53,
+          "observed": "净白洗衣液观构",
+          "similarity": 0.125
+        },
+        {
+          "time": 2.73,
+          "observed": "净日比厕方",
+          "similarity": 0.125
+        },
+        {
+          "time": 2.93,
+          "observed": "净白洗衣液观构",
+          "similarity": 0.125
+        }
+      ],
+      "glyph_similarity_mean": 0.592,
+      "glyph_similarity_min": 0.069,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "今天的衣服真干净",
+        "今天的衣服真于净",
+        "天的衣服真干净",
+        "净白法厕方",
+        "净白洗衣液观构",
+        "净日比厕方"
+      ]
+    },
+    {
+      "text": "广告画面仅供参考",
+      "pixel_height": 14,
+      "carrier": "字幕",
+      "pixel_height_in_video": 14.2,
+      "target": "广告画面仅供参考",
+      "char_accuracy": 0.664,
+      "exact_rate": 0.562,
+      "missing_rate": 0.312,
+      "stability": 0.963,
+      "text_changes": 2,
+      "tts": 0.8,
+      "temporal_fidelity": 0.642,
+      "text_v_score": 65.3,
+      "confidence_mean": 0.948,
+      "confidence_min": 0.912,
+      "jitter": 0.00143,
+      "first_wrong_time": 0.0,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "广告画面仅供考",
+          "similarity": 0.875
+        },
+        {
+          "time": 0.2,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.4,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.6,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.8,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.0,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.2,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.4,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.53,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.73,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.93,
+          "observed": "广告画面仅供",
+          "similarity": 0.75
+        },
+        {
+          "time": 2.13,
+          "observed": "",
+          "similarity": 0.0
+        },
+        {
+          "time": 2.33,
+          "observed": "",
+          "similarity": 0.0
+        },
+        {
+          "time": 2.53,
+          "observed": "",
+          "similarity": 0.0
+        },
+        {
+          "time": 2.73,
+          "observed": "",
+          "similarity": 0.0
+        },
+        {
+          "time": 2.93,
+          "observed": "",
+          "similarity": 0.0
+        }
+      ],
+      "glyph_similarity_mean": 0.525,
+      "glyph_similarity_min": 0.115,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "广告画面仅供考",
+        "广告画面仅供参考",
+        "广告画面仅供",
+        "（没读到）"
+      ]
+    }
+  ],
+  "91f98463c8184c81816161d0b48e6ac6.mp4": [
+    {
+      "text": "净白洗衣液",
+      "pixel_height": 48,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 48.6,
+      "target": "净白洗衣液",
+      "char_accuracy": 1.0,
+      "exact_rate": 1.0,
+      "missing_rate": 0.0,
+      "stability": 1.0,
+      "text_changes": 0,
+      "tts": 1.0,
+      "temporal_fidelity": 1.0,
+      "text_v_score": 100.0,
+      "confidence_mean": 0.998,
+      "confidence_min": 0.998,
+      "jitter": 7e-05,
+      "first_wrong_time": null,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.2,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.4,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.6,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.8,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.0,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.2,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.4,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.53,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.73,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.93,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.13,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.33,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.53,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.73,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.93,
+          "observed": "净白洗衣液",
+          "similarity": 1.0
+        }
+      ],
+      "glyph_similarity_mean": 0.953,
+      "glyph_similarity_min": 0.943,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "净白洗衣液"
+      ]
+    },
+    {
+      "text": "深层去渍配方",
+      "pixel_height": 36,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 36.4,
+      "target": "深层去渍配方",
+      "char_accuracy": 1.0,
+      "exact_rate": 1.0,
+      "missing_rate": 0.0,
+      "stability": 1.0,
+      "text_changes": 0,
+      "tts": 1.0,
+      "temporal_fidelity": 1.0,
+      "text_v_score": 100.0,
+      "confidence_mean": 0.996,
+      "confidence_min": 0.996,
+      "jitter": 0.0,
+      "first_wrong_time": null,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.2,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.4,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.6,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.8,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.0,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.2,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.4,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.53,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.73,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.93,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.13,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.33,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.53,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.73,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.93,
+          "observed": "深层去渍配方",
+          "similarity": 1.0
+        }
+      ],
+      "glyph_similarity_mean": 0.918,
+      "glyph_similarity_min": 0.916,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "深层去渍配方"
+      ]
+    },
+    {
+      "text": "天然植物萃取",
+      "pixel_height": 24,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 24.3,
+      "target": "天然植物萃取",
+      "char_accuracy": 1.0,
+      "exact_rate": 1.0,
+      "missing_rate": 0.0,
+      "stability": 1.0,
+      "text_changes": 0,
+      "tts": 1.0,
+      "temporal_fidelity": 1.0,
+      "text_v_score": 100.0,
+      "confidence_mean": 0.998,
+      "confidence_min": 0.998,
+      "jitter": 0.0,
+      "first_wrong_time": null,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.2,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.4,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.6,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.8,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.0,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.2,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.4,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.53,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.73,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.93,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.13,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.33,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.53,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.73,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.93,
+          "observed": "天然植物萃取",
+          "similarity": 1.0
+        }
+      ],
+      "glyph_similarity_mean": 0.835,
+      "glyph_similarity_min": 0.831,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "天然植物萃取"
+      ]
+    },
+    {
+      "text": "一瓶可洗六十次",
+      "pixel_height": 16,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 16.2,
+      "target": "一瓶可洗六十次",
+      "char_accuracy": 1.0,
+      "exact_rate": 1.0,
+      "missing_rate": 0.0,
+      "stability": 1.0,
+      "text_changes": 0,
+      "tts": 1.0,
+      "temporal_fidelity": 1.0,
+      "text_v_score": 100.0,
+      "confidence_mean": 0.993,
+      "confidence_min": 0.991,
+      "jitter": 0.0,
+      "first_wrong_time": null,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.2,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.4,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.6,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.8,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.0,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.2,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.4,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.53,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.73,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.93,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.13,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.33,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.53,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.73,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.93,
+          "observed": "一瓶可洗六十次",
+          "similarity": 1.0
+        }
+      ],
+      "glyph_similarity_mean": 0.936,
+      "glyph_similarity_min": 0.928,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "一瓶可洗六十次"
+      ]
+    },
+    {
+      "text": "请放在儿童拿不到的地方",
+      "pixel_height": 12,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 12.1,
+      "target": "请放在儿童拿不到的地方",
+      "char_accuracy": 0.977,
+      "exact_rate": 0.75,
+      "missing_rate": 0.0,
+      "stability": 0.97,
+      "text_changes": 5,
+      "tts": 0.667,
+      "temporal_fidelity": 0.97,
+      "text_v_score": 97.3,
+      "confidence_mean": 0.943,
+      "confidence_min": 0.904,
+      "jitter": 0.0,
+      "first_wrong_time": 0.2,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.2,
+          "observed": "请放在儿量拿不到的地方",
+          "similarity": 0.909
+        },
+        {
+          "time": 0.4,
+          "observed": "请放在儿重拿不到的地方",
+          "similarity": 0.909
+        },
+        {
+          "time": 0.6,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.8,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.0,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.2,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.4,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.53,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.73,
+          "observed": "请放在儿重拿不到的地方",
+          "similarity": 0.909
+        },
+        {
+          "time": 1.93,
+          "observed": "请放在儿重拿不到的地方",
+          "similarity": 0.909
+        },
+        {
+          "time": 2.13,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.33,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.53,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.73,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.93,
+          "observed": "请放在儿童拿不到的地方",
+          "similarity": 1.0
+        }
+      ],
+      "glyph_similarity_mean": 0.835,
+      "glyph_similarity_min": 0.822,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "请放在儿童拿不到的地方",
+        "请放在儿量拿不到的地方",
+        "请放在儿重拿不到的地方"
+      ]
+    },
+    {
+      "text": "生产日期见瓶底保质期三年",
+      "pixel_height": 8,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 8.1,
+      "target": "生产日期见瓶底保质期三年",
+      "char_accuracy": 0.63,
+      "exact_rate": 0.0,
+      "missing_rate": 0.0,
+      "stability": 0.777,
+      "text_changes": 15,
+      "tts": 0.0,
+      "temporal_fidelity": 0.777,
+      "text_v_score": 69.6,
+      "confidence_mean": 0.685,
+      "confidence_min": 0.609,
+      "jitter": 0.00022,
+      "first_wrong_time": 0.0,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "生产日期见级在保损期三年",
+          "similarity": 0.75
+        },
+        {
+          "time": 0.2,
+          "observed": "生产日现见反光损期三年",
+          "similarity": 0.583
+        },
+        {
+          "time": 0.4,
+          "observed": "生产日期见版步提期三年",
+          "similarity": 0.667
+        },
+        {
+          "time": 0.6,
+          "observed": "生产日期见版光损期三年",
+          "similarity": 0.667
+        },
+        {
+          "time": 0.8,
+          "observed": "生产日期见版嘉规期三年",
+          "similarity": 0.667
+        },
+        {
+          "time": 1.0,
+          "observed": "生产日期见截嘉张规期三年",
+          "similarity": 0.667
+        },
+        {
+          "time": 1.2,
+          "observed": "生产日期见板嘉观规期三年",
+          "similarity": 0.667
+        },
+        {
+          "time": 1.4,
+          "observed": "生产日期见板摄观规期三年",
+          "similarity": 0.667
+        },
+        {
+          "time": 1.53,
+          "observed": "生产日期版光损期三年",
+          "similarity": 0.583
+        },
+        {
+          "time": 1.73,
+          "observed": "生产日期见版步规期三年",
+          "similarity": 0.667
+        },
+        {
+          "time": 1.93,
+          "observed": "生严日期见版步规期三年",
+          "similarity": 0.583
+        },
+        {
+          "time": 2.13,
+          "observed": "生严日期见版药规期三年",
+          "similarity": 0.583
+        },
+        {
+          "time": 2.33,
+          "observed": "生严日期见级露期期三年",
+          "similarity": 0.583
+        },
+        {
+          "time": 2.53,
+          "observed": "生产日期见版露机期三年",
+          "similarity": 0.667
+        },
+        {
+          "time": 2.73,
+          "observed": "生产日限见版露机期三年",
+          "similarity": 0.583
+        },
+        {
+          "time": 2.93,
+          "observed": "生产日图版出光期三年",
+          "similarity": 0.5
+        }
+      ],
+      "glyph_similarity_mean": 0.687,
+      "glyph_similarity_min": 0.665,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "生产日期见级在保损期三年",
+        "生产日现见反光损期三年",
+        "生产日期见版步提期三年",
+        "生产日期见版光损期三年",
+        "生产日期见版嘉规期三年",
+        "生产日期见截嘉张规期三年",
+        "生产日期见板嘉观规期三年",
+        "生产日期见板摄观规期三年",
+        "生产日期版光损期三年",
+        "生产日期见版步规期三年",
+        "生严日期见版步规期三年",
+        "生严日期见版药规期三年",
+        "生严日期见级露期期三年",
+        "生产日期见版露机期三年",
+        "生产日限见版露机期三年",
+        "生产日图版出光期三年"
+      ]
+    },
+    {
+      "text": "本品不可食用如误入眼请冲洗",
+      "pixel_height": 6,
+      "carrier": "商品上的字",
+      "pixel_height_in_video": 6.1,
+      "target": "本品不可食用如误入眼请冲洗",
+      "char_accuracy": 0.399,
+      "exact_rate": 0.0,
+      "missing_rate": 1.0,
+      "stability": null,
+      "text_changes": 0,
+      "tts": 1.0,
+      "temporal_fidelity": 0.0,
+      "text_v_score": 0.0,
+      "confidence_mean": null,
+      "confidence_min": null,
+      "jitter": null,
+      "first_wrong_time": 0.0,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "本品不可食的0限人账嘉利先",
+          "similarity": 0.385
+        },
+        {
+          "time": 0.2,
+          "observed": "本品不可包用0限人期客机",
+          "similarity": 0.385
+        },
+        {
+          "time": 0.4,
+          "observed": "本品不可良用60限人级嘉利片",
+          "similarity": 0.385
+        },
+        {
+          "time": 0.6,
+          "observed": "本品不可良用0限人账嘉利片",
+          "similarity": 0.385
+        },
+        {
+          "time": 0.8,
+          "observed": "本品不可食用限人账嘉利片",
+          "similarity": 0.462
+        },
+        {
+          "time": 1.0,
+          "observed": "本品不可款用0限人账表利片",
+          "similarity": 0.385
+        },
+        {
+          "time": 1.2,
+          "observed": "本品不可食用因现人经基利机",
+          "similarity": 0.462
+        },
+        {
+          "time": 1.4,
+          "observed": "本品不可食用限人经基科机",
+          "similarity": 0.462
+        },
+        {
+          "time": 1.53,
+          "observed": "本品不可食用民人顾平找",
+          "similarity": 0.462
+        },
+        {
+          "time": 1.73,
+          "observed": "本品不可食用限人表利片",
+          "similarity": 0.462
+        },
+        {
+          "time": 1.93,
+          "observed": "本品不可款用限人年离判片",
+          "similarity": 0.385
+        },
+        {
+          "time": 2.13,
+          "observed": "本品不可款用限人路料机",
+          "similarity": 0.385
+        },
+        {
+          "time": 2.33,
+          "observed": "本品不可款用3现人表料块",
+          "similarity": 0.385
+        },
+        {
+          "time": 2.53,
+          "observed": "本色不可款现人明表科片",
+          "similarity": 0.231
+        },
+        {
+          "time": 2.73,
+          "observed": "本品不可款用0现人账离利片",
+          "similarity": 0.385
+        },
+        {
+          "time": 2.93,
+          "observed": "本品不可限用月人落利片",
+          "similarity": 0.385
+        }
+      ],
+      "glyph_similarity_mean": null,
+      "glyph_similarity_min": null,
+      "glyph_reference": null,
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "本品不可食的0限人账嘉利先",
+        "本品不可包用0限人期客机",
+        "本品不可良用60限人级嘉利片",
+        "本品不可良用0限人账嘉利片",
+        "本品不可食用限人账嘉利片",
+        "本品不可款用0限人账表利片",
+        "本品不可食用因现人经基利机",
+        "本品不可食用限人经基科机",
+        "本品不可食用民人顾平找",
+        "本品不可食用限人表利片",
+        "本品不可款用限人年离判片",
+        "本品不可款用限人路料机",
+        "本品不可款用3现人表料块",
+        "本色不可款现人明表科片",
+        "本品不可款用0现人账离利片",
+        "本品不可限用月人落利片"
+      ]
+    },
+    {
+      "text": "今天的衣服真干净",
+      "pixel_height": 28,
+      "carrier": "字幕",
+      "pixel_height_in_video": 28.3,
+      "target": "今天的衣服真干净",
+      "char_accuracy": 0.891,
+      "exact_rate": 0.875,
+      "missing_rate": 0.125,
+      "stability": 1.0,
+      "text_changes": 0,
+      "tts": 0.933,
+      "temporal_fidelity": 0.867,
+      "text_v_score": 87.8,
+      "confidence_mean": 0.989,
+      "confidence_min": 0.985,
+      "jitter": 0.00055,
+      "first_wrong_time": 2.73,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.2,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.4,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.6,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.8,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.0,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.2,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.4,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.53,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.73,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.93,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.13,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.33,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.53,
+          "observed": "今天的衣服真干净",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.73,
+          "observed": "净白洗衣液",
+          "similarity": 0.125
+        },
+        {
+          "time": 2.93,
+          "observed": "净白洗衣液",
+          "similarity": 0.125
+        }
+      ],
+      "glyph_similarity_mean": 0.862,
+      "glyph_similarity_min": 0.84,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "今天的衣服真干净",
+        "净白洗衣液"
+      ]
+    },
+    {
+      "text": "广告画面仅供参考",
+      "pixel_height": 14,
+      "carrier": "字幕",
+      "pixel_height_in_video": 14.2,
+      "target": "广告画面仅供参考",
+      "char_accuracy": 0.945,
+      "exact_rate": 0.562,
+      "missing_rate": 0.0,
+      "stability": 0.933,
+      "text_changes": 8,
+      "tts": 0.467,
+      "temporal_fidelity": 0.933,
+      "text_v_score": 93.9,
+      "confidence_mean": 0.943,
+      "confidence_min": 0.889,
+      "jitter": 0.00059,
+      "first_wrong_time": 0.0,
+      "trace": [
+        {
+          "time": 0.0,
+          "observed": "广告画面仅供考",
+          "similarity": 0.875
+        },
+        {
+          "time": 0.2,
+          "observed": "广告画面仅供考",
+          "similarity": 0.875
+        },
+        {
+          "time": 0.4,
+          "observed": "广告画面仅供考",
+          "similarity": 0.875
+        },
+        {
+          "time": 0.6,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 0.8,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.0,
+          "observed": "广告画面仅供考",
+          "similarity": 0.875
+        },
+        {
+          "time": 1.2,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.4,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.53,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.73,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 1.93,
+          "observed": "广告画面仅供考",
+          "similarity": 0.875
+        },
+        {
+          "time": 2.13,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.33,
+          "observed": "广告画面仅供考",
+          "similarity": 0.875
+        },
+        {
+          "time": 2.53,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.73,
+          "observed": "广告画面仅供参考",
+          "similarity": 1.0
+        },
+        {
+          "time": 2.93,
+          "observed": "广告画面仅供考",
+          "similarity": 0.875
+        }
+      ],
+      "glyph_similarity_mean": 0.709,
+      "glyph_similarity_min": 0.699,
+      "glyph_reference": "input_image",
+      "glyph_frames_cut_by_edge": 0,
+      "seen": [
+        "广告画面仅供考",
+        "广告画面仅供参考"
+      ]
+    }
+  ]
+}

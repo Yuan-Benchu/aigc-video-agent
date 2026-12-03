@@ -1,7 +1,8 @@
 """任务的业务规则：建任务、提交、轮询、重启恢复。
 
 三条最要紧的规则：
-1. 同一个请求编号只建一条任务（防连点两次）。
+1. 同一个请求编号只建一条任务（防连点两次）。同一个编号再来时内容必须和上次一样，
+   不一样就拒绝，不悄悄把旧任务当成新请求的结果还回去（Stripe 的幂等键也是这个规矩）。
 2. 提交时没等到回音，标成「提交结果不明」，不自动重发（防生成两次、扣两次钱）。
 3. 只有限流、对方服务器出错这类「等一会儿可能就好」的错才重试。
 """
@@ -24,6 +25,7 @@ from app.providers.base import (
     RemoteState,
     SubmitUncertainError,
 )
+from app.tasks.sidecar import write_sidecar
 from app.tasks.models import (
     POLLABLE_STATUSES,
     Capability,
@@ -43,6 +45,30 @@ REMOTE_STATE_TO_STATUS = {
 
 class InvalidTaskInput(ValueError):
     """用户填的内容不合要求。页面会把这句话原样显示出来。"""
+
+
+class RequestIdConflict(Exception):
+    """同一个请求编号被拿来提交了不一样的内容。"""
+
+
+def _reject_changed_request(
+    existing: Task, *, model: str, capability: Capability, prompt: str, seed: int | None, params: dict
+) -> None:
+    changed = [
+        name
+        for name, differs in (
+            ("型号", existing.provider != model),
+            ("能力", existing.capability is not capability),
+            ("提示词", existing.prompt != prompt.strip()),
+            ("seed", seed is not None and existing.seed != seed),
+            ("参数", any(existing.params.get(name) != value for name, value in params.items())),
+        )
+        if differs
+    ]
+    if changed:
+        raise RequestIdConflict(
+            f"这个请求编号已经用过了，而且这次的{'、'.join(changed)}和上次不一样。要生成新的内容请换一个请求编号。"
+        )
 
 
 def _resolve_params(fields: tuple[ParamField, ...], given: dict) -> dict:
@@ -101,6 +127,9 @@ class TaskService:
         """返回（任务，是不是这次新建的）。"""
         existing = self._store.get_by_request_id(request_id)
         if existing:
+            _reject_changed_request(
+                existing, model=model, capability=capability, prompt=prompt, seed=seed, params=params
+            )
             return existing, False
 
         provider = self._providers.get(model)
@@ -292,7 +321,8 @@ class TaskService:
         self._move(task_id, TaskStatus.DOWNLOADING, detail)
         result_path = self._save_file(f"{task_id}.{extension or 'bin'}", result_bytes)
         self._store.update(task_id, result_path=str(result_path))
-        self._finish(task_id, TaskStatus.SUCCEEDED, {"result_file": result_path.name})
+        sidecar = write_sidecar(result_path, self._require(task_id), self._clock())
+        self._finish(task_id, TaskStatus.SUCCEEDED, {"result_file": result_path.name, "meta_file": sidecar.name})
 
     def _save_file(self, file_name: str, content: bytes) -> Path:
         """先写临时文件再改名：写到一半断电，不会留下一个打不开的半截文件。"""

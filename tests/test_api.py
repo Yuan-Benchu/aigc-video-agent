@@ -88,7 +88,7 @@ def test_paid_image_models_tell_the_page_their_price_per_image(client_without_ke
 def test_page_script_is_always_rechecked_so_the_price_on_the_button_is_never_stale(
     client_without_keys,
 ):
-    response = client_without_keys.get("/app.js")
+    response = client_without_keys.get("/form.js")
 
     assert response.status_code == 200
     assert response.headers["cache-control"] == "no-cache"
@@ -141,3 +141,15 @@ def test_fake_model_generates_an_image_end_to_end(client_without_keys):
     assert task["status"] == "succeeded"
     assert task["provider"] == "fake"
     assert client_without_keys.get(task["result_url"]).status_code == 200
+    assert client_without_keys.get(task["meta_url"]).json()["seed"] == 7
+
+
+def test_reusing_a_request_id_for_another_prompt_is_a_conflict(client_without_keys):
+    form = {"model": "fake", "capability": "t2i", "prompt": "一只猫", "request_id": "req-reused"}
+    assert client_without_keys.post("/api/tasks", data=form).status_code == 200
+    assert client_without_keys.post("/api/tasks", data=form).json()["created"] is False
+
+    response = client_without_keys.post("/api/tasks", data={**form, "prompt": "一只狗"})
+
+    assert response.status_code == 409
+    assert "提示词" in response.json()["detail"]

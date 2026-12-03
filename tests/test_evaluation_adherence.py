@@ -26,17 +26,51 @@ def judge_server(answers: list[str], seen: list[dict] | None = None, status: int
     return httpx.MockTransport(handle)
 
 
-def test_score_is_share_of_yes_answers_over_frames_and_questions():
-    clip = clip_of([textured_frame(seed) for seed in range(6)])  # 会抽 3 帧
-    answers = ["是", "是", "否"] + ["否", "否", "否"]  # 总问题 3 帧、清单问题 3 帧
+def test_score_is_share_of_questions_answered_yes():
+    clip = clip_of([textured_frame(seed) for seed in range(6)])  # 视频：抽 4 帧，一起发
+    seen: list[dict] = []
 
     result = measure_adherence(
-        clip, "一只橘猫", api_key=API_KEY, checklist=["猫是不是橘色的"], transport=judge_server(answers)
+        clip, "一只橘猫", api_key=API_KEY, checklist=["猫是不是橘色的"], transport=judge_server(["是", "否"], seen)
     )
 
-    assert result["frames_judged"] == 3
-    assert [item["yes_rate"] for item in result["questions"]] == [0.667, 0.0]
-    assert result["score"] == pytest.approx(0.333, abs=0.001)
+    assert result["frames_judged"] == 4 and result["calls"] == 2  # 两个问题各问一次，不是每帧问一次
+    assert [item["yes_rate"] for item in result["questions"]] == [1.0, 0.0]
+    assert result["score"] == 0.5
+    content = seen[0]["body"]["messages"][0]["content"]
+    assert [part["type"] for part in content] == ["image_url"] * 4 + ["text"]
+    assert content[-1]["text"].startswith("这几张图是同一段视频")  # 得告诉它这是一段视频，它才会前后对比
+
+
+def test_reading_text_is_an_open_question_and_never_changes_the_score():
+    seen: list[dict] = []
+    transport = judge_server(["是", "赤芍"], seen)
+
+    result = measure_adherence(clip_of([textured_frame()]), "木牌上写着赤壁", api_key=API_KEY, read_text=True, transport=transport)
+
+    assert result["text_read"] == "赤芍" and result["score"] == 1.0
+    assert "赤壁" not in seen[1]["body"]["messages"][0]["content"][-1]["text"]  # 不把答案递给它
+
+
+def test_unreadable_text_is_recorded_as_nothing_read():
+    transport = judge_server(["是", "读不出"])
+
+    result = measure_adherence(clip_of([textured_frame()]), "x", api_key=API_KEY, read_text=True, transport=transport)
+
+    assert result["text_read"] == ""
+
+
+def test_tokens_used_are_added_up_for_cost_tracking():
+    def handle(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={
+            "choices": [{"message": {"content": "是"}}], "usage": {"prompt_tokens": 600, "completion_tokens": 1},
+        })
+
+    result = measure_adherence(
+        clip_of([textured_frame()]), "x", api_key=API_KEY, checklist=["a"], transport=httpx.MockTransport(handle)
+    )
+
+    assert (result["tokens_in"], result["tokens_out"]) == (1200, 2)
 
 
 def test_request_carries_key_image_and_a_yes_no_question():

@@ -7,51 +7,93 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>AIGC 生图生视频平台</h1>
-    <p class="muted">现在能用的型号：<span id="usable-models">…</span></p>
+  <a class="skip-link" href="#main">跳到内容</a>
+
+  <header class="topbar">
+    <h1>AIGC 生图生视频 <span class="topbar-sub">生成与评测</span></h1>
+    <p class="topbar-note">
+      <span id="usable-models">…</span>
+      <span id="live-status" role="status"></span>
+    </p>
   </header>
 
-  <main>
-    <section class="panel">
-      <h2>新建任务</h2>
+  <main id="main" class="layout">
+    <aside class="card composer" aria-labelledby="composer-title">
+      <h2 id="composer-title">新建任务</h2>
       <form id="task-form">
-        <fieldset id="capability-options">
+        <fieldset class="field">
           <legend>能力</legend>
+          <div id="capability-options" class="segments"></div>
         </fieldset>
 
-        <label for="model">型号</label>
-        <select id="model"></select>
-        <p id="model-note" class="muted"></p>
+        <div class="field">
+          <label for="model">型号</label>
+          <select id="model"></select>
+          <p id="model-note" class="hint"></p>
+        </div>
 
-        <div id="param-fields"></div>
+        <div id="param-fields" class="field-row"></div>
 
-        <label for="prompt">提示词（prompt）</label>
-        <textarea id="prompt" rows="4" required placeholder="写下你想生成的画面"></textarea>
+        <div class="field">
+          <label for="prompt">提示词</label>
+          <textarea id="prompt" rows="5" required placeholder="写下你想生成的画面"></textarea>
+        </div>
 
-        <label for="seed">随机种子（seed）</label>
-        <input id="seed" type="number" min="0" max="2147483647" placeholder="留空就随机，用了哪个会显示在任务里">
-        <p id="seed-note" class="muted"></p>
+        <div class="field">
+          <label for="seed">随机种子（seed）</label>
+          <input id="seed" type="number" min="0" max="2147483647" placeholder="留空就随机">
+          <p id="seed-note" class="hint">同一个 seed 加同样的提示词，结果大体能复现。</p>
+        </div>
 
-        <div id="image-field" hidden>
+        <div id="image-field" class="field" hidden>
           <label for="image">参考图</label>
           <input id="image" type="file" accept="image/png,image/jpeg,image/webp,image/bmp">
         </div>
 
-        <button id="submit-button" type="submit">生成</button>
-        <p id="form-message" class="message" role="status"></p>
+        <button id="submit-button" class="primary wide" type="submit">生成</button>
+        <p id="form-message" class="form-message" role="alert"></p>
       </form>
-      <p id="live-status" class="muted"></p>
-    </section>
+    </aside>
 
-    <section class="panel">
-      <h2>任务</h2>
-      <p class="muted">刷新页面不会丢：任务都存在后端的数据库里。</p>
-      <ul id="task-list"></ul>
+    <section class="workspace">
+      <div class="tabs" role="tablist" aria-label="右侧内容">
+        <button id="tab-tasks" class="tab" role="tab" type="button" aria-selected="true" aria-controls="panel-tasks">
+          任务 <span id="task-count" class="count"></span>
+        </button>
+        <button id="tab-summary" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-summary">
+          成绩表
+        </button>
+        <button id="tab-storyboard" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-storyboard">
+          分镜工作流
+        </button>
+      </div>
+
+      <div id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks">
+        <p id="task-empty" class="empty" hidden>还没有任务。在左边写提示词，点「生成」。</p>
+        <ul id="task-list" class="tasks"></ul>
+      </div>
+
+      <div id="panel-summary" class="card" role="tabpanel" aria-labelledby="tab-summary" hidden>
+        <div class="card-head">
+          <div>
+            <h2>成绩表</h2>
+            <p class="hint">所有评测过的任务按型号汇总。每格是「过线的条数 / 查过的条数」，横线表示这个方面没查过。</p>
+          </div>
+          <button id="summary-refresh" type="button">刷新</button>
+        </div>
+        <div id="summary">…</div>
+      </div>
+
+      <div id="panel-storyboard" class="storyboard" role="tabpanel" aria-labelledby="tab-storyboard" hidden></div>
     </section>
   </main>
 
+  <script src="ui.js"></script>
   <script src="evaluation.js"></script>
-  <script src="app.js"></script>
+  <script src="verdict.js"></script>
+  <script src="summary.js"></script>
+  <script src="tasks.js"></script>
+  <script src="storyboard.js"></script>
+  <script src="form.js"></script>
 </body>
 </html>

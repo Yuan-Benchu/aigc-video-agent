@@ -97,6 +97,37 @@ def test_frames_without_the_text_count_as_missing():
     assert target["char_accuracy"] == 0.5
 
 
+def test_public_formulas_agree_on_text_that_stays_correct():
+    target = measure([[box("江东周瑜")]] * 6, ["江东周瑜"])["targets"][0]
+
+    assert (target["tts"], target["temporal_fidelity"], target["text_v_score"]) == (1.0, 1.0, 100.0)
+
+
+def test_text_that_vanishes_halfway_loses_temporal_fidelity_but_not_stability():
+    """稳定度只看两帧都找到字的时候；TextVBench 的时间保真把「有一帧没找到」记 0，所以丢字也会拉低它。"""
+    script = [[box("江东周瑜")], [box("江东周瑜")], [], []]
+    target = measure(script, ["江东周瑜"])["targets"][0]
+
+    assert target["stability"] == 1.0
+    assert target["temporal_fidelity"] == pytest.approx(1 / 3, abs=0.001)  # 三对相邻帧里只有第一对都找到了
+    assert target["tts"] == pytest.approx(2 / 3, abs=0.001)  # 第一对一样、第三对都没字也算一样
+    assert target["text_v_score"] == pytest.approx(200 * 0.5 * (1 / 3) / (0.5 + 1 / 3), abs=0.1)
+
+
+def test_text_never_drawn_scores_zero_overall():
+    target = measure([[], [], []], ["江东周瑜"])["targets"][0]
+
+    assert target["text_v_score"] == 0.0
+
+
+def test_single_image_takes_its_accuracy_as_temporal_fidelity():
+    target = measure([[box("江东周愉")]], ["江东周瑜"])["targets"][0]
+
+    assert target["tts"] is None
+    assert target["temporal_fidelity"] == 0.75
+    assert target["text_v_score"] == 75.0
+
+
 def test_low_confidence_reading_is_treated_as_not_read():
     target = measure([[box("江东周瑜", confidence=0.3)]] * 2, ["江东周瑜"])["targets"][0]
 

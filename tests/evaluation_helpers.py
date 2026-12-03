@@ -33,6 +33,15 @@ def shifted(frame: np.ndarray, pixels: int) -> np.ndarray:
     return cv2.warpAffine(frame, matrix, frame.shape[1::-1], borderMode=cv2.BORDER_REFLECT)
 
 
+def pushed_in(frame: np.ndarray, zoom: float) -> np.ndarray:
+    """镜头推近：只留中间那一块，再放大回原来的大小。"""
+    size = frame.shape[0]
+    kept = round(size / zoom)
+    start = (size - kept) // 2
+    middle = frame[start : start + kept, start : start + kept]
+    return cv2.resize(middle, (size, size), interpolation=cv2.INTER_CUBIC)
+
+
 def wavy(frame: np.ndarray, strength: float) -> np.ndarray:
     """把画面扭成水波纹：每一行左右错开的量不一样，直线变成波浪线。"""
     height, width = frame.shape[:2]

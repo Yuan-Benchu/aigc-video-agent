@@ -1,0 +1,163 @@
+// 任务列表：每条任务一张卡片（结果、状态、参数、评测、人工判定），定时向后端问最新状态。
+// 用到的接口：
+//   GET  /api/tasks               任务列表（定时查询用）
+//   GET  /api/tasks/{id}          单个任务和它的状态记录
+//   POST /api/tasks/{id}/requery  超时的任务再查一次
+//   GET  /api/tasks/{id}/stream   SSE：后端把状态变化一条条推过来
+
+const CAPABILITY_LABELS = { t2i: "文生图", i2i: "图生图", t2v: "文生视频", i2v: "图生视频" };
+const STATUS_LABELS = {
+  created: "已创建", submitting: "提交中", queued: "排队中", running: "生成中",
+  downloading: "下载中", succeeded: "成功", failed: "失败", timeout: "超时",
+  submit_unknown: "提交结果不明",
+};
+const ERROR_KIND_LABELS = {
+  program: "程序错误", prompt: "提示词问题", model_limit: "模型能力边界",
+  provider: "模型服务的问题", network: "网络问题",
+};
+const TERMINAL_STATUSES = ["succeeded", "failed", "timeout", "submit_unknown"];
+const LIST_POLL_MILLISECONDS = 2000;
+const VIDEO_EXTENSIONS = ["mp4", "webm", "mov"];
+
+const taskList = document.getElementById("task-list");
+const liveStatus = document.getElementById("live-status");
+
+let models = []; // form.js 读到型号清单后填进来，卡片上要用型号的名字
+let latestTasks = [];
+let drawnSignature = ""; // 上次画出来的内容。没变就不重画，正在播的视频才不会被打断
+const openEvents = new Map(); // 展开着「原始记录」的任务号 → 记录文字
+
+async function refreshTasks() {
+  latestTasks = (await (await fetch("/api/tasks")).json()).tasks;
+  drawTasks();
+  return latestTasks;
+}
+
+// 评测、人工判定这些页面自己的状态变了，也要重画：force 传 true。
+function drawTasks(force = false) {
+  const signature = JSON.stringify(latestTasks);
+  if (!force && signature === drawnSignature) return;
+  drawnSignature = signature;
+  taskList.replaceChildren(...latestTasks.map(renderTask));
+  document.getElementById("task-count").textContent = latestTasks.length || "";
+  document.getElementById("task-empty").hidden = latestTasks.length > 0;
+}
+const redrawTasks = () => drawTasks(true);
+
+function renderTask(task) {
+  return el("li", { className: "task", "data-task-id": task.id },
+    renderMedia(task),
+    renderBody(task),
+    renderChecks(task.id),
+    openEvents.has(task.id) ? el("pre", { className: "events task-wide", text: openEvents.get(task.id) }) : null);
+}
+
+function renderMedia(task) {
+  const media = el("div", { className: "task-media" });
+  if (!task.result_url) {
+    media.append(el("div", { className: "task-placeholder", text: STATUS_LABELS[task.status] || task.status }));
+  } else if (VIDEO_EXTENSIONS.includes(task.result_url.split(".").pop().toLowerCase())) {
+    // 地址后面的 #t=0.1 让浏览器先把开头那一帧显示出来，不然没点播放前是一块黑
+    media.append(el("video", { src: `${task.result_url}#t=0.1`, controls: true, muted: true, preload: "metadata" }));
+  } else {
+    media.append(el("a", { href: task.result_url, target: "_blank", title: "点开看原图" },
+      el("img", { src: task.result_url, alt: task.prompt, loading: "lazy" })));
+  }
+  if (task.input_image_url) {
+    // 图生图、图生视频：给模型的那张图放在结果下面，方便前后对着看
+    media.append(el("a", { className: "task-source", href: task.input_image_url, target: "_blank" },
+      el("img", { src: task.input_image_url, alt: "给模型的参考图", loading: "lazy" }), "参考图"));
+  }
+  return media;
+}
+
+function statusBadge(task) {
+  const tone = task.status === "succeeded" ? "ok" : TERMINAL_STATUSES.includes(task.status) ? "bad" : "";
+  return el("span", { className: `badge ${tone}`, text: STATUS_LABELS[task.status] || task.status });
+}
+
+function renderBody(task) {
+  const usedModel = models.find((model) => model.id === task.provider);
+  const modelName = usedModel ? usedModel.label.split("（")[0] : task.provider;
+  const facts = [
+    ...Object.values(task.params),
+    task.seed_applied ? `seed ${task.seed}` : "seed 未生效",
+    task.elapsed_seconds === null ? null : `耗时 ${task.elapsed_seconds} 秒`,
+    task.attempts > 1 ? `提交了 ${task.attempts} 次` : null,
+  ].filter((fact) => fact !== null);
+
+  const body = el("div", { className: "task-body" },
+    el("div", { className: "task-head" },
+      statusBadge(task),
+      el("span", { className: "task-kind", text: `${CAPABILITY_LABELS[task.capability]} · ${modelName}` }),
+      el("time", { className: "task-time", text: new Date(task.created_at * 1000).toLocaleString("zh-CN", { hour12: false }) })),
+    el("p", { className: "task-prompt", title: task.prompt, text: task.prompt }),
+    el("p", { className: "task-meta", text: facts.join(" · ") }));
+  if (task.error_message) {
+    body.append(el("p", { className: "task-error", text: `${ERROR_KIND_LABELS[task.error_kind] || "出错"}：${task.error_message}` }));
+  }
+  // 没评测过、没判定过的时候前两样是空的，空的不能往里放
+  body.append(...[renderDimensions(task.id), renderVerdictLine(task.id), renderActions(task)].filter(Boolean));
+  return body;
+}
+
+function renderActions(task) {
+  const actions = el("div", { className: "task-actions" });
+  if (task.result_url) {
+    actions.append(
+      renderEvaluationButton(task, redrawTasks),
+      renderVerdictButton(task, redrawTasks),
+      el("a", { href: task.result_url, download: "", text: "下载" }));
+    // 这条结果是怎么生成出来的：型号、提示词、seed、参数，照着它能再生成一次
+    if (task.meta_url) actions.append(el("a", { href: task.meta_url, target: "_blank", text: "生成参数" }));
+  }
+  if (task.status === "timeout") {
+    actions.append(el("button", { type: "button", text: "再查一次", onclick: async () => {
+      await fetch(`/api/tasks/${task.id}/requery`, { method: "POST" });
+      refreshTasks();
+    } }));
+  }
+  actions.append(el("button", {
+    type: "button", className: "link",
+    text: openEvents.has(task.id) ? "收起原始记录" : "原始请求和返回",
+    onclick: () => toggleEvents(task.id),
+  }));
+  return actions;
+}
+
+async function toggleEvents(taskId) {
+  if (openEvents.has(taskId)) {
+    openEvents.delete(taskId);
+  } else {
+    const payload = await (await fetch(`/api/tasks/${taskId}`)).json();
+    openEvents.set(taskId, payload.events.map((event) => {
+      const time = new Date(event.at * 1000).toLocaleTimeString("zh-CN", { hour12: false });
+      return `${time}  ${STATUS_LABELS[event.status] || event.status}\n${JSON.stringify(event.detail, null, 2)}`;
+    }).join("\n\n"));
+  }
+  redrawTasks();
+}
+
+function followWithServerSentEvents(taskId) {
+  // EventSource 是浏览器自带的 SSE 客户端：断线会自动重连，
+  // 并用 Last-Event-ID 告诉后端上次收到第几条。
+  const source = new EventSource(`/api/tasks/${taskId}/stream`);
+  source.addEventListener("status", (event) => {
+    const data = JSON.parse(event.data);
+    liveStatus.textContent = `实时推送：最新任务${STATUS_LABELS[data.status] || data.status}`;
+    refreshTasks();
+  });
+  source.addEventListener("done", () => source.close());
+}
+
+// 定时查询：只要还有没走完的任务，就每隔两秒问一次后端。
+// 这是和 SSE 并列的另一种办法：页面主动问，而不是后端主动推。
+async function pollWhileBusy() {
+  try {
+    const tasks = await refreshTasks();
+    const busy = tasks.some((task) => !TERMINAL_STATUSES.includes(task.status));
+    setTimeout(pollWhileBusy, busy ? LIST_POLL_MILLISECONDS : LIST_POLL_MILLISECONDS * 5);
+  } catch (error) {
+    setTimeout(pollWhileBusy, LIST_POLL_MILLISECONDS * 5);
+  }
+}

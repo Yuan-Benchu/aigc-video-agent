@@ -9,19 +9,30 @@
 
 专业做法里第 1 步的指纹是神经网络特征（DINO、CLIP），能看懂「内容」是不是不同；
 这里的缩略图指纹只能看「构图和明暗」是不是不同，是不用显卡的简化版。
+
+多样性算好还是算坏，没有统一答案，要看这批结果拿来干什么。这里定两种用途：
+- 挑（explore）：同一句话出几张，是为了有得挑。几张几乎一样，等于白出，所以差别大是好事。
+  前提是每张都照提示词做了：跑题跑出来的「不一样」不算多样，那是没照做，归「照提示词做」那一项管。
+- 接（keep）：这几个结果要接在一起，或者拿一个去替换另一个（比如同一个镜头重出一遍）。
+  差别大了接不上，所以差别小是好事。
+两条线写在 thresholds.json 的 diversity 里，是起步值。
 """
 
 from __future__ import annotations
 
+import json
 from itertools import combinations
+from pathlib import Path
 
 import cv2
 import numpy as np
 
 from app.evaluation.media import Clip, pick_evenly, to_gray
+from app.evaluation.thresholds import THRESHOLDS_FILE
 
 THUMBNAIL_SIDE = 24
 FRAMES_PER_SIGNATURE = 3
+PURPOSES = {"explore": "挑：有得挑才好，差别大是好事", "keep": "接：要接得上，差别小是好事"}
 
 
 def signature(clip: Clip) -> np.ndarray:
@@ -67,4 +78,42 @@ def measure_diversity(clips: dict[str, Clip]) -> dict:
         "vendi_score": round(effective, 3),
         # 相当于几种不同的东西 ÷ 一共几个。1 表示个个不同，接近 1/n 表示全都一个样
         "vendi_ratio": round(effective / len(names), 3),
+        # 差别程度：把张数的影响去掉，0 是全都一个样，1 是个个不同。定线用这个数
+        "spread": round((effective - 1) / (len(names) - 1), 3),
+    }
+
+
+def load_diversity_lines(path: Path = THRESHOLDS_FILE) -> dict[str, float]:
+    lines = json.loads(path.read_text(encoding="utf-8"))["diversity"]
+    return {"explore_min_spread": float(lines["explore_min_spread"]), "keep_max_spread": float(lines["keep_max_spread"])}
+
+
+def judge_diversity(report: dict, purpose: str, lines: dict[str, float] | None = None) -> dict:
+    """按用途说这批结果的多样性是好是坏，给页面一句看得懂的话。"""
+    if purpose not in PURPOSES:
+        raise ValueError(f"用途只能是 {' 或 '.join(PURPOSES)}")
+    lines = lines or load_diversity_lines()
+    count, kinds, spread = report["count"], report["vendi_score"], report["spread"]
+    if purpose == "explore":
+        passed, keep, line = spread >= lines["explore_min_spread"], "at_least", lines["explore_min_spread"]
+        words = (
+            f"这 {count} 个结果相当于 {kinds:.1f} 种不同的画面，有得挑。"
+            if passed
+            else f"这 {count} 个结果相当于只有 {kinds:.1f} 种，有几张比较像。想要差别更大的，改提示词或者换型号比换 seed 管用。"
+        )
+    else:
+        passed, keep, line = spread <= lines["keep_max_spread"], "at_most", lines["keep_max_spread"]
+        words = (
+            f"这 {count} 个结果彼此差别小（相当于 {kinds:.1f} 种），接得上。"
+            if passed
+            else f"这 {count} 个结果彼此差别大（相当于 {kinds:.1f} 种），接在一起会跳。"
+        )
+    return {
+        "purpose": purpose,
+        "purpose_label": PURPOSES[purpose],
+        "value": spread,
+        "keep": keep,
+        "line": line,
+        "passed": bool(passed),
+        "words": words,
     }
