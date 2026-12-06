@@ -4,7 +4,7 @@
   python scripts/evaluate.py one data/files/xxx.mp4 --input-image data/files/xxx_input.jpg --text 江东周瑜 --text "火烧赤壁 208"
 比一批结果的多样性（同一句提示词、不同 seed 生成的几个文件）：
   python scripts/evaluate.py diversity a.png b.png c.png
-指标或及格线改了以后，把评过的任务照原来的条件整批重评一遍（不花钱，只用 CPU）：
+指标或及格线改了以后，把评过的任务照原来的条件整批重评一遍（在本机算，只用 CPU）：
   python scripts/evaluate.py refresh
 打印成绩表（按型号汇总；有人工判定的话，再列出评测和人对不对得上）：
   python scripts/evaluate.py summary

@@ -1,0 +1,14 @@
+[
+  {"id": "turn-1", "history": [{"role": "user", "text": "帮我做个宣传"}, {"role": "assistant", "text": "想要一张图，还是一段视频？"}], "text": "视频吧，十五秒，卖我们的手工皂，要有几个镜头", "expected": "ad_video", "tags": ["反问后补全"]},
+  {"id": "turn-2", "history": [{"role": "user", "text": "来个猫"}, {"role": "assistant", "text": "想要一张图，还是一段视频？"}], "text": "一张图就行，橘猫趴在窗台上", "expected": "image", "uses_reference_image": false, "tags": ["反问后补全"]},
+  {"id": "turn-3", "history": [{"role": "user", "text": "给我们新品弄点素材"}, {"role": "assistant", "text": "想要一张图，还是一段视频？"}], "text": "要一张主图，上面写「新品上市」", "expected": "poster_image", "uses_reference_image": false, "tags": ["反问后补全"]},
+  {"id": "turn-4", "history": [{"role": "user", "text": "生成一下"}, {"role": "assistant", "text": "想要一张图，还是一段视频？大概是什么内容？"}], "text": "就几秒钟的视频，海浪拍在礁石上", "expected": "video_clip", "uses_reference_image": false, "tags": ["反问后补全"]},
+  {"id": "turn-5", "history": [{"role": "user", "text": "我要发小红书，帮我弄一个"}, {"role": "assistant", "text": "想要一张图，还是一段视频？"}], "text": "不知道，你看着办", "expected": "clarify", "tags": ["反问后还是没说清"]},
+  {"id": "turn-6", "history": [{"role": "user", "text": "画一个穿汉服的女孩站在竹林里"}, {"role": "assistant", "text": "走「文生图」。"}], "text": "改成竖屏的", "expected": "image", "uses_reference_image": false, "tags": ["接着上一句改"]},
+  {"id": "turn-7", "history": [{"role": "user", "text": "做一张双十一促销图，上面写「全场五折」"}, {"role": "assistant", "text": "走「文生图」。"}], "text": "算了，不要字了，就要一张干净的产品图", "expected": "image", "uses_reference_image": false, "tags": ["改主意", "容易错成海报"]},
+  {"id": "turn-8", "history": [{"role": "user", "text": "想做个周瑜的"}, {"role": "assistant", "text": "想要一张图，还是一段视频？"}], "text": "帮我写一段他的人物小传", "expected": "out_of_scope", "tags": ["反问后发现办不了"]},
+  {"id": "turn-9", "history": [{"role": "user", "text": "帮我做个宣传"}, {"role": "assistant", "text": "想要一张图，还是一段视频？"}], "text": "先帮我比一下哪个型号出的字清楚", "expected": "evaluate", "tags": ["改主意"]},
+  {"id": "turn-10", "attachments": 1, "text": "动起来", "expected": "video_clip", "uses_reference_image": true, "tags": ["传了图", "很短"]},
+  {"id": "turn-11", "attachments": 1, "text": "照着这个风格再来一张", "expected": "image", "uses_reference_image": true, "tags": ["传了图"]},
+  {"id": "turn-12", "attachments": 1, "history": [{"role": "user", "text": "让这张图里的旗子飘起来"}, {"role": "assistant", "text": "走「图生视频」。这件事要用到你的图，点输入框左边的「＋」传上来。"}], "text": "传好了", "expected": "video_clip", "uses_reference_image": true, "tags": ["传了图", "反问后补全"]}
+]

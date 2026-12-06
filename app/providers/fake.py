@@ -1,4 +1,4 @@
-"""不花钱的假接口：在本机画图，用来调试整条流程。
+"""假接口：在本机画图，不调任何收费接口，用来调试整条流程。
 
 它故意模仿真接口的两种调用方式：
 - 生图是同步的，一次请求直接回结果；
@@ -87,7 +87,7 @@ def _gif_bytes(frames: list[Image.Image]) -> bytes:
 
 class FakeProvider:
     name = "fake"
-    label = "假接口（本机画图，不花钱）"
+    label = "假接口（本机画图）"
     capabilities = frozenset(Capability)
     cost_note = "免费，不联网"
     yuan_per_second: dict[str, float] = {}

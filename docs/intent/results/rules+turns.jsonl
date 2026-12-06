@@ -1,0 +1,6 @@
+{"id": "turn-1", "text": "视频吧，十五秒，卖我们的手工皂，要有几个镜头", "expected": "ad_video", "predicted": "ad_video", "reason": "句子里有「镜头」，按「广告视频生成」办。"}
+{"id": "turn-3", "text": "要一张主图，上面写「新品上市」", "expected": "poster_image", "predicted": "poster_image", "reason": "句子里有「主图」，按「海报图片生成」办。", "expected_reference": false, "predicted_reference": false}
+{"id": "turn-5", "text": "不知道，你看着办", "expected": "clarify", "predicted": "clarify", "reason": "听得出想做点什么，但没说要图还是要视频。"}
+{"id": "turn-7", "text": "算了，不要字了，就要一张干净的产品图", "expected": "image", "predicted": "poster_image", "reason": "句子里有「上面写」，按「海报图片生成」办。", "expected_reference": false, "predicted_reference": false}
+{"id": "turn-9", "text": "先帮我比一下哪个型号出的字清楚", "expected": "evaluate", "predicted": "evaluate", "reason": "句子里有「哪个型号」，按「评测和对比」办。"}
+{"id": "turn-11", "text": "照着这个风格再来一张", "expected": "image", "predicted": "clarify", "reason": "听得出想做点什么，但没说要图还是要视频。", "expected_reference": true, "predicted_reference": false}

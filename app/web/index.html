@@ -17,6 +17,29 @@
     </p>
   </header>
 
+  <section class="ask" aria-label="对话框">
+    <div class="card">
+      <ol id="ask-thread" class="ask-thread" aria-live="polite" hidden></ol>
+      <form id="ask-form">
+        <label for="ask-input">想做什么，直接说；有图就传上来</label>
+        <div id="ask-attachment" class="ask-attachment" hidden></div>
+        <div class="ask-row">
+          <label class="ask-attach" title="传一张图">
+            <input id="ask-file" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/bmp">
+            <span aria-hidden="true">＋</span><span class="visually-hidden">传一张图</span>
+          </label>
+          <input id="ask-input" type="text" maxlength="500" autocomplete="off" placeholder="比如：给这款保温杯做一条 15 秒的带货视频">
+          <button id="ask-button" class="primary" type="submit">发送</button>
+        </div>
+        <div class="ask-foot">
+          <p id="ask-note" class="hint"></p>
+          <label class="check"><input id="ask-auto" type="checkbox"><span>识别完直接开始生成</span></label>
+          <button id="ask-reset" class="link-button" type="button" hidden>重新开始</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
   <main id="main" class="layout">
     <aside class="card composer" aria-labelledby="composer-title">
       <h2 id="composer-title">新建任务</h2>
@@ -95,5 +118,6 @@
   <script src="tasks.js"></script>
   <script src="storyboard.js"></script>
   <script src="form.js"></script>
+  <script src="ask.js"></script>
 </body>
 </html>

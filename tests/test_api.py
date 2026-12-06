@@ -96,7 +96,7 @@ def test_page_script_is_always_rechecked_so_the_price_on_the_button_is_never_sta
 
 
 def test_the_first_usable_model_for_every_capability_is_free(client_without_keys):
-    """页面默认选每个能力下排在最前面的型号，它必须是不花钱的假接口。"""
+    """页面默认选每个能力下排在最前面的型号，它必须是假接口，不能是收费的。"""
     models = client_without_keys.get("/api/meta").json()["models"]
 
     assert models[0]["id"] == "fake"

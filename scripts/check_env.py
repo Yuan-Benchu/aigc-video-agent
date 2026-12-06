@@ -17,7 +17,7 @@ from app.providers.catalog import build_model_listings  # noqa: E402
 def main() -> None:
     env_file = PROJECT_ROOT / ".env"
     settings = load_settings()
-    print(f".env 文件：{'有' if env_file.exists() else '没有（只能用不花钱的假接口）'}")
+    print(f".env 文件：{'有' if env_file.exists() else '没有（只能用假接口）'}")
     print(f"数据目录：{settings.data_dir}")
     print(f"轮询间隔：{settings.poll_interval_seconds} 秒")
     print(f"任务期限：{settings.task_deadline_seconds} 秒")

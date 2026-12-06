@@ -23,6 +23,9 @@ class Settings:
     siliconflow_api_key: str = field(default="", repr=False)
     bailian_api_key: str = field(default="", repr=False)
     bailian_workspace_id: str = field(default="", repr=False)
+    anthropic_api_key: str = field(default="", repr=False)  # 意图识别用
+    intent_model: str = "claude-opus-5-5"
+    intent_base_url: str = ""  # 留空就连 Anthropic 官方地址
 
     @property
     def database_path(self) -> Path:
@@ -59,4 +62,8 @@ def load_settings() -> Settings:
         siliconflow_api_key=os.getenv("SILICONFLOW_API_KEY", "").strip(),
         bailian_api_key=os.getenv("BAILIAN_API_KEY", "").strip(),
         bailian_workspace_id=os.getenv("BAILIAN_WORKSPACE_ID", "").strip(),
+        anthropic_api_key=os.getenv("ANTHROPIC_API_KEY", "").strip(),
+        intent_model=os.getenv("INTENT_MODEL", "").strip() or "claude-opus-5-5",
+        # 故意不读 ANTHROPIC_BASE_URL：别的程序（比如写代码的工具）也会设它，读了会连错地方
+        intent_base_url=os.getenv("INTENT_BASE_URL", "").strip(),
     )
