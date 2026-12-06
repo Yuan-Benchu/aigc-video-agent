@@ -9,7 +9,7 @@
   POST /api/storyboards/{id}/shots/{n}/advice        让看图模型给候选图提参考意见（可选）
   POST /api/storyboards/{id}/shots/{n}/select        挑一张
   POST /api/storyboards/{id}/shots/{n}/video         拿挑中的那张当首帧出视频
-  POST /api/storyboards/{id}/film                    把每一镜最新的视频按顺序接成一条（不调模型，不花钱）
+  POST /api/storyboards/{id}/film                    把每一镜最新的视频按顺序接成一条（在本机做，不调模型）
 """
 
 from __future__ import annotations

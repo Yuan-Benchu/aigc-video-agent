@@ -79,7 +79,7 @@ def row_of(task: dict, report: dict | None, question_count: int) -> dict:
 
 
 def spread_of(client: httpx.Client, rows: list[dict]) -> dict | None:
-    """同一版提示词的几张图互相差多少（本机算，不花钱）。出几张是为了挑，所以按「挑」的标准问。"""
+    """同一版提示词的几张图互相差多少（本机算）。出几张是为了挑，所以按「挑」的标准问。"""
     done = [row["task_id"] for row in rows if row["status"] == "succeeded"]
     if len(done) < 2:
         return None

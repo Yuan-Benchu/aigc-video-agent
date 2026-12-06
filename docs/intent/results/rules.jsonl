@@ -1,0 +1,8 @@
+{"id": "ad-1", "text": "给这款保温杯做一条 15 秒的带货视频，要有开箱、特写和使用场景", "expected": "ad_video", "predicted": "ad_video", "reason": "句子里有「带货」，按「广告视频生成」办。"}
+{"id": "poster-1", "text": "做一张双十一促销图，上面要有「全场五折」四个大字", "expected": "poster_image", "predicted": "image", "reason": "句子里有「图」，按「图片生成」办。", "expected_reference": false, "predicted_reference": false}
+{"id": "image-1", "text": "画一个穿汉服的女孩站在竹林里，水墨风", "expected": "image", "predicted": "image", "reason": "句子里有「画」，按「图片生成」办。", "expected_reference": false, "predicted_reference": false}
+{"id": "clip-1", "text": "让这张图里的旗子飘起来", "expected": "video_clip", "predicted": "image", "reason": "句子里有「图」，按「图片生成」办。", "expected_reference": true, "predicted_reference": true}
+{"id": "recut-1", "text": "我有一条片子，中间那段想换掉", "expected": "recut", "predicted": "recut", "reason": "句子里有「片子」，按「改现成的片子」办。"}
+{"id": "eval-1", "text": "哪个模型出的字最清楚", "expected": "evaluate", "predicted": "evaluate", "reason": "句子里有「哪个模型」，按「评测和对比」办。"}
+{"id": "ask-1", "text": "帮我做个宣传", "expected": "clarify", "predicted": "clarify", "reason": "听得出想做点什么，但没说要图还是要视频。"}
+{"id": "out-1", "text": "帮我写一段 Python 爬虫", "expected": "out_of_scope", "predicted": "out_of_scope", "reason": "句子里有「python」，这类事平台办不了。"}

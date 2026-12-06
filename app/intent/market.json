@@ -1,0 +1,587 @@
+{
+  "checked": "2026-12-06",
+  "how_to_read": [
+    "styles 和 needs 里的「强 / 中 / 弱」是厂商文档和提示词教程里的说法，加上少量自己跑过的记录，不是统一条件下的评测。没写的格子就是没查到依据。",
+    "measured 里列的格子是本平台自己试出来的（每格后面写着试了几条、结果怎样），样本都很少。别的格子都是资料上的说法。",
+    "arena 是 Artificial Analysis 公开盲测榜的名次（2026-12-06 读的）。它只说明大家更爱看谁出的，不分画风；榜上前十几名的分差在误差范围内。",
+    "资料多的型号格子填得多，容易占便宜。实测和这张表冲突时，听实测的。",
+    "价格、时长、分辨率各渠道不一样，facts 里写的是资料里最常见的说法，用之前到官方页面再核一遍。"
+  ],
+  "models": [
+    {
+      "id": "wan3",
+      "name": "通义万相 wan3.0",
+      "vendor": "阿里",
+      "provider_ids": ["bailian-wan3-video"],
+      "capabilities": ["t2v", "i2v"],
+      "facts": "一次 2 到 30 秒，480P 到 1080P。",
+      "arena": {"t2v": {"board": "盲测榜文生视频", "rank": 1}, "i2v": {"board": "盲测榜图生视频", "rank": 16}},
+      "styles": {"anime": "中"},
+      "needs": {"text": "中", "identity": "中", "big_motion": "弱", "multi_shot": "强", "long": "强", "audio": "中", "camera": "中", "draft": "强"},
+      "pros": [
+        "便宜，一次能出到 30 秒。",
+        "按秒写的时间线基本照着走，多镜头顺序不乱。",
+        "镜头不动时，画面里的大字很稳。"
+      ],
+      "cons": [
+        "动得少：舞蹈、跑步这类大动作幅度上不去，改提示词也难改动。",
+        "镜头一动，画面里的字就容易坏。",
+        "成片的景别和画风跟着参考图走，提示词拉不回来。",
+        "会自己提前切镜头。"
+      ],
+      "sources": [
+        "本项目实测：docs/text_ladder（字号阶梯）",
+        "作者在别的项目里跑过的记录（样本很少）",
+        "阿里云官方发布博文：https://www.alibabacloud.com/blog/wan3-0-30-second-ai-video-generation-from-any-input_603452",
+        "https://artificialanalysis.ai/video/leaderboard/image-to-video"
+      ]
+    },
+    {
+      "id": "minimax-h3",
+      "name": "MiniMax H3（海螺 3.0）",
+      "vendor": "MiniMax",
+      "provider_ids": ["siliconflow-minimax-h3"],
+      "capabilities": ["t2v", "i2v"],
+      "facts": "一次 4 到 15 秒，带原生立体声，支持首帧、尾帧、首尾帧。",
+      "arena": {"t2v": {"board": "盲测榜文生视频", "rank": 3}, "i2v": {"board": "盲测榜图生视频", "rank": 7}},
+      "styles": {"anime": "中", "cinematic": "中"},
+      "needs": {"text": "中", "identity": "强", "big_motion": "中", "multi_shot": "强", "long": "中", "audio": "强", "camera": "强", "draft": "中"},
+      "pros": [
+        "原生声音：对白、口型、环境声都能出。",
+        "对写明的运镜响应好。",
+        "参考图保真，首尾帧控制齐全。",
+        "15 秒里做很多个硬切也稳。"
+      ],
+      "cons": [
+        "一条最长 15 秒。",
+        "声音关不掉，音量每次不一样。",
+        "写「动漫、平涂」时容易往立体光影和渐变上偏。",
+        "同一句提示词每次出来差别大；短的字符（编号、牌点）容易写错。"
+      ],
+      "sources": [
+        "minimax-h3 skill（接入说明）",
+        "minimax-h3-creative-director skill（官方手册摘要）",
+        "universal-video-prompt-skill 的实测档案",
+        "作者在别的项目里跑过的记录（样本很少）",
+        "https://artificialanalysis.ai/video/leaderboard/image-to-video"
+      ]
+    },
+    {
+      "id": "seedance-2.5",
+      "name": "Seedance 2.5",
+      "vendor": "字节",
+      "provider_ids": [],
+      "capabilities": ["t2v", "i2v"],
+      "facts": "一次 4 到 30 秒，带原生声音，参考素材最多 30 张图、10 段视频、10 段音频。",
+      "arena": {"t2v": {"board": "盲测榜文生视频", "rank": 5}, "i2v": {"board": "盲测榜图生视频", "rank": 2}},
+      "styles": {"realistic": "强", "anime": "中", "japanese_anime": "中", "anime_3d": "强", "fluffy": "中", "cartoon": "中", "cinematic": "强"},
+      "needs": {"text": "中", "identity": "强", "big_motion": "中", "multi_shot": "强", "long": "强", "audio": "中", "camera": "中", "product": "强", "draft": "弱"},
+      "pros": [
+        "一次能出 30 秒，多镜头叙事是长处。",
+        "参考素材多，用参考图锁人物和商品比文字描述稳。",
+        "电影感、真人写实、商品广告的公开案例多；三维卡通和毛茸茸动物也有成批案例。"
+      ],
+      "cons": [
+        "持续的身体接触（真打）、唱歌、多人同框是明说的难点。",
+        "小字、界面文字、招牌容易写错。",
+        "二维动漫容易漂成写实，要明写画风，必要时先把参考图转成目标画风。",
+        "写的运镜常常只兑现推近；价格偏高。"
+      ],
+      "sources": [
+        "seedance-2-5 skill",
+        "seedance-2-5-prompting skill（2.0 和 2.5 的差别）",
+        "seedance-3d-cartoon skill（50 条公开案例）",
+        "byted-ark-seedance-pe 的排障指南",
+        "https://artificialanalysis.ai/video/leaderboard/image-to-video"
+      ]
+    },
+    {
+      "id": "gemini-omni-flash",
+      "name": "Gemini Omni Flash",
+      "vendor": "谷歌",
+      "provider_ids": [],
+      "capabilities": ["t2v", "i2v"],
+      "facts": "一次 3 到 10 秒左右，720p，带声音，能用对话的方式改已经出好的片子。",
+      "arena": {"t2v": {"board": "盲测榜文生视频", "rank": 6}, "i2v": {"board": "盲测榜图生视频", "rank": 19}},
+      "styles": {"realistic": "强", "anime": "中", "cinematic": "强"},
+      "needs": {"text": "强", "identity": "中", "multi_shot": "中", "long": "弱", "audio": "中", "draft": "中"},
+      "pros": [
+        "出完以后可以只说「改哪里、其余不动」，不用重出。",
+        "官方说能在画面里渲染文字，还能按词定时出现。",
+        "写实和电影感的细节响应好。"
+      ],
+      "cons": [
+        "一条只有几秒到十秒。",
+        "没有首尾帧，没有续写，没有随机种子和负面词。",
+        "英文以外的语言资料里没测过。"
+      ],
+      "sources": [
+        "gemini-omni skill",
+        "model-adaptation skill 的型号档案",
+        "https://arena.ai/leaderboard/video/text-to-video （这个榜上它排第一，和上面那个榜不一致）"
+      ]
+    },
+    {
+      "id": "grok-imagine",
+      "name": "Grok Imagine Video",
+      "vendor": "xAI",
+      "provider_ids": [],
+      "capabilities": ["t2v", "i2v"],
+      "facts": "一次 1 到 15 秒，480p 到 1080p，带声音。",
+      "arena": {"t2v": {"board": "盲测榜文生视频", "rank": 20}, "i2v": {"board": "盲测榜图生视频", "rank": 23}},
+      "styles": {"realistic": "强", "anime": "弱", "cinematic": "强"},
+      "needs": {"text": "中", "identity": "中", "multi_shot": "弱", "long": "中", "audio": "中", "camera": "强", "product": "中", "draft": "强"},
+      "pros": [
+        "镜头语言理解强，一个镜头一个动作最稳。",
+        "写实、光线、质感好；便宜。"
+      ],
+      "cons": [
+        "一句提示词写整场戏、长对白、长片连续性都不适合。",
+        "只给首帧时，动作一大后半段画风会跑。",
+        "手、字、人物长相有漂移的风险。"
+      ],
+      "sources": ["grok-media skill", "model-adaptation skill 的型号档案", "作者在别的项目里跑过的记录（样本很少）"]
+    },
+    {
+      "id": "veo-3.1",
+      "name": "Veo 3.1",
+      "vendor": "谷歌",
+      "provider_ids": [],
+      "capabilities": ["t2v", "i2v"],
+      "facts": "一次 4、6 或 8 秒，可以接着延长，带原生声音。",
+      "arena": {"t2v": {"board": "盲测榜文生视频", "rank": 30}, "i2v": {"board": "盲测榜图生视频", "rank": 32}},
+      "styles": {"realistic": "强", "cinematic": "强"},
+      "needs": {"text": "弱", "identity": "中", "long": "弱", "audio": "中", "camera": "中"},
+      "pros": ["写实、光线、胶片感的词有响应。", "对白、音效、环境声都能在提示词里安排。", "有首尾帧式的过渡和延长。"],
+      "cons": ["单条只有几秒。", "常见毛病：忽略写好的运镜、口型对不上、自己加音乐。", "画面里的字有风险。", "在 2026 年底的盲测榜上已经靠后。"],
+      "sources": ["model-adaptation skill 的型号档案", "video-prompting skill 的 Veo 提示词说明", "https://artificialanalysis.ai/video/leaderboard/image-to-video"]
+    },
+    {
+      "id": "ltx-2.5",
+      "name": "LTX-2.5",
+      "vendor": "Lightricks",
+      "provider_ids": [],
+      "capabilities": ["t2v", "i2v"],
+      "facts": "开源权重，可以自己部署；带声音。",
+      "arena": {"t2v": {"board": "盲测榜文生视频", "rank": 33}, "i2v": {"board": "盲测榜图生视频", "rank": 36}},
+      "styles": {"cinematic": "中"},
+      "needs": {"text": "弱", "multi_shot": "中", "long": "弱", "audio": "中", "camera": "中", "draft": "强"},
+      "pros": ["开源、能自己部署、便宜。", "适合空镜、动态背景、给静态图加一点动。"],
+      "cons": ["画面里的字不可靠。", "复杂的物理、人多、动作多、跨镜头的连续性都是已知弱点。"],
+      "sources": ["ltx2 skill", "video-prompting skill 的 LTX 提示词说明", "https://ltx.io/llm-info"]
+    },
+    {
+      "id": "vidu-q4",
+      "name": "Vidu Q4 Preview",
+      "vendor": "生数",
+      "provider_ids": [],
+      "capabilities": ["i2v"],
+      "facts": "只有图生和参考生，没有文生；一次 3 到 16 秒，带声音。",
+      "arena": {"i2v": {"board": "盲测榜图生视频", "rank": 26}},
+      "styles": {},
+      "needs": {},
+      "pros": [],
+      "cons": [],
+      "sources": ["https://www.vidu.com/vidu-q4", "只查到规格，没查到可靠的优缺点评价"]
+    },
+    {
+      "id": "pixverse-v6",
+      "name": "PixVerse V6 Max",
+      "vendor": "爱诗",
+      "provider_ids": [],
+      "capabilities": ["t2v", "i2v"],
+      "facts": "一次最长 15 秒，1080p，带声音。",
+      "arena": {"t2v": {"board": "盲测榜文生视频", "rank": 22}, "i2v": {"board": "盲测榜图生视频", "rank": 22}},
+      "styles": {},
+      "needs": {},
+      "pros": [],
+      "cons": [],
+      "sources": ["https://pixverse.ai/en/blog/pixverse-v6-ai-video-generator-review （厂商自己的说法，没有采用）", "只查到规格，没查到可靠的优缺点评价"]
+    },
+    {
+      "id": "runway-gen4.5",
+      "name": "Runway Gen-4.5",
+      "vendor": "Runway",
+      "provider_ids": [],
+      "capabilities": ["t2v", "i2v"],
+      "facts": "一次 2 到 10 秒；另有专门改视频的型号。",
+      "arena": {},
+      "styles": {},
+      "needs": {},
+      "pros": [],
+      "cons": [],
+      "sources": ["只查到第三方转述的规格，盲测榜上没看到，没查到可靠的优缺点评价"]
+    },
+    {
+      "id": "luma-ray3",
+      "name": "Luma Ray3.2",
+      "vendor": "Luma",
+      "provider_ids": [],
+      "capabilities": ["t2v", "i2v"],
+      "facts": "一次 5 或 10 秒，最高 1080p，没有原生声音。",
+      "arena": {},
+      "styles": {},
+      "needs": {},
+      "pros": [],
+      "cons": [],
+      "sources": ["只查到第三方转述的规格，盲测榜上没看到，没查到可靠的优缺点评价"]
+    },
+    {
+      "id": "qwen-image-2",
+      "name": "通义千问 Qwen-Image 2.0",
+      "vendor": "阿里",
+      "provider_ids": ["bailian-qwen-image-2", "bailian-qwen-image-2-pro"],
+      "capabilities": ["t2i", "i2i"],
+      "facts": "文生图和改图合在一个型号里，一次 1 到 6 张，最大 2048×2048，改图最多传 3 张参考图。本平台 0.20 元一张，pro 档 0.50 元。",
+      "arena": {},
+      "styles": {},
+      "needs": {"text": "强", "identity": "中", "draft": "中"},
+      "measured": {
+        "identity": "改图 1 条：人和原图几乎一样，但姿势也没变，只换了背景。"
+      },
+      "pros": [
+        "中文、英文的字都写得准，资料里说它是百炼上字最稳的一个；作者试过 1 条「木牌上写赤壁」，写对了。",
+        "尺寸可以自己定，有负面提示词，一次能出多张。",
+        "改图能保住原图里的人。"
+      ],
+      "cons": [
+        "改图不太肯换姿势，常常只换背景。",
+        "改图最多 3 张参考图，比万相 wan2.7 的 9 张少。",
+        "七个画风都没查到可靠的对比；公开盲测榜前 25 名里没有它。"
+      ],
+      "sources": [
+        "baoyu-image-gen skill 的百炼接入说明",
+        "阿里云百炼生图型号选型 skill（2026-07 核对）",
+        "https://www.alibabacloud.com/help/en/model-studio/qwen-image-2-0",
+        "本仓库 README 的成绩表和作者自己的试验记录（实测，样本很少）"
+      ]
+    },
+    {
+      "id": "qwen-image",
+      "name": "Qwen-Image / Qwen-Image-Edit（硅基流动）",
+      "vendor": "阿里",
+      "provider_ids": ["siliconflow-qwen-image", "siliconflow-qwen-image-edit"],
+      "capabilities": ["t2i", "i2i"],
+      "facts": "上一代千问生图，文生图和改图是两个型号（改图用 Qwen-Image-Edit-2509）。本平台都是 0.30 元一张。",
+      "arena": {},
+      "styles": {},
+      "needs": {"text": "中", "identity": "中", "draft": "弱"},
+      "measured": {
+        "text": "「木牌上写赤壁」1 条，写对了。",
+        "identity": "改图 1 条：保住了人物，只换了背景。"
+      },
+      "pros": [
+        "作者试过的 1 条中文字写对了。",
+        "改图能保住原图里的人。"
+      ],
+      "cons": [
+        "比新一代 Qwen-Image 2.0 贵，资料里也没有说它更好的地方。",
+        "实测都只有 1 条。",
+        "七个画风都没查到可靠的对比。"
+      ],
+      "sources": [
+        "本仓库 README 的成绩表和作者自己的试验记录（实测，样本很少）"
+      ]
+    },
+    {
+      "id": "wan27-image",
+      "name": "通义万相 wan2.7-image",
+      "vendor": "阿里",
+      "provider_ids": ["bailian-wan27-image", "bailian-wan27-image-pro"],
+      "capabilities": ["t2i", "i2i"],
+      "facts": "最多传 9 张参考图，提示词最长 5000 字；pro 档纯文生图最大 4K，带参考图时最大 2K。本平台 0.20 元一张，pro 档 0.50 元。",
+      "arena": {},
+      "styles": {},
+      "needs": {"text": "中", "identity": "中", "draft": "中"},
+      "measured": {
+        "text": "「木牌上写赤壁」写对了，但 pro 档自己多写了一大段别的字。",
+        "identity": "改图 1 条：保住了人物，只换了背景。"
+      },
+      "pros": [
+        "参考图给得最多（9 张），能指定品牌色的色值，能框选一块来改，能出成套的图。",
+        "提示词可以写得很长，中文英文都行。",
+        "改图能保住原图里的人。"
+      ],
+      "cons": [
+        "pro 档会自己多写字。",
+        "接口默认一次出 4 张、按张收费，张数要写死。",
+        "默认先「思考」再出图，会慢一些。",
+        "七个画风都没查到可靠的对比；公开盲测榜前 25 名里没有它。"
+      ],
+      "sources": [
+        "baoyu-image-gen skill 的百炼接入说明",
+        "阿里云百炼生图型号选型 skill（2026-07 核对）",
+        "本仓库 README 的成绩表和作者自己的试验记录（实测，样本很少）"
+      ]
+    },
+    {
+      "id": "z-image",
+      "name": "Z-Image / Z-Image-Turbo",
+      "vendor": "阿里",
+      "provider_ids": ["siliconflow-z-image-turbo", "siliconflow-z-image"],
+      "capabilities": ["t2i"],
+      "facts": "只能文生图，一次一张。本平台 Turbo 档 0.10 元一张，是收费型号里最便宜的；非 Turbo 档 0.30 元。",
+      "arena": {},
+      "styles": {},
+      "needs": {"text": "中", "draft": "强"},
+      "measured": {
+        "text": "「木牌上写赤壁」1 条，写对了。"
+      },
+      "pros": [
+        "便宜，出得快，适合先看个大概。",
+        "作者试过的 1 条中文字写对了。"
+      ],
+      "cons": [
+        "不能改图。",
+        "资料自己说它是「速度和价钱优先，质量其次」。",
+        "有的资料把它归到旧型号里。",
+        "七个画风都没查到可靠的对比。"
+      ],
+      "sources": [
+        "阿里云百炼生图型号选型 skill（2026-07 核对）",
+        "Higgsfield 平台的图像型号说明",
+        "本仓库 README 的成绩表和作者自己的试验记录（实测，样本很少）"
+      ]
+    },
+    {
+      "id": "kolors",
+      "name": "可图 Kolors",
+      "vendor": "快手",
+      "provider_ids": ["siliconflow-kolors"],
+      "capabilities": ["t2i", "i2i"],
+      "facts": "2024 年开源的生图型号，本平台走硅基流动，十几秒一张，价钱是这几个里最低的。",
+      "arena": {},
+      "styles": {},
+      "needs": {"text": "弱", "identity": "弱", "draft": "强"},
+      "measured": {
+        "text": "要写汉字的 11 条里，字全对的只有 1 条。",
+        "identity": "图生图 2 条都是整张重画，原图认不出来。"
+      },
+      "pros": [
+        "出得快，价钱最低，适合打草稿。",
+        "画面本身很少坏（评过的二十几条几乎都过线）。",
+        "提示词写得越细越听话。"
+      ],
+      "cons": [
+        "中文字基本写不对，还常冒出乱码字。",
+        "图生图留不住原图里的人。",
+        "作者自己看图的评价是不好看。评测只管坏没坏、对不对，不管好不好看。"
+      ],
+      "sources": [
+        "本仓库 README 的成绩表和作者自己的试验记录（实测，样本很少）",
+        "本仓库 docs/prompt_comparison（同一句话两种写法的对比）"
+      ]
+    },
+    {
+      "id": "gpt-image-2",
+      "name": "GPT Image 2 系列（2 / 2.5 / 2.6）",
+      "vendor": "OpenAI",
+      "provider_ids": [],
+      "capabilities": ["t2i", "i2i"],
+      "facts": "公开盲测榜文生图、改图现在都是它领先。优缺点的说法来自 GPT Image 2 的资料，2.5、2.6 的官方规格没查到。",
+      "arena": {
+        "t2i": {"board": "盲测榜文生图", "rank": 1},
+        "i2i": {"board": "盲测榜改图", "rank": 2}
+      },
+      "styles": {"realistic": "强", "cinematic": "中"},
+      "needs": {"text": "强", "identity": "中", "product": "强", "draft": "中"},
+      "pros": [
+        "画面里的字准，短标题、海报版式、商品广告是它的强项。",
+        "照片真实感强，照着提示词做得细，适合做商品和道具。",
+        "有低、中、高三个质量档，可以先低档出一堆草稿。"
+      ],
+      "cons": [
+        "很小的字、复杂排版还是不可靠，品牌标志要人工核。",
+        "谁的写实最强，几份资料说法不一（有的说是 Nano Banana Pro）。",
+        "保持同一个人不如 Nano Banana。"
+      ],
+      "sources": [
+        "gpt-image-2-prompting skill",
+        "aigc-film-studio skill 的图像型号分工表",
+        "Higgsfield 平台的图像型号说明",
+        "https://artificialanalysis.ai/image/leaderboard/text-to-image"
+      ]
+    },
+    {
+      "id": "nano-banana",
+      "name": "Nano Banana 系列（Pro / 2 / 2.1）",
+      "vendor": "谷歌",
+      "provider_ids": [],
+      "capabilities": ["t2i", "i2i"],
+      "facts": "最多 14 张参考图，能让最多 5 个人物保持一致，最大 4K。榜上 2.1 已经超过 Pro。",
+      "arena": {
+        "t2i": {"board": "盲测榜文生图", "rank": 10},
+        "i2i": {"board": "盲测榜改图", "rank": 12}
+      },
+      "styles": {"realistic": "中", "cinematic": "中"},
+      "needs": {"text": "中", "identity": "强", "product": "强", "draft": "中"},
+      "pros": [
+        "保持同一个人、同一件商品是强项，小改动时最能守住原图。",
+        "英文字准；复杂、条件多的提示词也稳。",
+        "商品样机、棚拍图做得好。"
+      ],
+      "cons": [
+        "中文字没有专门的依据，资料还提醒多语种的字会有语法错。",
+        "宽景里表面容易太光滑，脸有塑料感。",
+        "一句提示词里塞太多参考图会跑偏。"
+      ],
+      "sources": [
+        "nano-banana-pro-prompting skill",
+        "Higgsfield 平台的图像型号说明（含团队的现场观察）",
+        "aigc-film-studio skill 的图像型号分工表",
+        "https://artificialanalysis.ai/image/leaderboard/text-to-image"
+      ]
+    },
+    {
+      "id": "flux",
+      "name": "FLUX 系列（FLUX.2 / 3.1）",
+      "vendor": "Black Forest Labs",
+      "provider_ids": [],
+      "capabilities": ["t2i", "i2i"],
+      "facts": "分快、均衡、最高质量、专攻文字几个档，最多 8 到 10 张参考图。优缺点的说法来自 FLUX.2 的资料，3.1 是 2026-12 刚出的。",
+      "arena": {
+        "t2i": {"board": "盲测榜文生图", "rank": 7},
+        "i2i": {"board": "盲测榜改图", "rank": 8}
+      },
+      "styles": {"realistic": "中"},
+      "needs": {"identity": "强", "product": "中", "draft": "强"},
+      "pros": [
+        "多张参考图时保持同一个人最稳。",
+        "最快的一档不到一秒一张，很便宜。",
+        "英文字有专门的一档来做。"
+      ],
+      "cons": [
+        "不支持负面提示词。",
+        "中文字没查到依据。",
+        "最快的一档细节只够预览。"
+      ],
+      "sources": [
+        "flux-best-practices skill",
+        "bfl-api skill",
+        "https://artificialanalysis.ai/image/leaderboard/text-to-image"
+      ]
+    },
+    {
+      "id": "seedream-5.5",
+      "name": "Seedream 5.5",
+      "vendor": "字节",
+      "provider_ids": [],
+      "capabilities": ["t2i", "i2i"],
+      "facts": "2026-11 发布，最多 10 张参考图，一次只出一张。厂商说连续改图更稳、小字更准，没有独立验证。",
+      "arena": {
+        "t2i": {"board": "盲测榜文生图", "rank": 16},
+        "i2i": {"board": "盲测榜改图", "rank": 10}
+      },
+      "styles": {},
+      "needs": {},
+      "pros": [
+        "能传多张参考图，能一轮一轮接着改。"
+      ],
+      "cons": [
+        "只查到接口规格，画风、字、一致性的好坏都没有可靠的评价。"
+      ],
+      "sources": [
+        "作者整理的火山方舟接口规格笔记（2026-11 核对）",
+        "https://artificialanalysis.ai/image/leaderboard/text-to-image"
+      ]
+    },
+    {
+      "id": "seedream-5-pro",
+      "name": "Seedream 5.0 Pro",
+      "vendor": "字节",
+      "provider_ids": [],
+      "capabilities": ["t2i", "i2i"],
+      "facts": "最多 10 张参考图，最大 2K 左右，一次一张，没有单独的负面提示词。",
+      "arena": {
+        "t2i": {"board": "盲测榜文生图", "rank": 25},
+        "i2i": {"board": "盲测榜改图", "rank": 17}
+      },
+      "styles": {"anime": "强", "japanese_anime": "强", "realistic": "中", "cinematic": "中"},
+      "needs": {"text": "中", "identity": "中", "product": "强"},
+      "pros": [
+        "二次元和漫画是点名的强项：线稿干净的角色设定图、平涂、带网点的漫画页。",
+        "多张图融合是它的核心能力，每张参考图可以各管一件事。",
+        "商业视觉、皮肤和布料的质感好。"
+      ],
+      "cons": [
+        "复杂排版和小字不稳，要人工复核。",
+        "它到底擅长二次元还是写实商业图，两份资料的定位不一样。",
+        "皮肤容易磨得太光。"
+      ],
+      "sources": [
+        "seedream-5-pro-prompt skill（官方手册整理）",
+        "Higgsfield 平台的图像型号说明（含社区任务的观察）",
+        "aigc-film-studio skill 的图像型号分工表",
+        "https://artificialanalysis.ai/image/leaderboard/text-to-image"
+      ]
+    },
+    {
+      "id": "midjourney",
+      "name": "Midjourney（V8 / niji）",
+      "vendor": "Midjourney",
+      "provider_ids": [],
+      "capabilities": ["t2i", "i2i"],
+      "facts": "只能订阅着用，没查到公开接口。手头的资料写的是 v7 和 niji7 的提示词写法。",
+      "arena": {},
+      "styles": {"anime": "强", "japanese_anime": "中", "cinematic": "强", "realistic": "中"},
+      "needs": {"identity": "中"},
+      "pros": [
+        "动漫和高细节角色，第三方的选型表推荐它。",
+        "电影感的静帧是它的老本行。"
+      ],
+      "cons": [
+        "手头只有写法，没有和别家的对比。",
+        "画面里的字，资料没有肯定它。",
+        "接不进平台。"
+      ],
+      "sources": [
+        "mj-prompt、mj-prompt-craft 两个 skill（写法）",
+        "一份第三方的「什么题材用什么工具」推荐表"
+      ]
+    },
+    {
+      "id": "grok-imagine-image",
+      "name": "Grok Imagine Image",
+      "vendor": "xAI",
+      "provider_ids": [],
+      "capabilities": ["t2i"],
+      "facts": "优缺点的说法来自较早版本的型号档案，榜上现在是 2.0。",
+      "arena": {
+        "t2i": {"board": "盲测榜文生图", "rank": 11}
+      },
+      "styles": {"realistic": "强", "cinematic": "强"},
+      "needs": {"text": "弱", "product": "强"},
+      "pros": [
+        "写实人像、电影静帧、商品图是档案里写的强项。"
+      ],
+      "cons": [
+        "字多的画面、精确的标志、手，是档案里写的弱项。",
+        "同一个人跨几张图要靠参考图。"
+      ],
+      "sources": [
+        "model-adaptation skill 的型号档案",
+        "https://artificialanalysis.ai/image/leaderboard/text-to-image"
+      ]
+    },
+    {
+      "id": "mai-image",
+      "name": "MAI-Image-2.7",
+      "vendor": "微软",
+      "provider_ids": [],
+      "capabilities": ["t2i", "i2i"],
+      "facts": "公开盲测榜改图第 1、文生图第 4。",
+      "arena": {
+        "t2i": {"board": "盲测榜文生图", "rank": 4},
+        "i2i": {"board": "盲测榜改图", "rank": 1}
+      },
+      "styles": {},
+      "needs": {},
+      "pros": [],
+      "cons": [],
+      "sources": [
+        "https://artificialanalysis.ai/image/leaderboard/text-to-image",
+        "只查到榜上的名次，没查到可靠的优缺点评价"
+      ]
+    }
+  ]
+}

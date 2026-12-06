@@ -15,6 +15,8 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import Settings, load_settings
 from app.evaluation.routes import router as evaluation_router
+from app.intent.claude import build_client
+from app.intent.routes import router as intent_router
 from app.providers.catalog import ModelListing, build_model_listings
 from app.storyboard.recut import router as recut_router
 from app.storyboard.routes import router as storyboard_router
@@ -80,6 +82,11 @@ def create_app(
         app.state.ocr_engine = None  # 认字模型第一次评测时才加载，不拖慢启动
         app.state.judge_api_key = settings.siliconflow_api_key  # 看图模型裁判用硅基流动的密钥
         app.state.judge_transport = None  # 测试时换成假服务器，平时是 None（真的去连）
+        # 意图识别用的 Claude：没填密钥就是 None，对话框退回关键词规则。测试时换成连假服务器的
+        app.state.intent_client = (
+            build_client(settings.anthropic_api_key, settings.intent_base_url) if settings.anthropic_api_key else None
+        )
+        app.state.intent_model = settings.intent_model
 
         # 重启恢复：上次没走完的任务，按规则各归各位
         for task_id in service.recover_after_restart():
@@ -101,6 +108,7 @@ def create_app(
     app.include_router(evaluation_router)
     app.include_router(storyboard_router)
     app.include_router(recut_router)
+    app.include_router(intent_router)
     settings.files_dir.mkdir(parents=True, exist_ok=True)
     app.mount("/files", StaticFiles(directory=settings.files_dir), name="files")
     app.mount("/", AlwaysFreshStaticFiles(directory=WEB_DIR, html=True), name="web")

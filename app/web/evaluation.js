@@ -27,7 +27,7 @@ function renderEvaluationButton(task, redraw) {
   return el("button", { type: "button", text: label, disabled: busy, onclick: () => runEvaluation(task, redraw) });
 }
 
-// 问清楚这次要查什么。认字和画质不花钱，每次都查；看图模型要调接口，勾了才查。
+// 问清楚这次要查什么。认字和画质在本机算，每次都查；看图模型要调接口，勾了才查。
 function askWhatToCheck(task) {
   const isVideo = task.capability.endsWith("v");
   const expected = el("input", { type: "text", id: "ask-expected", placeholder: "比如：赤壁，周瑜" });

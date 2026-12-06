@@ -108,8 +108,9 @@ function videoParamFields() {
   return model ? model.capabilities.find((item) => item.value === "i2v").params : [];
 }
 
-function yuanText(yuan) {
-  return yuan > 0 ? `约 ${yuan.toFixed(2)} 元` : "不花钱";
+// 按钮上的价钱：收费的写「（约 0.50 元）」，免费的什么都不写
+function yuanSuffix(yuan) {
+  return yuan > 0 ? `（约 ${yuan.toFixed(2)} 元）` : "";
 }
 
 function imageCost() {
@@ -255,11 +256,11 @@ function renderShot(shot) {
   motion.value = shot.motion;
   const [stage, tone] = shotStage(shot);
 
-  const makeImages = el("button", { type: "button", text: `出 ${generation.count} 张分镜图（${yuanText(imageCost())}）`, disabled: !generation.imageModel,
+  const makeImages = el("button", { type: "button", text: `出 ${generation.count} 张分镜图${yuanSuffix(imageCost())}`, disabled: !generation.imageModel,
     onclick: () => storyboardStep(() => storyboardCall(`${base}/candidates`, { method: "POST", body: formBody({
       model: generation.imageModel, count: generation.count, use_material: imageCapability() === "i2i", request_id: crypto.randomUUID(),
     }) })) });
-  const makeVideo = el("button", { type: "button", className: "primary", text: `用选中的图生成视频（${yuanText(videoCost())}）`,
+  const makeVideo = el("button", { type: "button", className: "primary", text: `用选中的图生成视频${yuanSuffix(videoCost())}`,
     disabled: !shot.selected || !generation.videoModel, title: shot.selected ? "" : "先点一张分镜图把它选中",
     onclick: () => startShotVideo(shot, base) });
 
@@ -334,7 +335,7 @@ async function startShotVideo(shot, base) {
   if (yuan > 0) {
     const agreed = await openDialog({
       title: `生成镜头 ${shot.index} 的视频`,
-      body: [el("p", { text: `这一步会调收费接口，${yuanText(yuan)}。首帧是你选中的那张分镜图，提示词是「${shot.video_prompt}」。` })],
+      body: [el("p", { text: `这一步会调收费接口，约 ${yuan.toFixed(2)} 元。首帧是你选中的那张分镜图，提示词是「${shot.video_prompt}」。` })],
       confirmLabel: "生成",
       read: () => true,
     });
@@ -345,7 +346,7 @@ async function startShotVideo(shot, base) {
   }) }));
 }
 
-// 成片：每一镜最新的那段视频，按顺序。三件事都不调模型、不花钱：
+// 成片：每一镜最新的那段视频，按顺序。三件事都只在本机做，不调模型：
 // 相邻两镜接不接得上（服务端量好的），按顺序连着看（只是连着播），接成一条能下载的文件。
 function renderFilm() {
   const playable = (task) => task.status === "succeeded" && VIDEO_EXTENSIONS.includes(task.result_url.split(".").pop().toLowerCase());
@@ -365,7 +366,7 @@ function renderFilm() {
     });
     openDialog({ title: "按镜头顺序连着看", body: [player], confirmLabel: "关闭", read: () => true });
   } });
-  const make = el("button", { type: "button", text: film ? "重新接成一条" : "接成一条文件（不花钱）", onclick: async () => {
+  const make = el("button", { type: "button", text: film ? "重新接成一条" : "接成一条文件", onclick: async () => {
     make.disabled = true;
     make.textContent = "正在接…";
     await storyboardStep(() => storyboardCall(`/${storyboard.id}/film`, { method: "POST" }));
@@ -393,7 +394,7 @@ function renderFilm() {
 }
 
 // ---- 改一条现成的片子：传上来切开，换掉一段，接回去 ----
-// 接口在 /api/recuts 下面，都只在本机动画面，不调模型、不花钱：
+// 接口在 /api/recuts 下面，都只在本机动画面，不调模型：
 //   POST ""                 传一条片子，切成几段      GET  /{id}        现在的样子
 //   POST /{id}/shots/{n}    把第 n 段换成传上来的     POST /{id}/film   接回成一条
 
@@ -417,7 +418,7 @@ async function recutStep(action) {
 
 function renderRecut() {
   const title = el("h2", { text: "改一条现成片子中间的一段" });
-  const intro = el("p", { className: "hint", text: "传一条片子，按切镜头的位置切成几段。想改哪一段，就下载它的第一帧，到「任务」页用「图生图」改，再用「图生视频」重新出这一段，然后把新的那段传回来，接回去。切和接都在本机做，不调模型、不花钱。" });
+  const intro = el("p", { className: "hint", text: "传一条片子，按切镜头的位置切成几段。想改哪一段，就下载它的第一帧，到「任务」页用「图生图」改，再用「图生视频」重新出这一段，然后把新的那段传回来，接回去。切和接都在本机做，不调模型。" });
   if (!recut) {
     const file = el("input", { id: "recut-file", type: "file", accept: RECUT_ACCEPT, required: true });
     const button = el("button", { className: "primary", type: "submit", text: "切开" });

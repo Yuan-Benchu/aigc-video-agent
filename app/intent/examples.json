@@ -1,0 +1,33 @@
+[
+  {"text": "给我们家的手冲咖啡壶做一条 20 秒的带货短视频，要有开箱、冲煮特写和成品", "intent": "ad_video", "uses_reference_image": false},
+  {"text": "做个新品运动鞋的宣传片，三四个镜头，节奏快一点", "intent": "ad_video", "uses_reference_image": false},
+  {"text": "帮我把这个脚本拍成广告：第一幕女生加班，第二幕喝到奶茶，第三幕笑了", "intent": "ad_video", "uses_reference_image": false},
+
+  {"text": "做一张开业海报，上面写「新店开业 全场八折」", "intent": "poster_image", "uses_reference_image": false},
+  {"text": "来张公众号封面，标题是《夏天怎么选防晒》", "intent": "poster_image", "uses_reference_image": false},
+  {"text": "设计个直播间背景横幅，写上 今晚八点 不见不散", "intent": "poster_image", "uses_reference_image": false},
+
+  {"text": "画一只戴草帽的橘猫，坐在海边", "intent": "image", "uses_reference_image": false},
+  {"text": "把我这张自拍换成动漫风格", "intent": "image", "uses_reference_image": true},
+  {"text": "生成一张白底的蓝牙耳机商品图", "intent": "image", "uses_reference_image": false},
+
+  {"text": "让这张照片里的小狗摇摇尾巴", "intent": "video_clip", "uses_reference_image": true},
+  {"text": "生成一段 5 秒的视频：海浪拍打礁石", "intent": "video_clip", "uses_reference_image": false},
+  {"text": "来一小段樱花飘落的动态画面", "intent": "video_clip", "uses_reference_image": false},
+
+  {"text": "我这条成片第二个镜头不满意，想单独换掉", "intent": "recut", "uses_reference_image": false},
+  {"text": "把我传的视频按镜头切开，我要替换中间一段", "intent": "recut", "uses_reference_image": false},
+  {"text": "有条已经剪好的片子，开头那段想重做再接回去", "intent": "recut", "uses_reference_image": false},
+
+  {"text": "帮我看看这几个型号谁出的图更清楚", "intent": "evaluate", "uses_reference_image": false},
+  {"text": "刚生成的那段视频质量怎么样，给打个分", "intent": "evaluate", "uses_reference_image": false},
+  {"text": "我想看一下各个模型的成绩对比", "intent": "evaluate", "uses_reference_image": false},
+
+  {"text": "帮我做个东西", "intent": "clarify", "uses_reference_image": false},
+  {"text": "给我们公司弄个宣传的", "intent": "clarify", "uses_reference_image": false},
+  {"text": "来个好看点的", "intent": "clarify", "uses_reference_image": false},
+
+  {"text": "帮我写一个爬取网页的 Python 脚本", "intent": "out_of_scope", "uses_reference_image": false},
+  {"text": "给这段视频配一段女声旁白", "intent": "out_of_scope", "uses_reference_image": false},
+  {"text": "今天上海会下雨吗", "intent": "out_of_scope", "uses_reference_image": false}
+]

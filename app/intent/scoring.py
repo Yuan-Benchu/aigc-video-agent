@@ -1,0 +1,123 @@
+"""给意图识别打分。输入是一行一题：标准答案 expected、识别结果 predicted。
+
+只看总的准确率不够：一种做法可能靠「拿不准就说办不了」把准确率撑起来，
+所以每一类单独算，拒绝和反问也单独算。
+"""
+
+from __future__ import annotations
+
+import math
+from collections import Counter
+
+from app.intent.catalog import INTENT_IDS, REFERENCE_IDS
+
+# 每 100 万 token 的美元价：（输入，输出，读缓存）。写缓存按输入价的 1.25 倍。
+# 来源：Anthropic 公开价目，2026-11-03 抄的；型号不在表里就不算钱
+PRICES_PER_MILLION = {
+    "claude-fable-5-2": (8.0, 40.0, 0.20),
+    "claude-opus-5-5": (4.0, 20.0, 0.20),
+    "claude-sonnet-5-5": (2.0, 10.0, 0.10),
+    "claude-haiku-5-5": (0.10, 0.50, 0.01),
+}
+CACHE_WRITE_TIMES = 1.25
+
+
+def _interval(correct: int, total: int) -> tuple[float, float]:
+    """准确率的 95% 把握范围（Wilson 区间）。题目越少范围越宽：56 道题大约是上下十来个点。"""
+    if not total:
+        return 0.0, 0.0
+    z = 1.96
+    rate = correct / total
+    middle = rate + z * z / (2 * total)
+    spread = z * math.sqrt(rate * (1 - rate) / total + z * z / (4 * total * total))
+    bottom = 1 + z * z / total
+    return max(0.0, (middle - spread) / bottom), min(1.0, (middle + spread) / bottom)
+
+
+def _ratio(part: int, whole: int) -> float | None:
+    return round(part / whole, 3) if whole else None
+
+
+def score(rows: list[dict]) -> dict:
+    """rows 里每行至少有 id、expected、predicted。"""
+    total = len(rows)
+    correct = sum(row["predicted"] == row["expected"] for row in rows)
+    low, high = _interval(correct, total)
+
+    per_intent = {}
+    for intent in INTENT_IDS:
+        expected = [row for row in rows if row["expected"] == intent]
+        predicted = [row for row in rows if row["predicted"] == intent]
+        hits = sum(row["predicted"] == intent for row in expected)
+        per_intent[intent] = {
+            "cases": len(expected),
+            "recall": _ratio(hits, len(expected)),  # 该判成这一类的，判对了几成
+            "precision": _ratio(hits, len(predicted)),  # 判成这一类的，真是这一类的有几成
+        }
+
+    confusions = Counter((row["expected"], row["predicted"]) for row in rows if row["predicted"] != row["expected"])
+    doable = [row for row in rows if row["expected"] not in ("clarify", "out_of_scope")]
+    # 有没有图只在类别判对的题里看：类别都错了，这一项没法单独说对错
+    reference_rows = [
+        row for row in rows
+        if row["expected"] in REFERENCE_IDS and row["predicted"] == row["expected"] and "expected_reference" in row
+    ]
+    return {
+        "cases": total,
+        "correct": correct,
+        "accuracy": _ratio(correct, total),
+        "accuracy_range": [round(low, 3), round(high, 3)],
+        "per_intent": per_intent,
+        "confusions": [
+            {"expected": expected, "predicted": predicted, "count": count}
+            for (expected, predicted), count in confusions.most_common()
+        ],
+        # 能办的事被说成「办不了」：最伤人的一种错
+        "wrongly_refused": _ratio(sum(row["predicted"] == "out_of_scope" for row in doable), len(doable)),
+        # 说得够清楚了还反问：烦人
+        "wrongly_asked": _ratio(sum(row["predicted"] == "clarify" for row in doable), len(doable)),
+        "reference": {
+            "cases": len(reference_rows),
+            "accuracy": _ratio(sum(row["predicted_reference"] == row["expected_reference"] for row in reference_rows), len(reference_rows)),
+        },
+        "wrong_ids": [row["id"] for row in rows if row["predicted"] != row["expected"]],
+    }
+
+
+def cost_usd(model: str, usage: dict) -> float | None:
+    """这一次调用花了多少美元。型号不在价目表里返回 None，不瞎估。"""
+    price = next((value for name, value in PRICES_PER_MILLION.items() if model.startswith(name)), None)
+    if price is None:
+        return None
+    input_price, output_price, cache_read_price = price
+    return (
+        usage.get("input_tokens", 0) * input_price
+        + usage.get("output_tokens", 0) * output_price
+        + usage.get("cache_read_input_tokens", 0) * cache_read_price
+        + usage.get("cache_creation_input_tokens", 0) * input_price * CACHE_WRITE_TIMES
+    ) / 1_000_000
+
+
+def _percentile(values: list[float], share: float) -> float | None:
+    if not values:
+        return None
+    ordered = sorted(values)
+    return ordered[min(len(ordered) - 1, round(share * (len(ordered) - 1)))]
+
+
+def spend(rows: list[dict]) -> dict:
+    """调了收费接口的那几种做法：一共用了多少 token、多少钱、每句等多久。"""
+    timed = [row["seconds"] for row in rows if row.get("seconds") is not None]
+    costs = [cost_usd(row["model"], row["usage"]) for row in rows if row.get("usage")]
+    known = [cost for cost in costs if cost is not None]
+    totals = Counter()
+    for row in rows:
+        totals.update(row.get("usage") or {})
+    return {
+        "calls": len(costs),
+        "tokens": dict(totals),
+        "usd_total": round(sum(known), 4) if known else None,
+        "usd_per_call": round(sum(known) / len(known), 5) if known else None,
+        "seconds_median": _percentile(timed, 0.5),
+        "seconds_p90": _percentile(timed, 0.9),
+    }

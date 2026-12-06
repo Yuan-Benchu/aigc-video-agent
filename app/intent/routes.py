@@ -1,0 +1,245 @@
+"""对话框的接口。
+
+  GET  /api/intent/meta   平台能办哪些事、有哪几种识别做法、七个画风、Claude 能不能用
+  POST /api/intent/rewrite  单独做第 4 步。页面用它：先把方案摆出来，提示词随后补上，不让人干等
+  POST /api/intent        一句话（加上之前的对话、传了几张图）进来，分四步回一个方案：
+                          1 判断是哪件事、贴分类标签（画风、用途、需求）
+                          2 按标签选型号、定参数，附上市面上几个型号的对比
+                          3 按这件事、画风、需求、型号挑出 skill 卡片
+                          4 照着卡片把原话改写成提示词
+
+这两个接口都不生成任何东西。POST 用 Claude 时第 1、4 步各调一次接口，会花一点 token 钱（每句几分人民币）；
+用规则和例句时完全在本机算，也不改写提示词。
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+
+from fastapi import APIRouter, Form, HTTPException, Request
+
+from app.evaluation.records import collect
+from app.evaluation.summary import summarize
+from app.intent.catalog import BY_ID, CAPABILITY_NAMES, INTENTS, REFERENCE_IDS, route_for
+from app.intent.choose import choose_model, fit_params
+from app.intent.claude import MAX_HISTORY_TURNS, IntentError, classify_with_claude
+from app.intent.offline import classify_by_nearest, classify_by_rules, join_turns
+from app.intent.rewrite import rewrite_with_claude
+from app.intent.skills import BY_ID as SKILL_BY_ID
+from app.intent.skills import select_skills, to_json
+from app.intent.tags import STYLE_BY_ID, STYLES, labels_of
+from app.tasks.routes import model_to_json
+
+MAX_TEXT_LENGTH = 500
+MAX_BRIEF_LENGTH = 2000  # 连着聊几轮以后，合起来的内容会比一句话长
+MAX_ATTACHMENTS = 1  # 图生图、图生视频现在都只收一张图
+METHOD_LABELS = {
+    "claude": "Claude（清单加例句）",
+    "claude-zero": "Claude（只给清单）",
+    "nearest": "和例句比字面",
+    "rules": "关键词规则",
+}
+# 广告视频走分镜工作流，型号在那一页里选。这里只按「拿分镜图当首帧出视频」给一个建议
+ADVICE_CAPABILITY = {"ad_video": "i2v"}
+
+router = APIRouter(prefix="/api/intent")
+
+
+def recognize(
+    text: str, method: str, client, model: str, history: list[dict] | None = None, attachments: int = 0
+) -> dict:
+    """第 1 步：按指定的做法识别。history 是这句话之前的对话，attachments 是传了几张图。Claude 没成会抛 IntentError。"""
+    history = history or []
+    if method == "rules":
+        result = classify_by_rules(join_turns(history, text))
+    elif method == "nearest":
+        result = classify_by_nearest(join_turns(history, text))
+    else:
+        result = classify_with_claude(
+            text, client=client, model=model, few_shot=method == "claude", history=history, attachments=attachments
+        )
+    if attachments > 0 and result["intent"] in REFERENCE_IDS:
+        result["uses_reference_image"] = True  # 图已经传上来了，这是事实，不用猜
+        if "identity" not in result["needs"]:
+            result["needs"] = [*result["needs"], "identity"]
+    return {**result, "method": method}
+
+
+def _scoreboard(state) -> list[dict]:
+    labels = {listing.provider.name: listing.provider.label for listing in state.model_listings}
+    entries, _ = collect(state.evaluations_dir, state.verdicts_dir, state.task_store.get, labels)
+    return summarize(entries)
+
+
+def plan(
+    state, result: dict, attachments: int, note: str = "", client=None, model: str = "", rewrite_now: bool = True
+) -> dict:
+    """第 2、3、4 步：选型号、挑 skill、改写提示词，拼成给页面的方案。
+
+    client 是 None（没填密钥，或者这次是按规则判的）就不改写，提示词用原话。
+    rewrite_now 是 False 时也不在这里改写：把改写要用的东西放进 rewrite_request，由页面接着调 /api/intent/rewrite。
+    """
+    intent = BY_ID[result["intent"]]
+    route = route_for(
+        result["intent"], result["brief"], result["uses_reference_image"], result["question"], attachments
+    )
+    capability = route.get("capability", "")
+    style, needs = result["style"], result["needs"]
+    models = [model_to_json(listing) for listing in state.model_listings]
+
+    chosen = None
+    if capability:
+        # 认出了要办哪件事，接着把型号和参数定下来，用户不用自己挑
+        chosen = choose_model(result["intent"], capability, models, _scoreboard(state), style, needs)
+        if chosen:
+            listing = next(item for item in models if item["id"] == chosen["id"])
+            route["model"] = chosen
+            route["params"] = fit_params(listing, capability, result["duration_seconds"], result["aspect_ratio"])
+    elif result["intent"] in ADVICE_CAPABILITY:
+        advice = choose_model("video_clip", ADVICE_CAPABILITY[result["intent"]], models, _scoreboard(state), style, needs)
+        if advice:
+            route["model_advice"] = advice
+
+    skills = select_skills(result["intent"], capability, style, needs, chosen["market_id"] if chosen else "")
+    rewritten, steps = False, [{"step": "判断", "seconds": result.get("seconds"), "usage": result.get("usage")}]
+    rewrite_request = None
+    task = intent.label + (f"（{CAPABILITY_NAMES[capability]}）" if capability else "")
+    if result["brief"] and skills and client is not None and not rewrite_now:
+        rewrite_request = {
+            "brief": result["brief"], "task": task, "style": style, "style_stated": result["style_stated"],
+            "model_label": chosen["label"] if chosen else "", "skills": [skill.id for skill in skills],
+        }
+    elif result["brief"] and skills and client is not None:
+        try:
+            answer = rewrite_with_claude(
+                result["brief"], task=task,
+                style_label=STYLE_BY_ID[style].label if style else "", style_stated=result["style_stated"],
+                model_label=chosen["label"] if chosen else "", skills=skills, client=client, model=model,
+            )
+            rewritten = True
+            steps.append({"step": "改写", "seconds": answer["seconds"], "usage": answer["usage"]})
+            if route.get("tab") == "tasks":
+                route["prompt"] = answer["prompt"]
+            else:
+                route["brief"] = answer["prompt"]
+            result = {**result, "prompt": answer["prompt"]}
+        except IntentError as error:
+            note = f"{note}{error}提示词没有润色，用的是你的原话。"
+
+    return {
+        **result,
+        "label": intent.label,
+        "method_label": METHOD_LABELS[result["method"]],
+        "tag_labels": labels_of(result),
+        "skills": [to_json(skill) for skill in skills],
+        "rewritten": rewritten,
+        "rewrite_request": rewrite_request,
+        "steps": steps,
+        "note": note,
+        "route": route,
+    }
+
+
+def _read_history(raw: str) -> list[dict]:
+    try:
+        turns = json.loads(raw or "[]")
+        cleaned = [
+            {"role": turn["role"], "text": str(turn["text"])[:MAX_TEXT_LENGTH]}
+            for turn in turns
+            if turn["role"] in ("user", "assistant") and str(turn["text"]).strip()
+        ]
+    except (json.JSONDecodeError, KeyError, TypeError) as error:
+        raise HTTPException(status_code=400, detail="之前的对话格式不对") from error
+    return cleaned[-MAX_HISTORY_TURNS:]
+
+
+@router.get("/meta")
+def read_intent_meta(request: Request) -> dict:
+    state = request.app.state
+    return {
+        "intents": [{"id": intent.id, "label": intent.label, "meaning": intent.meaning} for intent in INTENTS],
+        "methods": [{"id": method, "label": label} for method, label in METHOD_LABELS.items()],
+        "styles": [{"id": style.id, "label": style.label, "meaning": style.meaning} for style in STYLES],
+        "claude_available": state.intent_client is not None,
+        "model": state.intent_model,
+        "max_attachments": MAX_ATTACHMENTS,
+    }
+
+
+def _answer(state, text: str, method: str, turns: list[dict], attachments: int, rewrite_now: bool = True) -> dict:
+    """四步连着做完。这里面要等接口、要读成绩表，所以整个放在线程里跑，不堵住别的请求。"""
+    client, model = state.intent_client, state.intent_model
+    wants_claude = method in ("auto", "claude", "claude-zero")
+    if wants_claude and client is None:
+        if method != "auto":
+            raise HTTPException(status_code=400, detail="要用 Claude 识别，得先在 .env 里填 ANTHROPIC_API_KEY")
+        by_rules = recognize(text, "rules", None, "", turns, attachments)
+        return plan(state, by_rules, attachments, note="还没填 Claude 的密钥，这次是按关键词规则判的，提示词没有润色。")
+    if not wants_claude:
+        return plan(state, recognize(text, method, None, "", turns, attachments), attachments)
+
+    chosen = "claude" if method == "auto" else method
+    try:
+        result = recognize(text, chosen, client, model, turns, attachments)
+    except IntentError as error:
+        if method != "auto":
+            raise HTTPException(status_code=502, detail=str(error)) from error
+        # 自动模式下 Claude 没成，退回规则，但把原因写明白，不装作没事
+        by_rules = recognize(text, "rules", None, "", turns, attachments)
+        return plan(state, by_rules, attachments, note=f"{error}这次改按关键词规则判的，提示词没有润色。")
+    return plan(state, result, attachments, client=client, model=model, rewrite_now=rewrite_now)
+
+
+@router.post("")
+async def read_intent(
+    request: Request,
+    text: str = Form(...),
+    method: str = Form("auto"),
+    history: str = Form("[]"),
+    attachments: int = Form(0),
+    rewrite: str = Form("now"),
+) -> dict:
+    text = text.strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="先写一句想做什么")
+    if len(text) > MAX_TEXT_LENGTH:
+        raise HTTPException(status_code=400, detail=f"这句话太长了，请控制在 {MAX_TEXT_LENGTH} 个字以内")
+    if method != "auto" and method not in METHOD_LABELS:
+        raise HTTPException(status_code=400, detail=f"没有「{method}」这种识别做法")
+    turns = _read_history(history)
+    attachments = max(0, min(attachments, MAX_ATTACHMENTS))
+    return await asyncio.to_thread(_answer, request.app.state, text, method, turns, attachments, rewrite != "later")
+
+
+@router.post("/rewrite")
+async def rewrite_prompt(
+    request: Request,
+    brief: str = Form(...),
+    task: str = Form(""),
+    style: str = Form(""),
+    style_stated: bool = Form(False),
+    model_label: str = Form(""),
+    skills: str = Form("[]"),
+) -> dict:
+    """第 4 步单独做：照着选中的 skill 卡片改写。传进来的就是 POST /api/intent 回的 rewrite_request。"""
+    state = request.app.state
+    if state.intent_client is None:
+        raise HTTPException(status_code=400, detail="要改写提示词，得先在 .env 里填 ANTHROPIC_API_KEY")
+    brief = brief.strip()
+    if not brief or len(brief) > MAX_BRIEF_LENGTH:
+        raise HTTPException(status_code=400, detail=f"要改写的内容不能是空的，也不能超过 {MAX_BRIEF_LENGTH} 个字")
+    try:
+        cards = [SKILL_BY_ID[skill_id] for skill_id in json.loads(skills)]
+    except (json.JSONDecodeError, KeyError, TypeError) as error:
+        raise HTTPException(status_code=400, detail="skill 的名单不对") from error
+    if not cards or (style and style not in STYLE_BY_ID):
+        raise HTTPException(status_code=400, detail="没有可用的 skill，或者画风不在表里")
+    try:
+        return await asyncio.to_thread(
+            rewrite_with_claude, brief, task=task[:60],
+            style_label=STYLE_BY_ID[style].label if style else "", style_stated=style_stated,
+            model_label=model_label[:80], skills=cards, client=state.intent_client, model=state.intent_model,
+        )
+    except IntentError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
