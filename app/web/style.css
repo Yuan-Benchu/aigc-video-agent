@@ -1,16 +1,13 @@
-/* 版面的规矩都在最上面这一段：颜色、字号、间距、圆角各只有几档，下面的组件只许用这几档。
-   一个中性色系（偏冷的灰）、一个强调色（蓝，只用在选中和焦点上）、主按钮用墨色。
-   过 / 不过除了颜色还一定带字，色弱也分得清。 */
 :root {
-  --bg: #f6f6f7;
+  --bg: #f8f7fe;
   --surface: #ffffff;
-  --ink: #18191d;
-  --ink-soft: #4b4e59;
-  --muted: #6f727d;
-  --line: #e4e5ea;
-  --line-strong: #cdd0d8;
-  --accent: #2148c8;
-  --accent-soft: #eef2fd;
+  --ink: #271e46;
+  --ink-soft: #564f70;
+  --muted: #706a86;
+  --line: #e8e4f5;
+  --line-strong: #dcd6ec;
+  --accent: #683bd4;
+  --accent-soft: #f1ecff;
   --ok: #19794a;
   --ok-soft: #e8f5ee;
   --bad: #bb2d1c;
@@ -18,7 +15,7 @@
   --wait: #8a5a00;
   --wait-soft: #fbf3df;
 
-  --text-s: 12px;
+  --text-s: 13px;
   --text-m: 14px;
   --text-l: 16px;
   --text-xl: 20px;
@@ -28,8 +25,8 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --radius-s: 6px;
-  --radius-m: 10px;
+  --radius-s: 11px;
+  --radius-m: 20px;
   --font: "Inter", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
   --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
@@ -57,27 +54,8 @@ fieldset { border: 0; min-width: 0; }
 .skip-link { position: absolute; left: -999px; }
 .skip-link:focus { left: var(--space-4); top: var(--space-2); background: var(--surface); padding: var(--space-2) var(--space-3); z-index: 10; }
 
-/* ---- 骨架 ---- */
-.topbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-5);
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: var(--space-5) var(--space-5) var(--space-4);
-}
-.topbar-sub { margin-left: var(--space-2); font-size: var(--text-m); font-weight: 400; color: var(--muted); letter-spacing: 0; }
-.topbar-note { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--text-s); color: var(--muted); }
-
 /* ---- 对话框：说想做什么、传图、连着聊 ---- */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.ask { max-width: 1360px; margin: 0 auto; padding: 0 var(--space-5) var(--space-5); }
-.ask .card { padding: var(--space-4) var(--space-5); }
-.ask-row { display: flex; gap: var(--space-2); }
-.ask-row input[type="text"] { flex: 1 1 auto; min-width: 0; padding: 9px 12px; font-size: var(--text-l); }
-.ask-row button { padding: 9px 20px; font-size: var(--text-m); }
 .ask-attach {
   position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 44px;
   border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: var(--surface);
@@ -90,6 +68,8 @@ fieldset { border: 0; min-width: 0; }
 .ask-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin-top: var(--space-2); }
 .ask-foot .hint { flex: 1 1 280px; margin: 0; }
 .ask-foot .check { font-size: var(--text-s); color: var(--ink-soft); }
+.ask-brain { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-s); font-weight: 400; color: var(--ink-soft); }
+.ask-brain select { width: auto; min-height: 0; padding: 3px 28px 3px 8px; font-size: var(--text-s); }
 .link-button { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: var(--text-s); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 .ask-thread { list-style: none; display: grid; gap: var(--space-3); margin: 0 0 var(--space-4); padding: 0 0 var(--space-4); border-bottom: 1px solid var(--line); max-height: 420px; overflow-y: auto; }
@@ -116,18 +96,7 @@ table.compare td:first-child { white-space: nowrap; }
 table.compare tr.picked td { background: var(--accent-soft); }
 .ask-actions button { padding: 7px 16px; }
 
-.layout {
-  display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
-  gap: var(--space-5);
-  align-items: start;
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 0 var(--space-5) var(--space-6);
-}
 .workspace { min-width: 0; }
-.composer { position: sticky; top: var(--space-4); }
-
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: var(--space-5); }
 .card > h2 { margin-bottom: var(--space-4); }
 .card-head { display: flex; justify-content: space-between; align-items: start; gap: var(--space-4); margin-bottom: var(--space-4); }
@@ -160,7 +129,6 @@ input:disabled, select:disabled { background: var(--bg); color: var(--muted); }
 .segments label:has(input:checked) { background: var(--ink); color: var(--surface); }
 .segments label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
 
-/* ---- 按钮：一个主按钮（墨色），其余都是描边的小按钮 ---- */
 button {
   padding: 5px 12px;
   border: 1px solid var(--line-strong);
@@ -173,23 +141,11 @@ button {
   white-space: nowrap;
   cursor: pointer;
 }
-button:active { transform: scale(0.98); }
-button:disabled { color: var(--muted); cursor: progress; transform: none; }
-button.primary { background: var(--ink); border-color: var(--ink); color: var(--surface); }
-button.primary:disabled { background: var(--muted); border-color: var(--muted); color: var(--surface); }
 button.wide { width: 100%; padding: 9px 12px; font-size: var(--text-m); }
 button.link { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-@media (hover: hover) and (pointer: fine) {
-  button:not(.primary):not(.link):not(.tab):hover:not(:disabled) { border-color: var(--ink-soft); }
-  button.primary:hover:not(:disabled) { background: #000; }
-}
 .form-message { margin-top: var(--space-2); font-size: var(--text-s); color: var(--bad); }
 .form-message:empty { display: none; }
 
-/* ---- 页签 ---- */
-.tabs { display: flex; gap: var(--space-5); margin-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
-.tab { padding: var(--space-2) 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; margin-bottom: -1px; background: none; color: var(--muted); font-size: var(--text-m); }
-.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); font-weight: 650; }
 .count { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
 
 /* ---- 任务 ---- */
@@ -279,12 +235,7 @@ dialog.dialog .check input { flex: none; }
 .dialog-actions button { padding: 7px 16px; font-size: var(--text-m); }
 
 /* ---- 窄屏：先叠成一列，再把任务里的图挪到上面 ---- */
-@media (max-width: 920px) {
-  .layout { grid-template-columns: minmax(0, 1fr); }
-  .composer { position: static; }
-}
 @media (max-width: 560px) {
-  .topbar, .layout, .ask { padding-left: var(--space-4); padding-right: var(--space-4); }
   .task { grid-template-columns: minmax(0, 1fr); }
   .task-media img, .task-media video, .task-placeholder { aspect-ratio: 4 / 3; }
   textarea, select, input[type="number"], input[type="text"] { font-size: 16px; } /* 小于 16px 的输入框，手机浏览器会自己放大页面 */

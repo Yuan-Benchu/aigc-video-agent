@@ -81,6 +81,7 @@ def model_to_json(listing: ModelListing) -> dict:
         "cost_note": provider.cost_note,
         "yuan_per_second": provider.yuan_per_second,
         "yuan_per_image": provider.yuan_per_image,
+        "yuan_per_input_image": getattr(provider, "yuan_per_input_image", 0.0),  # 改图时原图另收的钱，多数型号没有
         "capabilities": [
             {
                 "value": capability.value,

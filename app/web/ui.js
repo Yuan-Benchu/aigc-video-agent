@@ -45,10 +45,24 @@ const tabs = [...document.querySelectorAll(".tab")];
 function selectTab(chosen) {
   for (const tab of tabs) {
     const selected = tab === chosen;
+    tab.tabIndex = selected ? 0 : -1;
     tab.setAttribute("aria-selected", String(selected));
     document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
   }
   // 分镜工作流自己有一整套表单，左边「新建任务」那一栏用不上，收起来把宽度让给它
-  document.querySelector(".layout").classList.toggle("solo", chosen.id === "tab-storyboard");
+  document.querySelector(".layout").classList.toggle("solo", chosen.id !== "tab-tasks");
 }
-for (const tab of tabs) tab.addEventListener("click", () => selectTab(tab));
+selectTab(tabs[0]);
+for (const [index, tab] of tabs.entries()) {
+  tab.addEventListener("click", () => selectTab(tab));
+  tab.addEventListener("keydown", (event) => {
+    const destination = {
+      ArrowRight: (index + 1) % tabs.length, ArrowLeft: (index + tabs.length - 1) % tabs.length,
+      Home: 0, End: tabs.length - 1,
+    }[event.key];
+    if (destination === undefined) return;
+    event.preventDefault();
+    tabs[destination].focus();
+    tabs[destination].click();
+  });
+}

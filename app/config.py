@@ -12,6 +12,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 DEFAULT_POLL_INTERVAL_SECONDS = 5.0
 DEFAULT_TASK_DEADLINE_SECONDS = 1800.0
+DEFAULT_GEMINI_INTENT_MODEL = "gemini-3.5-flash-lite"
 
 
 @dataclass(frozen=True)
@@ -26,6 +27,11 @@ class Settings:
     anthropic_api_key: str = field(default="", repr=False)  # 意图识别用
     intent_model: str = "claude-opus-5-5"
     intent_base_url: str = ""  # 留空就连 Anthropic 官方地址
+    openai_api_key: str = field(default="", repr=False)  # GPT Image 生图，和让 GPT 做意图识别
+    gpt_intent_model: str = "gpt-6.1-terra"
+    intent_brain: str = ""  # 留空先用 Claude，再用 GPT。Gemini 仅在手选或配置为首选时使用
+    gemini_api_key: str = field(default="", repr=False)
+    gemini_intent_model: str = DEFAULT_GEMINI_INTENT_MODEL
 
     @property
     def database_path(self) -> Path:
@@ -66,4 +72,9 @@ def load_settings() -> Settings:
         intent_model=os.getenv("INTENT_MODEL", "").strip() or "claude-opus-5-5",
         # 故意不读 ANTHROPIC_BASE_URL：别的程序（比如写代码的工具）也会设它，读了会连错地方
         intent_base_url=os.getenv("INTENT_BASE_URL", "").strip(),
+        openai_api_key=os.getenv("OPENAI_API_KEY", "").strip(),
+        gpt_intent_model=os.getenv("OPENAI_INTENT_MODEL", "").strip() or "gpt-6.1-terra",
+        intent_brain=os.getenv("INTENT_BRAIN", "").strip().lower(),
+        gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
+        gemini_intent_model=os.getenv("GEMINI_INTENT_MODEL", "").strip() or DEFAULT_GEMINI_INTENT_MODEL,
     )

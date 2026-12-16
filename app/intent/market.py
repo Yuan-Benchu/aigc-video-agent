@@ -7,11 +7,14 @@
   成绩表管不到的几格（比如「改图留不留得住原图里的人」）记在每条的 measured 里，写明试了几条。
 
 没接进本平台的型号也在表里：这样能告诉用户「市面上最合适的是谁、平台里现在能用的最合适的是谁」。
+
+每条还可以有 aliases：用户点名这个型号时的叫法。话里点了名的，choose.py 会优先用它。
 """
 
 from __future__ import annotations
 
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -35,6 +38,79 @@ def load_market() -> tuple[dict, ...]:
 def market_id_of(provider_id: str) -> str:
     """本平台的型号 id → 优缺点表里的 id。表里没有就回空字符串。"""
     return next((entry["id"] for entry in load_market() if provider_id in entry.get("provider_ids", [])), "")
+
+
+@lru_cache(maxsize=1)
+def _model_aliases() -> tuple[re.Pattern, dict[str, list[str]]]:
+    aliases: dict[str, list[str]] = {}
+    for entry in load_market():
+        for alias in entry.get("aliases", []):
+            aliases.setdefault(alias.lower(), []).append(entry["id"])
+    aliases["chatgpt"] = aliases["gpt"]
+    aliases["gpt image 2"] = aliases["gpt"]
+    aliases["gpt-image-2"] = aliases["gpt"]
+    pattern = "|".join(map(re.escape, sorted(aliases, key=len, reverse=True)))
+    return re.compile(rf"(?<![a-z0-9])(?:{pattern})(?![a-z0-9])", re.I), aliases
+
+
+_AVOID = re.compile(r"(?:不要|不用|别|不想|不要再|不许|禁止|排除|别再|不再|不选|不要选|不使用|换掉)(?:使用|用|选|拿|考虑)?\s*$")
+_PICK = re.compile(r"(?:使用|改用|换用|换成|改成|用|拿|选|指定|首选|优先|交给|请|让|模型[是为：:]?)\s*$")
+QUOTED = re.compile(r'「[^」]*」|“[^”]*”|‘[^’]*’|《[^》]*》|"[^"]*"')
+
+
+def model_preferences(text: str) -> tuple[list[str], list[str], str]:
+    """返回点选、排除的型号和去掉选型指令后的内容。一个别名可对应多个能力。
+
+    只把有选型语境的称呼当作型号。后一次点选覆盖前一次，禁用持续到用户明确重新启用。
+    """
+    pattern, aliases = _model_aliases()
+    visible = QUOTED.sub(lambda match: "#" * len(match[0]), text)
+    picked, blocked, edits = [], [], []
+    last_end = 0
+    last_negative = False
+    for match in pattern.finditer(visible):
+        left, right = visible[last_end:match.start()], visible[match.end():].lstrip()
+        alias = match[0].lower()
+        reject = _AVOID.search(left)
+        select = _PICK.search(left)
+        linked = bool(edits and re.fullmatch(r"\s*(?:和|、|或者?|以及|/)\s*", left))
+        suffix = re.match(r"(?:不要用|不用|别用|不要了|别选|排除)", right)
+        negative = bool(reject or suffix or (linked and last_negative))
+        if not negative:
+            if re.match(r"(?:的)?(?:标志|商标|图标|名字|名称|字样|海报|logo|发布会|产品照|宣传图|照片)", right, re.I):
+                continue
+            if not select and not linked and not (
+                re.search(r"(?:^|[；，,。])\s*$", left)
+                and re.match(r"(?:帮我|给我|来)?(?:出图|画|生成|生图|做视频|出视频|模型)", right)
+            ):
+                continue
+            if alias in ("香蕉", "banana", "海螺") and not linked and not re.match(
+                r"(?:模型|来画|画|生图|出图|生成|出视频|跑|帮我画|$)", right
+            ):
+                continue
+        ids = aliases[alias]
+        if negative:
+            picked = [item for item in picked if item not in ids]
+            blocked.extend(item for item in ids if item not in blocked)
+        else:
+            blocked = [item for item in blocked if item not in ids]
+            picked = list(dict.fromkeys([*(picked if linked else []), *ids]))
+        prefix = reject or select
+        start = last_end + prefix.start() if prefix else (last_end if linked else match.start())
+        last_end = match.end()
+        if suffix:
+            last_end = len(visible) - len(right) + suffix.end()
+        elif negative and visible[last_end:].startswith("了"):
+            last_end += 1
+        edits.append((start, last_end))
+        last_negative = negative
+    for start, end in reversed(edits):
+        text = text[:start] + text[end:]
+    return picked, blocked, text.strip(" ，,；;。")
+
+
+def named_in(text: str) -> list[str]:
+    return model_preferences(text)[0]
 
 
 def _arena_bonus(entry: dict, capability: str) -> float:

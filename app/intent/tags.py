@@ -22,7 +22,7 @@ class Tag:
 
 STYLES: tuple[Tag, ...] = (
     Tag("realistic", "写实", "真人实拍、商品摄影、纪实照片的质感。", ("写实", "真人", "实拍", "照片质感", "摄影", "纪实")),
-    Tag("anime", "动漫", "二维手绘动画的画法，国漫、泛二次元，不特指日本。", ("动漫", "国漫", "二次元", "动画风", "古风插画")),
+    Tag("anime", "动漫", "二维手绘动画的画法，国漫、泛二次元，不特指日本。", ("动漫", "国漫", "二次元", "动画风", "古风插画", "水墨", "水彩", "油画")),
     Tag(
         "japanese_anime", "日式动漫",
         "日本电视动画和剧场版的画法：赛璐璐平涂、干净的线、大眼睛。说了日漫、番剧、新海诚、吉卜力就是这一类。",
@@ -91,7 +91,8 @@ def read_tags(text: str, duration_seconds: int = 0) -> dict:
     def first(tags: tuple[Tag, ...]) -> str:
         return next((tag.id for tag in tags if any(word in lowered for word in tag.words)), "")
 
-    stated = first(STYLES)
+    # 同一句里先看更具体的「日式动漫」「3D 动漫」，再看泛称「动漫」。
+    stated = first(tuple(tag for tag in STYLES if tag.id != "anime")) or first(STYLES)
     use = first(USES) or "other"
     needs = [tag.id for tag in NEEDS if any(word in lowered for word in tag.words)]
     if duration_seconds > 10 and "long" not in needs:
