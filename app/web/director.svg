@@ -1,12 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 342 164">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="38 0 270 164">
 <defs>
 <linearGradient id="h" x2=".2" y2="1"><stop stop-color="#c2a2ff"/><stop offset="1" stop-color="#804af7"/></linearGradient>
 <linearGradient id="c" x2=".15" y2="1"><stop stop-color="#fffefa"/><stop offset=".7" stop-color="#fff9f2"/><stop offset="1" stop-color="#ffc7d0"/></linearGradient>
 <path id="star" d="M0-13Q1-2 12 0 1 2 0 13-2 2-12 0-2-1 0-13Z"/>
 </defs>
-<g fill="#fff" opacity=".86"><use href="#star" x="88" y="29"/><use href="#star" x="263" y="69"/><use href="#star" x="59" y="91"/><circle cx="32" cy="110" r="3"/><circle cx="286" cy="35" r="4"/>
-<path d="M0 164q12-32 46-24 13-29 49-21l56 45ZM214 164q-2-39 31-43 23-45 61-15 24-14 36-4v62Z"/></g>
-<path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 7" d="M15 90q27-38 69-28T260 30"/>
+<g fill="#fff" opacity=".92"><use href="#star" x="88" y="29"/><use href="#star" x="263" y="69"/><use href="#star" x="59" y="91"/><circle cx="286" cy="35" r="4"/></g>
 <g stroke="#492972" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5">
 <path fill="#ffda4d" d="m268 28 11 4 10-6-1 12 8 8-12 2-5 10-5-11-11-2 8-8Z"/>
 <g transform="rotate(8 172 97)">
