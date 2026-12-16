@@ -51,6 +51,7 @@ def test_filled_keys_make_the_real_models_usable(tmp_path):
         siliconflow_api_key="k1",
         bailian_api_key="k2",
         bailian_workspace_id="ws",
+        openai_api_key="k3",
     )
     with TestClient(create_app(settings)) as client:
         assert all(model["available"] for model in models_by_id(client).values())

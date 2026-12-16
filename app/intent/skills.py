@@ -209,6 +209,17 @@ SKILLS: tuple[Skill, ...] = (
         ),
         "阿里云百炼的 Qwen-Image 2.0 文档", models=("qwen-image-2", "qwen-image"),
     ),
+    Skill(
+        "model-gpt-image", "GPT Image 的写法", "顺着 GPT Image 2 的脾气写。",
+        (
+            "开头先说这张图是什么、拿去干什么（一张促销海报、一张商品主图），再写画面。",
+            "按「背景和场景、主体、关键细节、限制」的顺序写。画面里只有一个主角，别的都是陪衬。",
+            "材质、形状、质感写具体，说明是照片、水彩还是 3D 渲染。",
+            "改图时分三句：改什么、什么保持不变、改完要像真的。",
+        ),
+        "gpt-image-2-prompting skill（它的出处：PixVerse 的 GPT Image 2 写法指南、wuyoscar/GPT-Image2-Skill）",
+        models=("gpt-image-2",),
+    ),
 )
 
 BY_ID = {skill.id: skill for skill in SKILLS}

@@ -12,15 +12,33 @@ const paramFields = document.getElementById("param-fields");
 const SEED_HINT = "同一个 seed 加同样的提示词，结果大体能复现。";
 
 let capabilities = [];
-let pendingRequestId = null; // 一次点击对应一个编号；提交失败后重试沿用同一个，后端就不会建两条
+const taskImage = document.getElementById("image");
+const taskPrompt = document.getElementById("prompt");
+// 只在当前页面保留结果未知的请求。改了参数要用新编号，恢复原稿重试仍用旧编号。
+const uncertainTasks = new Map();
+let lastAcceptedDraft = "";
+let taskSubmitting = false;
+let taskPlanning = false;
+
+function reportTask(message, state = "error") {
+  formMessage.dataset.state = state;
+  formMessage.textContent = message;
+}
+
+function updateSubmitState() {
+  submitButton.disabled = taskPlanning || taskSubmitting || !selectedModel()?.available;
+  form.setAttribute("aria-busy", String(taskSubmitting));
+}
 
 async function loadMeta() {
-  const meta = await (await fetch("/api/meta")).json();
+  const response = await fetch("/api/meta");
+  if (!response.ok) throw new Error("型号列表加载失败");
+  const meta = await response.json();
   capabilities = meta.capabilities;
   models = meta.models;
   const usable = models.filter((model) => model.available);
   const usableNote = document.getElementById("usable-models");
-  usableNote.textContent = `能用的型号 ${usable.length} / ${models.length}`;
+  usableNote.textContent = `可用模型 ${usable.length} / ${models.length}`;
   usableNote.title = usable.map((model) => model.label).join("\n");
 
   const options = document.getElementById("capability-options");
@@ -43,32 +61,45 @@ function selectedModel() {
 
 // 选中的型号在选中的能力下的设置：支不支持 seed、能选哪些参数
 function selectedModelCapability() {
-  return selectedModel().capabilities.find((item) => item.value === selectedCapability().value);
+  return selectedModel()?.capabilities.find((item) => item.value === selectedCapability().value);
 }
 
 // 换了能力：只列出支持这个能力的型号。没填密钥的型号也列出来，但不能选。
 function applyCapability() {
   const capability = selectedCapability();
+  taskImage.required = capability.needs_input_image;
+  if (!taskImage.required) taskImage.value = "";
   document.getElementById("image-field").hidden = !capability.needs_input_image;
   const candidates = models.filter((model) =>
     model.capabilities.some((item) => item.value === capability.value));
   modelSelect.replaceChildren(...candidates.map((model) => el("option", {
     value: model.id,
     disabled: !model.available,
-    text: model.available ? model.label : `${model.label}（.env 里还没填 ${model.missing_settings.join("、")}）`,
+    text: model.id === "fake" ? "本机演示（模拟生成）" : model.available ? model.label : `${model.label}（.env 里还没填 ${model.missing_settings.join("、")}）`,
   })));
-  modelSelect.value = candidates.find((model) => model.available).id;
+  modelSelect.value = candidates.find((model) => model.available)?.id || "";
   applyModel();
 }
 
 // 换了型号：seed 能不能填、有哪些参数可选、怎么收费，都跟着型号变。
 function applyModel() {
   const modelCapability = selectedModelCapability();
+  updateSubmitState();
+  if (!modelCapability) {
+    paramFields.replaceChildren();
+    seedInput.disabled = true;
+    document.getElementById("seed-note").textContent = "";
+    document.getElementById("model-note").textContent = "当前没有可用型号，请切换类型或检查配置。";
+    submitButton.textContent = "暂无可用型号";
+    return;
+  }
   seedInput.disabled = !modelCapability.supports_seed;
   document.getElementById("seed-note").textContent = modelCapability.supports_seed
     ? SEED_HINT
     : "这个型号的接口不支持指定 seed，所以这里不能填。";
-  document.getElementById("model-note").textContent = `价格：${selectedModel().cost_note}`;
+  document.getElementById("model-note").textContent = modelSelect.value === "fake"
+    ? "仅演示流程，不调用真实模型。"
+    : `价格：${selectedModel().cost_note}`;
   paramFields.replaceChildren(...modelCapability.params.map(renderParamField));
   updateCost();
 }
@@ -91,54 +122,134 @@ function collectParams() {
 
 // 收费的型号：把这一次大约花多少钱直接写在按钮上，点之前就看得到。
 // 视频按「每秒单价 × 时长」算，图片按张算。
-function updateCost() {
-  const model = selectedModel();
-  const params = collectParams();
-  const yuanPerSecond = model.yuan_per_second[params.resolution];
-  let yuan = null;
-  if (yuanPerSecond !== undefined) yuan = yuanPerSecond * params.duration;
-  else if (model.yuan_per_image > 0) yuan = model.yuan_per_image;
-  submitButton.textContent = yuan === null ? "生成" : `生成（约 ${yuan.toFixed(2)} 元）`;
+function taskPrice() {
+  return estimateYuan(selectedModel(), selectedCapability().value, collectParams());
 }
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  formMessage.textContent = "";
-  submitButton.disabled = true;
-  pendingRequestId = pendingRequestId || crypto.randomUUID();
+function estimateYuan(model, capability, params) {
+  if (!model) return null;
+  const rate = model.yuan_per_second?.[params.resolution];
+  if (rate > 0 && params.duration > 0) return rate * params.duration;
+  if (model.yuan_per_image > 0) {
+    return model.yuan_per_image + (capability === "i2i" ? model.yuan_per_input_image || 0 : 0);
+  }
+  // 只有明确标为免费且没有收费项目时才允许自动提交。缺报价不等于免费。
+  if (model.yuan_per_image === 0 && !model.yuan_per_input_image &&
+      !Object.values(model.yuan_per_second || {}).some((n) => n > 0) && /^免费/.test(model.cost_note)) return 0;
+  return null;
+}
 
-  const body = new FormData();
-  body.append("model", modelSelect.value);
-  body.append("capability", selectedCapability().value);
-  body.append("params", JSON.stringify(collectParams()));
-  body.append("prompt", document.getElementById("prompt").value);
-  body.append("seed", seedInput.disabled ? "" : seedInput.value);
-  body.append("request_id", pendingRequestId);
-  const imageFile = document.getElementById("image").files[0];
-  if (selectedCapability().needs_input_image && imageFile) body.append("image", imageFile);
+function priceLabel(yuan) {
+  return yuan === null ? "价格待核实" : yuan === 0 ? "免费" : `约 ${yuan.toFixed(2)} 元`;
+}
 
+function updateCost() {
+  const yuan = taskPrice();
+  const label = priceLabel(yuan);
+  submitButton.textContent = modelSelect.value === "fake" ? "模拟生成（免费）" : `生成（${label}）`;
+}
+
+function readTaskDraft() {
+  const fields = {
+    model: modelSelect.value, capability: selectedCapability().value,
+    params: JSON.stringify(collectParams()), prompt: taskPrompt.value.trim(),
+    seed: seedInput.disabled ? "" : seedInput.value,
+  };
+  const image = selectedCapability().needs_input_image ? taskImage.files[0] : null;
+  const key = JSON.stringify([fields, image && [image.name, image.size, image.lastModified, image.type]]);
+  return { fields, image, key };
+}
+
+function confirmGeneration(draft, price, repeat) {
+  const amount = price === null ? "总价待核实，可能收费" : `本次预计 ${price.toFixed(2)} 元`;
+  return openDialog({
+    title: repeat ? "相同任务已经提交，再生成一次？" : "确认生成费用",
+    body: [
+      el("p", { text: selectedModel().label }),
+      el("p", { text: [CAPABILITY_LABELS[draft.fields.capability], ...Object.values(collectParams()), draft.image?.name].filter(Boolean).join(" · ") }),
+      el("p", { text: draft.fields.prompt }),
+      el("strong", { text: amount }),
+    ],
+    confirmLabel: repeat ? "再生成一次" : "确认生成", read: () => true,
+  });
+}
+
+// 两个入口共用校验、确认和防重逻辑。只有拿到任务号才算提交成功。
+async function submitTask(auto = false) {
+  if (taskSubmitting || taskPlanning) return;
+  if (!selectedModel()?.available || !selectedModelCapability()) return reportTask("请先选择可用型号。");
+  if (!form.reportValidity() || !taskPrompt.value.trim()) {
+    reportTask("还没提交，请检查提示词、参考图和随机种子。");
+    return;
+  }
+  const draft = readTaskDraft();
+  const price = taskPrice();
+  const repeat = draft.key === lastAcceptedDraft;
+  const retryId = uncertainTasks.get(draft.key);
+  if (auto && (price !== 0 || repeat || retryId)) return;
+  taskSubmitting = true;
+  updateSubmitState();
+  form.dispatchEvent(new Event("taskbusy"));
+  let accepted = false;
+  let requestId;
   try {
+    if (price !== 0 || repeat) {
+      if (!await confirmGeneration(draft, price, repeat)) return reportTask("已取消，未提交。", "idle");
+      if (readTaskDraft().key !== draft.key || taskPrice() !== price) return reportTask("内容已变更，请重新确认。");
+    }
+    const body = new FormData();
+    for (const [name, value] of Object.entries(draft.fields)) body.append(name, value);
+    if (draft.image) body.append("image", draft.image);
+    requestId = retryId || crypto.randomUUID();
+    body.append("request_id", requestId);
+    reportTask("正在提交…", "busy");
     const response = await fetch("/api/tasks", { method: "POST", body });
     const payload = await response.json();
-    if (!response.ok) {
-      formMessage.textContent = payload.detail || "提交失败";
-      pendingRequestId = null; // 输入有问题，改完再点算一次新的请求
-    } else {
-      pendingRequestId = null;
-      selectTab(document.getElementById("tab-tasks"));
-      followWithServerSentEvents(payload.task.id);
-      await refreshTasks();
+    if (!response.ok && [400, 409, 413, 422].includes(response.status)) {
+      return reportTask(typeof payload.detail === "string" ? payload.detail : "提交被拒绝，请检查表单。");
     }
-  } catch (error) {
-    // 网络断了：保留 pendingRequestId，再点一次用的还是同一个编号
-    formMessage.textContent = "没连上后端，请再点一次。不会重复生成。";
+    if (!response.ok || !payload.task?.id) throw new Error("未收到任务编号");
+
+    accepted = true;
+    uncertainTasks.delete(draft.key);
+    lastAcceptedDraft = draft.key;
+    const message = payload.created === false ? "已找到原任务，没有重复生成。" : "已提交，请在任务列表查看进度。";
+    reportTask(message, "success");
+    // 后续操作都是只读。刷新失败不能让用户再次付费提交。
+    taskFilter.value = "any";
+    drawTasks(true);
+    selectTab(document.getElementById("tab-tasks"));
+    try { followWithServerSentEvents(payload.task.id); } catch { /* 保留列表轮询 */ }
+    await refreshTasks();
+  } catch {
+    if (accepted) {
+      reportTask("已提交，任务列表暂时无法刷新。请稍后刷新页面，无需再次生成。", "success");
+    } else if (requestId) {
+      uncertainTasks.set(draft.key, requestId);
+      reportTask("提交结果未知，请先查看任务列表。原内容重试会沿用同一编号。");
+    } else {
+      reportTask("未提交，请检查浏览器权限或改用本机地址。");
+    }
   } finally {
-    submitButton.disabled = false;
+    taskSubmitting = false;
+    updateSubmitState();
+    form.dispatchEvent(new CustomEvent("tasksettled", { detail: { accepted, message: formMessage.textContent } }));
   }
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  submitTask();
 });
 
-// 先读型号清单、以前的评测和人工判定，再画任务列表和分镜工作流：它们都要用到型号清单。
-Promise.all([loadMeta(), loadEvaluations(), loadVerdicts()]).then(() => {
+updateSubmitState();
+const taskMetaReady = loadMeta().catch(() => {
+  reportTask("型号加载失败，请刷新页面重试。");
+});
+// 先读型号清单、以前的评测和人工判定，再画任务列表和分镜工作流。
+const workspaceReady = Promise.all([taskMetaReady, loadEvaluations(), loadVerdicts()]).then(() => {
   pollWhileBusy();
-  initStoryboard();
+  return initStoryboard();
+}).catch(() => {
+  liveStatus.textContent = "工作区加载不完整，请刷新重试。";
 });

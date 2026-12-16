@@ -1,6 +1,6 @@
 """对话框的接口。
 
-  GET  /api/intent/meta   平台能办哪些事、有哪几种识别做法、七个画风、Claude 能不能用
+  GET  /api/intent/meta   平台能办哪些事、识别做法、七个画风和可选的识别服务
   POST /api/intent/rewrite  单独做第 4 步。页面用它：先把方案摆出来，提示词随后补上，不让人干等
   POST /api/intent        一句话（加上之前的对话、传了几张图）进来，分四步回一个方案：
                           1 判断是哪件事、贴分类标签（画风、用途、需求）
@@ -8,8 +8,9 @@
                           3 按这件事、画风、需求、型号挑出 skill 卡片
                           4 照着卡片把原话改写成提示词
 
-这两个接口都不生成任何东西。POST 用 Claude 时第 1、4 步各调一次接口，会花一点 token 钱（每句几分人民币）；
-用规则和例句时完全在本机算，也不改写提示词。
+这几个接口都不生成任何东西。第 1、4 步可以交给 Claude、GPT 或 Gemini（brains.py），各调一次接口，
+会花一点 token 钱（每句几分人民币）；用规则和例句时完全在本机算，也不改写提示词。
+谁来判断和用哪家的型号生成是两回事：型号是第 2 步按标签选的。
 """
 
 from __future__ import annotations
@@ -22,10 +23,13 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from app.evaluation.records import collect
 from app.evaluation.summary import summarize
 from app.intent.catalog import BY_ID, CAPABILITY_NAMES, INTENTS, REFERENCE_IDS, route_for
-from app.intent.choose import choose_model, fit_params
+from app.intent.choose import choose_model, fit_params, parameter_adjustments
+from app.intent.brains import Brain, all_brains, auto_brains, brain_for, usable_brains
 from app.intent.claude import MAX_HISTORY_TURNS, IntentError, classify_with_claude
-from app.intent.offline import classify_by_nearest, classify_by_rules, join_turns
-from app.intent.rewrite import rewrite_with_claude
+from app.intent.gpt import classify_with_gpt
+from app.intent.gemini import classify_with_gemini
+from app.intent.market import model_preferences
+from app.intent.offline import clarification, classify_by_nearest, classify_by_rules, join_turns
 from app.intent.skills import BY_ID as SKILL_BY_ID
 from app.intent.skills import select_skills, to_json
 from app.intent.tags import STYLE_BY_ID, STYLES, labels_of
@@ -37,6 +41,10 @@ MAX_ATTACHMENTS = 1  # 图生图、图生视频现在都只收一张图
 METHOD_LABELS = {
     "claude": "Claude（清单加例句）",
     "claude-zero": "Claude（只给清单）",
+    "gpt": "GPT（清单加例句）",
+    "gpt-zero": "GPT（只给清单）",
+    "gemini": "Gemini（清单加例句）",
+    "gemini-zero": "Gemini（只给清单）",
     "nearest": "和例句比字面",
     "rules": "关键词规则",
 }
@@ -49,21 +57,30 @@ router = APIRouter(prefix="/api/intent")
 def recognize(
     text: str, method: str, client, model: str, history: list[dict] | None = None, attachments: int = 0
 ) -> dict:
-    """第 1 步：按指定的做法识别。history 是这句话之前的对话，attachments 是传了几张图。Claude 没成会抛 IntentError。"""
+    """第 1 步：按指定的做法识别。history 是这句话之前的对话，attachments 是传了几张图。
+
+    client 和 model 属于所选的识别服务，接口失败时抛出 IntentError。
+    """
     history = history or []
+    joined = join_turns(history, text)
+    named, excluded, _ = model_preferences(joined)
+    result = clarification(text)
+    if result:
+        return {**result, "method": "rules", "named_models": named, "excluded_models": excluded}
     if method == "rules":
-        result = classify_by_rules(join_turns(history, text))
+        result = classify_by_rules(joined)
     elif method == "nearest":
         result = classify_by_nearest(join_turns(history, text))
     else:
-        result = classify_with_claude(
-            text, client=client, model=model, few_shot=method == "claude", history=history, attachments=attachments
+        classify = {"claude": classify_with_claude, "gpt": classify_with_gpt, "gemini": classify_with_gemini}[method.split("-")[0]]
+        result = classify(
+            text, client=client, model=model, few_shot="zero" not in method, history=history, attachments=attachments
         )
     if attachments > 0 and result["intent"] in REFERENCE_IDS:
         result["uses_reference_image"] = True  # 图已经传上来了，这是事实，不用猜
         if "identity" not in result["needs"]:
             result["needs"] = [*result["needs"], "identity"]
-    return {**result, "method": method}
+    return {**result, "method": method, "named_models": named, "excluded_models": excluded}
 
 
 def _scoreboard(state) -> list[dict]:
@@ -73,11 +90,11 @@ def _scoreboard(state) -> list[dict]:
 
 
 def plan(
-    state, result: dict, attachments: int, note: str = "", client=None, model: str = "", rewrite_now: bool = True
+    state, result: dict, attachments: int, note: str = "", brain: Brain | None = None, rewrite_now: bool = True
 ) -> dict:
     """第 2、3、4 步：选型号、挑 skill、改写提示词，拼成给页面的方案。
 
-    client 是 None（没填密钥，或者这次是按规则判的）就不改写，提示词用原话。
+    brain 是这次做判断的那一家，改写也交给它。是 None（没填密钥，或者这次是按规则判的）就不改写，提示词用原话。
     rewrite_now 是 False 时也不在这里改写：把改写要用的东西放进 rewrite_request，由页面接着调 /api/intent/rewrite。
     """
     intent = BY_ID[result["intent"]]
@@ -85,37 +102,49 @@ def plan(
         result["intent"], result["brief"], result["uses_reference_image"], result["question"], attachments
     )
     capability = route.get("capability", "")
-    style, needs = result["style"], result["needs"]
+    style, needs, named = result["style"], result["needs"], result.get("named_models", [])
+    excluded = result.get("excluded_models", [])
     models = [model_to_json(listing) for listing in state.model_listings]
 
     chosen = None
     if capability:
         # 认出了要办哪件事，接着把型号和参数定下来，用户不用自己挑
-        chosen = choose_model(result["intent"], capability, models, _scoreboard(state), style, needs)
+        chosen = choose_model(result["intent"], capability, models, _scoreboard(state), style, needs, named, excluded)
         if chosen:
             listing = next(item for item in models if item["id"] == chosen["id"])
             route["model"] = chosen
             route["params"] = fit_params(listing, capability, result["duration_seconds"], result["aspect_ratio"])
+            if warnings := parameter_adjustments(route["params"], result["duration_seconds"], result["aspect_ratio"]):
+                route["adjustments"] = warnings
+                result = {**result, "needs_confirmation": True}
     elif result["intent"] in ADVICE_CAPABILITY:
-        advice = choose_model("video_clip", ADVICE_CAPABILITY[result["intent"]], models, _scoreboard(state), style, needs)
+        advice = choose_model("video_clip", ADVICE_CAPABILITY[result["intent"]], models, _scoreboard(state), style, needs, named, excluded)
         if advice:
             route["model_advice"] = advice
+
+    if excluded and (capability or intent.id in ADVICE_CAPABILITY) and not (chosen or route.get("model_advice")):
+        question = "排除你不想用的型号后，没有可用的型号了。想改用哪个型号？"
+        result = {**result, "intent": "clarify", "question": question, "reason": question, "brief": "", "prompt": ""}
+        intent = BY_ID["clarify"]
+        route = route_for("clarify", question=question)
+        capability = ""
 
     skills = select_skills(result["intent"], capability, style, needs, chosen["market_id"] if chosen else "")
     rewritten, steps = False, [{"step": "判断", "seconds": result.get("seconds"), "usage": result.get("usage")}]
     rewrite_request = None
     task = intent.label + (f"（{CAPABILITY_NAMES[capability]}）" if capability else "")
-    if result["brief"] and skills and client is not None and not rewrite_now:
+    if result["brief"] and skills and brain is not None and not rewrite_now:
         rewrite_request = {
             "brief": result["brief"], "task": task, "style": style, "style_stated": result["style_stated"],
             "model_label": chosen["label"] if chosen else "", "skills": [skill.id for skill in skills],
+            "by": brain.id,  # 谁判断的，就让谁改写
         }
-    elif result["brief"] and skills and client is not None:
+    elif result["brief"] and skills and brain is not None:
         try:
-            answer = rewrite_with_claude(
+            answer = brain.rewrite(
                 result["brief"], task=task,
                 style_label=STYLE_BY_ID[style].label if style else "", style_stated=result["style_stated"],
-                model_label=chosen["label"] if chosen else "", skills=skills, client=client, model=model,
+                model_label=chosen["label"] if chosen else "", skills=skills, client=brain.client, model=brain.model,
             )
             rewritten = True
             steps.append({"step": "改写", "seconds": answer["seconds"], "usage": answer["usage"]})
@@ -159,36 +188,46 @@ def read_intent_meta(request: Request) -> dict:
     state = request.app.state
     return {
         "intents": [{"id": intent.id, "label": intent.label, "meaning": intent.meaning} for intent in INTENTS],
-        "methods": [{"id": method, "label": label} for method, label in METHOD_LABELS.items()],
+        "methods": [{"id": method, "label": label} for method, label in METHOD_LABELS.items()
+                    if not method.startswith("gemini") or state.gemini_client is not None],
         "styles": [{"id": style.id, "label": style.label, "meaning": style.meaning} for style in STYLES],
         "claude_available": state.intent_client is not None,
         "model": state.intent_model,
+        # 现在能做判断和改写的几家，排在前面的先用
+        "brains": [{"id": brain.id, "name": brain.name, "model": brain.model} for brain in usable_brains(state)],
+        "auto_brains": [brain.id for brain in auto_brains(state)],
         "max_attachments": MAX_ATTACHMENTS,
     }
 
 
 def _answer(state, text: str, method: str, turns: list[dict], attachments: int, rewrite_now: bool = True) -> dict:
     """四步连着做完。这里面要等接口、要读成绩表，所以整个放在线程里跑，不堵住别的请求。"""
-    client, model = state.intent_client, state.intent_model
-    wants_claude = method in ("auto", "claude", "claude-zero")
-    if wants_claude and client is None:
-        if method != "auto":
-            raise HTTPException(status_code=400, detail="要用 Claude 识别，得先在 .env 里填 ANTHROPIC_API_KEY")
-        by_rules = recognize(text, "rules", None, "", turns, attachments)
-        return plan(state, by_rules, attachments, note="还没填 Claude 的密钥，这次是按关键词规则判的，提示词没有润色。")
-    if not wants_claude:
-        return plan(state, recognize(text, method, None, "", turns, attachments), attachments)
-
-    chosen = "claude" if method == "auto" else method
-    try:
-        result = recognize(text, chosen, client, model, turns, attachments)
-    except IntentError as error:
-        if method != "auto":
+    if method != "auto":
+        brain = brain_for(state, method)
+        if brain is None:  # 规则、比字面：本机算
+            return plan(state, recognize(text, method, None, "", turns, attachments), attachments)
+        if brain.client is None:
+            raise HTTPException(status_code=400, detail=f"要用 {brain.name} 识别，得先在 .env 里填 {brain.key_setting}")
+        try:
+            result = recognize(text, method, brain.client, brain.model, turns, attachments)
+        except IntentError as error:
             raise HTTPException(status_code=502, detail=str(error)) from error
-        # 自动模式下 Claude 没成，退回规则，但把原因写明白，不装作没事
-        by_rules = recognize(text, "rules", None, "", turns, attachments)
-        return plan(state, by_rules, attachments, note=f"{error}这次改按关键词规则判的，提示词没有润色。")
-    return plan(state, result, attachments, client=client, model=model, rewrite_now=rewrite_now)
+        return plan(state, result, attachments, brain=brain, rewrite_now=rewrite_now)
+
+    # 自动：能用的几家挨个试，都没成才退回规则。每一次没成的原因都写进 note，不装作没事
+    brains, problems = auto_brains(state), []
+    for brain in brains:
+        try:
+            result = recognize(text, brain.id, brain.client, brain.model, turns, attachments)
+        except IntentError as error:
+            problems.append(str(error))
+            continue
+        note = "".join(problems) + (f"这次改由 {brain.name} 来判。" if problems else "")
+        return plan(state, result, attachments, note=note, brain=brain, rewrite_now=rewrite_now)
+    by_rules = recognize(text, "rules", None, "", turns, attachments)
+    if not brains:
+        return plan(state, by_rules, attachments, note="还没填 Claude 或 GPT 的密钥，这次是按关键词规则判的，提示词没有润色。")
+    return plan(state, by_rules, attachments, note=f"{''.join(problems)}这次改按关键词规则判的，提示词没有润色。")
 
 
 @router.post("")
@@ -221,11 +260,24 @@ async def rewrite_prompt(
     style_stated: bool = Form(False),
     model_label: str = Form(""),
     skills: str = Form("[]"),
+    by: str = Form(""),
 ) -> dict:
-    """第 4 步单独做：照着选中的 skill 卡片改写。传进来的就是 POST /api/intent 回的 rewrite_request。"""
+    """第 4 步单独做：照着选中的 skill 卡片改写。传进来的就是 POST /api/intent 回的 rewrite_request。
+
+    by 指定做判断的服务，没写时按自动模式选择。
+    """
     state = request.app.state
-    if state.intent_client is None:
-        raise HTTPException(status_code=400, detail="要改写提示词，得先在 .env 里填 ANTHROPIC_API_KEY")
+    brains = auto_brains(state)
+    if by == "gemini":
+        if state.gemini_client is None:
+            raise HTTPException(status_code=400, detail="要用 Gemini 改写，得先在 .env 里填 GEMINI_API_KEY")
+        brains = usable_brains(state)
+    if not brains:
+        if state.gemini_client is not None:
+            raise HTTPException(status_code=400, detail="当前只有 Gemini 能用，改写时请明确选择 Gemini。")
+        names = " 或 ".join(brain.key_setting for brain in all_brains(state))
+        raise HTTPException(status_code=400, detail=f"要改写提示词，得先在 .env 里填 {names}")
+    brain = next((item for item in brains if item.id == by), brains[0])
     brief = brief.strip()
     if not brief or len(brief) > MAX_BRIEF_LENGTH:
         raise HTTPException(status_code=400, detail=f"要改写的内容不能是空的，也不能超过 {MAX_BRIEF_LENGTH} 个字")
@@ -237,9 +289,9 @@ async def rewrite_prompt(
         raise HTTPException(status_code=400, detail="没有可用的 skill，或者画风不在表里")
     try:
         return await asyncio.to_thread(
-            rewrite_with_claude, brief, task=task[:60],
+            brain.rewrite, brief, task=task[:60],
             style_label=STYLE_BY_ID[style].label if style else "", style_stated=style_stated,
-            model_label=model_label[:80], skills=cards, client=state.intent_client, model=state.intent_model,
+            model_label=model_label[:80], skills=cards, client=brain.client, model=brain.model,
         )
     except IntentError as error:
         raise HTTPException(status_code=502, detail=str(error)) from error

@@ -1,0 +1,203 @@
+"""让 GPT 来做第 1 步（判断、贴标签）和第 4 步（改写）。
+
+提示词、回话格式、整理结果的代码都和 Claude 那边是同一份（claude.py、rewrite.py），这里只管换一家接口发出去。
+所以两家能在同一份考卷上直接比。谁来判断和谁来出图也是两回事：可以 Claude 判断、GPT Image 出图，反过来也行。
+
+走 OpenAI 的 Responses 接口（POST /v1/responses），用 httpx 直接发，不装它的 SDK：只用到这一个接口。
+回话用「结构化输出」（strict 的 JSON Schema），和 Claude 那边一个意思：回来的一定是约定的格式。
+store 填 False：不让对方把这次对话存下来。
+
+接口文档：https://developers.openai.com/api/docs/guides/structured-outputs
+"""
+
+from __future__ import annotations
+
+import time
+
+import httpx
+
+from app.intent import rewrite as rewriting
+from app.intent.claude import (
+    OUTPUT_SCHEMA,
+    IntentError,
+    read_judgement,
+    refused_result,
+    system_prompt,
+    user_message,
+)
+from app.intent.skills import Skill
+
+OFFICIAL_BASE_URL = "https://api.openai.com/v1"
+DEFAULT_MODEL = "gpt-6.1-terra"
+NAME = "GPT"
+REQUEST_TIMEOUT_SECONDS = 60.0
+CONNECT_TIMEOUT_SECONDS = 10.0
+MAX_OUTPUT_TOKENS = 2048  # 回话前想的那些字也算在里面，所以不能卡得太死
+EFFORT = "low"  # 「想多深」。分类和改写这种小事用 low，回得快也省钱
+RETRY_WAITS_SECONDS = (1.0, 2.0)  # 连不上、被限流、对方出错时，等这么久再发一次
+OUT_OF_MONEY_CODES = frozenset({"insufficient_quota", "billing_hard_limit_reached"})
+
+
+class GPTClient:
+    """连 OpenAI 文字接口的客户端。密钥明着传进来，不去环境变量里找。测试时 transport 换成假服务器。"""
+
+    def __init__(self, api_key: str, transport: httpx.BaseTransport | None = None, retries: int = len(RETRY_WAITS_SECONDS)) -> None:
+        self._http = httpx.Client(
+            base_url=OFFICIAL_BASE_URL,
+            headers={"Authorization": f"Bearer {api_key}"},
+            timeout=httpx.Timeout(REQUEST_TIMEOUT_SECONDS, connect=CONNECT_TIMEOUT_SECONDS),
+            transport=transport,
+        )
+        self._retries = retries
+
+    def create(self, body: dict) -> httpx.Response:
+        """发一次请求。值得重试的失败（连不上、限流、对方服务器出错）等一下再发，最多重发 retries 次。"""
+        for attempt in range(self._retries + 1):
+            is_last = attempt == self._retries
+            try:
+                response = self._http.post("/responses", json=body)
+            except httpx.TransportError:
+                if is_last:
+                    raise
+            else:
+                if is_last or not _worth_retrying(response):
+                    return response
+            time.sleep(RETRY_WAITS_SECONDS[min(attempt, len(RETRY_WAITS_SECONDS) - 1)])
+        raise AssertionError("走不到这里")
+
+
+def _error_of(response: httpx.Response) -> dict:
+    try:
+        error = response.json().get("error")
+    except (ValueError, AttributeError):
+        return {}
+    return error if isinstance(error, dict) else {}
+
+
+def _worth_retrying(response: httpx.Response) -> bool:
+    if response.status_code >= 500:
+        return True
+    return response.status_code == 429 and _error_of(response).get("code") not in OUT_OF_MONEY_CODES
+
+
+def _failure(response: httpx.Response, model: str) -> IntentError:
+    """把出错的回话翻成给人看的一句话。"""
+    status, error = response.status_code, _error_of(response)
+    if error.get("code") in OUT_OF_MONEY_CODES:
+        return IntentError("OpenAI 账户的额度用完了。")
+    if status == 401:
+        return IntentError("OpenAI 的密钥不对或者已经失效，检查 .env 里的 OPENAI_API_KEY。")
+    if status == 403:
+        return IntentError(f"这把密钥没有权限用 {model}。")
+    if status == 404:
+        return IntentError(f"没有 {model} 这个型号，检查 .env 里的 OPENAI_INTENT_MODEL。")
+    if status == 429:
+        return IntentError("OpenAI 那边说请求太快了，过一会儿再试。")
+    return IntentError(f"OpenAI 接口报错（{status}）：{error.get('message') or response.text[:200]}")
+
+
+def ask_gpt(client: GPTClient, model: str, instructions: str, message: str, schema_name: str, schema: dict) -> tuple[dict, float]:
+    """发一次请求，回（接口的回话，等了几秒）。各种失败都翻成 IntentError，消息是给人看的。"""
+    body = {
+        "model": model,
+        "instructions": instructions,
+        "input": [{"role": "user", "content": message}],
+        "max_output_tokens": MAX_OUTPUT_TOKENS,
+        "store": False,
+        "reasoning": {"effort": EFFORT},
+        "text": {"format": {"type": "json_schema", "name": schema_name, "strict": True, "schema": schema}},
+    }
+    started = time.perf_counter()
+    try:
+        response = client.create(body)
+        if response.status_code == 400 and str(_error_of(response).get("param") or "").startswith("reasoning"):
+            # 有的型号回话前不会「先想一想」，不收这个参数：去掉再发一次
+            body.pop("reasoning")
+            response = client.create(body)
+    except httpx.TimeoutException as error:
+        raise IntentError("OpenAI 的接口太久没回话。") from error
+    except httpx.TransportError as error:
+        raise IntentError("没连上 OpenAI 的接口，检查网络。") from error
+    if response.status_code != 200:
+        raise _failure(response, model)
+    try:
+        payload = response.json()
+    except ValueError as error:
+        raise IntentError("OpenAI 回的不是 JSON。") from error
+    return payload, time.perf_counter() - started
+
+
+def _usage(usage: dict | None) -> dict:
+    """换成和 Claude 那边一样的四个数，页面和算钱的代码不用分两套。
+
+    OpenAI 的 input_tokens 把读缓存的也算在里面，Claude 的不算，所以这里减掉；它写缓存不另外加价，记 0。
+    """
+    usage = usage or {}
+    cached = (usage.get("input_tokens_details") or {}).get("cached_tokens", 0) or 0
+    return {
+        "input_tokens": max(0, (usage.get("input_tokens", 0) or 0) - cached),
+        "output_tokens": usage.get("output_tokens", 0) or 0,
+        "cache_read_input_tokens": cached,
+        "cache_creation_input_tokens": 0,
+    }
+
+
+def _answer_of(payload: dict, doing: str) -> tuple[str, bool]:
+    """从回话里取出（那段 JSON 文字，是不是因为安全规则不肯回）。被字数上限截断的算出错。"""
+    if payload.get("status") == "incomplete":
+        raise IntentError(f"{NAME} {doing}到一半被字数上限截断了，没拿到完整结果。")
+    parts = [
+        part
+        for item in payload.get("output") or []
+        if item.get("type") == "message"
+        for part in item.get("content") or []
+    ]
+    refused = any(part.get("type") == "refusal" for part in parts)
+    text = "".join(part.get("text", "") for part in parts if part.get("type") == "output_text")
+    return text, refused
+
+
+def classify_with_gpt(
+    text: str,
+    *,
+    client: GPTClient,
+    model: str = DEFAULT_MODEL,
+    few_shot: bool = True,
+    history: list[dict] | None = None,
+    attachments: int = 0,
+) -> dict:
+    """问一次 GPT：判断是哪件事、贴标签。参数和回的东西都和 classify_with_claude 一样。"""
+    payload, seconds = ask_gpt(
+        client, model, system_prompt(few_shot), user_message(text, history or [], attachments), "intent", OUTPUT_SCHEMA
+    )
+    extra = {"model": str(payload.get("model") or model), "usage": _usage(payload.get("usage")), "seconds": round(seconds, 2)}
+    answer, refused = _answer_of(payload, "判断")
+    if refused:
+        return refused_result(NAME, extra)
+    return read_judgement(answer, NAME, extra)
+
+
+def rewrite_with_gpt(
+    brief: str,
+    *,
+    task: str,
+    style_label: str,
+    style_stated: bool,
+    model_label: str,
+    skills: list[Skill],
+    client: GPTClient,
+    model: str,
+) -> dict:
+    """照着选中的 skill 卡片改写。回 {prompt, usage, seconds}，和 rewrite_with_claude 一样。没成抛 IntentError。"""
+    message = rewriting.user_message(
+        brief, task=task, style_label=style_label, style_stated=style_stated, model_label=model_label, skills=skills
+    )
+    payload, seconds = ask_gpt(client, model, rewriting.INSTRUCTIONS, message, "rewrite", rewriting.OUTPUT_SCHEMA)
+    answer, refused = _answer_of(payload, "改写")
+    if refused:
+        raise IntentError(f"{NAME} 因为安全规则没有改写这句话。")
+    return {
+        "prompt": rewriting.read_prompt(answer, NAME),
+        "usage": _usage(payload.get("usage")),
+        "seconds": round(seconds, 2),
+    }

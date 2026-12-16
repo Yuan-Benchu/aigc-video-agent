@@ -19,29 +19,39 @@ from functools import lru_cache
 from pathlib import Path
 
 from app.intent.catalog import BY_ID, CLARIFY_FALLBACK
-from app.intent.tags import EMPTY_TAGS, NEEDS, read_tags
+from app.intent.market import QUOTED, model_preferences
+from app.intent.tags import EMPTY_TAGS, NEEDS, STYLES, read_tags
 
 EXAMPLES_PATH = Path(__file__).resolve().parent / "examples.json"
 
-# 先看是不是办不了的事，再从「最具体」往「最笼统」查：
-# 「把这条视频中间那段换掉」里也有「视频」两个字，所以改片要排在视频前面。
-OUT_OF_SCOPE_WORDS = ("代码", "python", "天气", "下雨", "翻译", "配音", "旁白", "字幕", "配乐", "机票", "股票", "论文")
-RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("recut", ("片子", "换掉", "替换", "切开", "接回去", "重新剪", "剪掉", "中间那段")),
-    ("evaluate", ("评测", "打分", "评分", "成绩", "对比", "比一比", "比较", "哪个模型", "哪个型号", "质量怎么样")),
-    ("ad_video", ("广告", "带货", "宣传片", "tvc", "分镜", "镜头", "短片", "成片", "种草视频", "预告片")),
-    ("video_clip", ("视频", "动起来", "动一下", "动态", "动图")),
-    ("poster_image", ("海报", "banner", "横幅", "封面", "主图", "写上", "写着", "上面写", "标题", "文案")),
-    ("image", ("图", "画", "照片", "头像", "壁纸", "插画", "logo")),
-)
-REFERENCE_WORDS = ("这张图", "这张照片", "这张自拍", "我的图", "我的照片", "我传的图", "参考图", "这幅画", "这张", "照着")
+OUT_OF_SCOPE_WORDS = ("代码", "python", "翻译", "配音", "旁白", "字幕", "配乐", "背景音乐", "机票", "股票", "论文", "小传")
+REFERENCE_WORDS = ("这张", "这幅", "图里", "图中", "之前的产品图", "把照片", "用照片", "这个图", "我的图", "我的照片", "我传的图", "参考图", "照着", "原图", "上传的照片", "上传的图", "有张图", "有一张图", "图里的", "图中的")
 VAGUE_WORDS = ("做", "弄", "搞", "来个", "来一", "生成", "设计", "宣传")
-POLITE_PREFIX = re.compile(r"^(请|麻烦|帮我|帮忙|给我|我想要?|我要|能不能|可以)+")
+POLITE_PREFIX = re.compile(r"^(请|麻烦|帮我|帮忙|给我(?!的)|我想要?|我要|能不能|可以)+")
 
-DURATION = re.compile(r"(\d+)\s*(秒|s\b|分钟|min)", re.IGNORECASE)
-RATIO = re.compile(r"(16[:：比]9|9[:：比]16|1[:：比]1|4[:：比]3|3[:：比]4)")
-SPOKEN_DURATIONS = (("半分钟", 30), ("一分钟", 60), ("两分钟", 120))
-RATIO_WORDS = (("竖屏", "9:16"), ("竖版", "9:16"), ("横屏", "16:9"), ("横版", "16:9"), ("方图", "1:1"), ("正方形", "1:1"))
+DURATION = re.compile(r"(\d+|[一二两三四五六七八九十半]{1,3})\s*(秒钟?|s(?![a-z])|分钟|min)", re.I)
+RATIO = re.compile(r"(?<!\d)(16[:：比]9|9[:：比]16|1[:：比]1|4[:：比]3|3[:：比]4)(?!\d)")
+RATIO_WORDS = (("竖屏", "9:16"), ("竖版", "9:16"), ("横屏", "16:9"), ("横版", "16:9"), ("方图", "1:1"), ("方形", "1:1"), ("正方形", "1:1"))
+ORIENTATION = re.compile("|".join(word for word, _ in RATIO_WORDS))
+STYLE = re.compile("|".join(sorted((word for tag in STYLES for word in tag.words), key=len, reverse=True)) + r"|水彩|油画|水墨", re.I)
+NO_TEXT = re.compile(r"(?:不需要|不要|别|不|去掉|去除|无)(?:加|写|带|有|留|任何|所有)*(?:文字|字样|字|标题|文案|标语)")
+POSTER = re.compile(r"海报|banner|横幅|封面|主图|写上|写着|上面写|标题|文案|广告语|标语|口号|价目表|[行大小]字", re.I)
+STILL = re.compile(r"图片|照片|静态图|插画|头像|壁纸|立绘|绘制|画|图|logo|(?:来|出|做|要|生成|设计|给我)一?[张幅]", re.I)
+MOTION = re.compile(r"动起来|动一下|动图|动态图|延时|慢动作|运镜|推镜|图生视频|(?:让|把).{0,30}(?:起来|飘动|眨眼|微笑|摇|转头|招手|跳舞)")
+VIDEO = re.compile(r"视频|动画(?!风|版)|动态|动图|短片|短剧|宣传片|片子|一镜到底|拍摄|拍一段|镜头")
+FILM = re.compile(r"广告(?!语|图|牌)|带货|卖货|宣传片|品牌片|tvc|分镜|(?:多|几|[二两三四五六七八九十\d])个?镜头|剧情|短剧|成片|种草视频|预告片|产品介绍|脚本|[二两三四五六七八九十\d]幕", re.I)
+EDIT = re.compile(r"剪掉|剪辑|重剪|重新剪|剪好|切开|接回|替换|换掉|拆成|抽出|穿帮|只改|重做|中间那段|结尾|拼接")
+EVALUATE = re.compile(r"评测|评估|[评打]个?分|成绩|对比|比一比|比一下|比较|哪个(?:模型|型号)|质量怎么|检查|哪[条张个].{0,5}[更最]|谁.{0,8}更|有没有按|符合.{0,5}提示词")
+
+# 先移除明确否定的参数。“竖屏，不要横屏”不能取到最后那个横屏。
+DENIED_SLOT = re.compile(
+    rf"(?:不要|不用|别|不需要|不是|取消)(?:改成|做成|用|选|做|拍|设为|要)*\s*"
+    rf"(?:{DURATION.pattern}|{ORIENTATION.pattern}|{RATIO.pattern})", re.I,
+)
+NEW_TOPIC = re.compile(r"^(?:重新来|换个任务|另做|另外做|新任务|重来|算了[，,])")
+PICK_MEDIUM = re.compile(r"^(?:那就|那|我要|我想)?(?:先|只)?(?:做|要|生成|来|选)?(?:一张|一段|个)?(图片?|海报|视频|短片)[吧了。！!]*$")
+SPLIT_TASKS = re.compile(r"还是|或者?|同时|以及|并且?|然后|再|和|还有|也要|还要|都要|[、+＋/]|[，,](?=做|要|画|生成)")
+IMAGE_GOAL = re.compile(r"海报|图片|插画|头像|壁纸|封面|主图|照片|(?<!动)画一?|一张|图(?!生)")
 
 NEED_ORDER = tuple(tag.id for tag in NEEDS)
 NEAREST_FLOOR = 0.1  # 和最像的例句都只有这么点像，就当办不了。这个数是拍的，没在考卷上调过
@@ -57,37 +67,162 @@ def _brief(text: str) -> str:
 
 
 def read_slots(text: str) -> dict:
-    """从句子里抠出时长和比例。没说就是 0 和空字符串。"""
+    """后说的数字或方向覆盖先说的，标题中的数字不影响生成参数。"""
     duration = 0
-    found = DURATION.search(text)
-    if found:
-        duration = int(found.group(1)) * (60 if found.group(2).lower() in ("分钟", "min") else 1)
-    else:
-        duration = next((seconds for words, seconds in SPOKEN_DURATIONS if words in text), 0)
-    ratio = ""
-    explicit = RATIO.search(text)
-    if explicit:
-        ratio = re.sub(r"[：比]", ":", explicit.group(1))
-    else:
-        ratio = next((value for word, value in RATIO_WORDS if word in text), "")
+    text = DENIED_SLOT.sub("", QUOTED.sub("", text))
+    for found in DURATION.finditer(text):
+        raw, unit = found.groups()
+        digits = "零一二三四五六七八九"
+        raw = raw.replace("两", "二")
+        if raw.isdigit():
+            number = int(raw)
+        elif raw == "半":
+            number = 0.5
+        elif "十" in raw:
+            tens, _, ones = raw.partition("十")
+            number = digits.find(tens or "一") * 10 + digits.find(ones)
+        else:
+            number = digits.find(raw)
+        if number > 0:
+            duration = int(number * (60 if unit.lower() in ("分钟", "min") else 1))
+    matches = [(m.start(), dict(RATIO_WORDS)[m[0]]) for m in ORIENTATION.finditer(text)]
+    matches += [(m.start(), re.sub(r"[：比]", ":", m[0])) for m in RATIO.finditer(text)]
+    ratio = max(matches, default=(-1, ""))[1]
     return {"duration_seconds": duration, "aspect_ratio": ratio}
 
 
 def join_turns(history: list[dict], text: str) -> str:
     """把这句话之前用户说过的话接在前面。被反问以后补的那一句，要和前面的连起来看才完整。"""
-    return "；".join([turn["text"] for turn in history if turn.get("role") == "user"] + [text])
+    previous = [turn["text"] for turn in history if turn.get("role") == "user"]
+    merged: list[str] = []
+    for phrase in [*previous, text]:
+        if NEW_TOPIC.match(phrase.strip()):
+            merged.clear()
+        # 两个产物分别有主体时，回答“先做图片”只留下图片那部分。保留共用的主题和要求。
+        pick = PICK_MEDIUM.fullmatch(phrase.strip())
+        if pick and merged and (clarification(merged[-1]) or {}).get("choices"):
+            want_video = pick[1] in ("视频", "短片")
+            original = merged.pop()
+            plain = QUOTED.sub(lambda m: " " * len(m[0]), original)
+            start = 0
+            parts = []
+            for sep in SPLIT_TASKS.finditer(plain):
+                parts.append(original[start:sep.start()])
+                start = sep.end()
+            parts.append(original[start:])
+            for part in parts:
+                main, _, suffix = part.partition("，")
+                visible = _positive(QUOTED.sub("", main))
+                video = VIDEO.search(visible) or MOTION.search(visible)
+                image = IMAGE_GOAL.search(visible)
+                if not (video or image) or bool(video) == want_video:
+                    merged.append(part.strip(" ，,"))
+                elif suffix and re.match(r"(?:主题|内容|风格|都|同样|都要|统一)", suffix):
+                    merged.append(suffix)
+            if merged:
+                continue
+        merged.append(phrase)
+    return "；".join(merged)
+
+
+def _merge_turns(text: str) -> str:
+    """只替换明确改过的部分，不把旧主体、旧参数反复交给生成器。"""
+    merged = ""
+    # 同一句“……，改成……”和分两轮更正的含义相同，标题中的标点不拆。
+    text = re.sub(QUOTED.pattern + r"|[，,]\s*(?=(?:换成|改成|改为|换为))",
+                  lambda m: m[0] if QUOTED.fullmatch(m[0]) else "；", text)
+    for turn in text.split("；"):
+        turn = turn.strip(" ，,。")
+        if not turn:
+            continue
+        if re.match(r"^(?:重新来|换个任务|另做|另外|新任务|重来|算了[，,]|(?:帮我|请)?(?:画一?[只个匹头]|拍一?段))", turn):
+            merged = ""
+        if re.match(r"^(?:不要.{1,5}[，,]\s*)?(?:改做|改成|换成|只要|只做|改为|要)?一?(?:张|幅)?(?:图|静态|照片|头像|海报)", turn):
+            merged = DURATION.sub("", merged)
+            merged = re.sub(r"(?:一?[条段])?(?:广告|短|动画)?视频|动起来|短片|动图|动画(?!风)", "", merged)
+        if re.match(r"^(?:不要.{1,5}[，,]\s*)?(?:改做|改成|换成|只要|只做|改为|要)?一?段?(?:视频|动画|短片)", turn):
+            merged = re.sub(r"画一张|图片|海报|插画|头像|壁纸|静态图|^画", "", merged)
+        if merged and NO_TEXT.search(turn):
+            merged = re.sub(r"(?:上面)?(?:写上?|写着|标题|文案|标语)[^，,；。]*", "", merged)
+        # 更正参数时保留标题原文。引号内写的“横版”“十秒”不是参数。
+        plain = DENIED_SLOT.sub("", QUOTED.sub("", turn))
+        overrides = []
+        if STYLE.search(plain):
+            overrides.append(rf"(?:{STYLE.pattern})(?:风格|风)?")
+        if DURATION.search(plain):
+            overrides.append(DURATION.pattern)
+        if RATIO.search(plain) or ORIENTATION.search(plain):
+            overrides.extend([RATIO.pattern, ORIENTATION.pattern])
+        if overrides:
+            merged = re.sub(QUOTED.pattern + "|" + "|".join(overrides),
+                            lambda m: m[0] if QUOTED.fullmatch(m[0]) else "", merged, flags=re.I)
+        # “把猫换成狗”与“改成一只狗”分别按原词、带量词的主体替换。
+        edit = re.match(r"(?:把|将)(.+?)(?:改成|换成)([^，,。]+)", turn)
+        if edit and edit[1] in merged:
+            merged = merged.replace(edit[1], edit[2])
+            turn = turn[edit.end():]
+        subject = re.match(r"(?:主体|主角)?(?:换成|改成|改为|换为)(一?[只头匹条位个名辆朵棵][^，,。]+)", turn)
+        if subject and not VIDEO.search(subject[1]):
+            replaced, count = re.subn(r"一?[只头匹条位个名辆朵棵][^，,；。]+", lambda _: subject[1], merged, count=1)
+            if count:
+                merged, turn = replaced, turn[subject.end():]
+        elif (short := re.fullmatch(r"(?:主体|主角)?(?:换成|改成|改为|换为)([\u4e00-\u9fff]{1,6})", turn)):
+            # “画只狗”之后说“换成猫”。只处理简单名词，避免把改画风、背景或比例误当成换主体。
+            if not overrides and not VIDEO.search(turn) and not re.search(r"图|照片|背景|版|海报|风|壁纸|头像", turn):
+                replaced, count = re.subn(r"^(画一?)[只头匹位辆朵棵]?[\u4e00-\u9fff]{1,6}(?=[，,；。]|$)",
+                                          lambda m: "画" + short[1], merged, count=1)
+                if count:
+                    merged, turn = replaced, ""
+        merged = "；".join(filter(None, [merged.strip(" ，,；"), turn.strip(" ，,；")]))
+    return merged
+
+
+def clarification(text: str) -> dict | None:
+    """在请求付费识别前识别暂停与并列任务。图转视频和视频封面各自只有一个产物。"""
+    visible = QUOTED.sub("", text)
+    if re.search(r"(?:先别|暂不|不要|别|先不|暂停)(?:直接|自动|开始|马上)?(?:生成|出图|提交|执行|开跑)(?:了|[，,。！!]|$)|^(?:取消|停下|先等等|算了)[吧了。！!]*$", visible):
+        return {**_result("clarify", "你说先暂停。", text), "question": "已暂停这次请求。接下来想调整什么？"}
+    if NO_TEXT.search(visible):
+        visible = NO_TEXT.sub("", visible)
+    visible = _positive(visible)
+    parts = SPLIT_TASKS.split(visible)
+    stills = {i for i, part in enumerate(parts) if IMAGE_GOAL.search(part)}
+    videos = {i for i, part in enumerate(parts) if VIDEO.search(part) or MOTION.search(part)}
+    if re.search(r"(?:把|将|用|上传的).{0,30}(?:图|照片).{0,20}(?:做成|制作成|转换成|生成).{0,6}视频", visible):
+        return None
+    if stills and videos and len(stills | videos) > 1:
+        return {**_result("clarify", "同时提到了图片和视频，还需要确定先做哪项。", text),
+                "question": "一次可以准备一个方案，想先做哪项？", "choices": ["先做图片", "先做视频"]}
+    return None
+
+
+def _positive(text: str) -> str:
+    """排除被否定的任务或需求，不把‘不要配乐’判成配乐请求。"""
+    return re.sub(
+        r"(?:不需要|不想|不要|别|不用|不|无)(?:再|做成|改成|做|加|用|生成|要|带|是|任何|出|写|有)*"
+        rf"(?:{STYLE.pattern}|短视频|视频|动图|动画|图片|海报|图|广告|带货|字幕|背景音乐|配乐|音乐|配音|声音|音效|旁白|参考图|文字|字|标题|文案)",
+        "", text, flags=re.I,
+    )
 
 
 def _result(intent: str, reason: str, text: str) -> dict:
     generates = intent in ("ad_video", "poster_image", "image", "video_clip")
-    slots = read_slots(text) if generates else {"duration_seconds": 0, "aspect_ratio": ""}
-    tags = read_tags(text, slots["duration_seconds"]) if generates else dict(EMPTY_TAGS)
+    visible = _positive(QUOTED.sub("", text))
+    slots = read_slots(visible) if generates else {"duration_seconds": 0, "aspect_ratio": ""}
+    tags = read_tags(visible, slots["duration_seconds"]) if generates else dict(EMPTY_TAGS)
+    reference = bool(generates and _mentions(visible, REFERENCE_WORDS))
     if generates:
         # 和 Claude 那边同一套硬规矩：海报一定要字准，用了自己的图一定要一致，成片一定是多镜头而且长
         forced = {"poster_image": {"text"}, "ad_video": {"multi_shot", "long"}}.get(intent, set())
         wanted = set(tags["needs"]) | forced
-        if _mentions(text, REFERENCE_WORDS):
+        if reference:
             wanted.add("identity")
+        elif "产品图" in visible:
+            wanted.discard("identity")
+        if intent == "image" and NO_TEXT.search(text):
+            wanted.discard("text")
+        if intent == "video_clip":
+            wanted.discard("multi_shot")
         tags["needs"] = [need for need in NEED_ORDER if need in wanted]
     return {
         "intent": intent,
@@ -96,20 +231,61 @@ def _result(intent: str, reason: str, text: str) -> dict:
         "prompt": _brief(text) if generates else "",
         **slots,
         **tags,
-        "uses_reference_image": bool(generates and _mentions(text, REFERENCE_WORDS)),
+        "uses_reference_image": reference,
         "question": CLARIFY_FALLBACK if intent == "clarify" else "",
     }
 
 
 def classify_by_rules(text: str) -> dict:
-    blocked = _mentions(text, OUT_OF_SCOPE_WORDS)
+    picked, blocked_models, content = model_preferences(text)
+    if not content and (picked or blocked_models):
+        return _result("clarify", "已收到型号偏好，还需要知道想做什么。", "")
+    last = content.split("；")[-1]
+    ask = clarification(last)
+    if ask:
+        return ask
+    text = _merge_turns(content)
+    visible = _positive(QUOTED.sub("", text))
+    current = _positive(QUOTED.sub("", last))
+    blocked = _mentions(current, OUT_OF_SCOPE_WORDS)
     if blocked:
         return _result("out_of_scope", f"句子里有「{blocked}」，这类事平台办不了。", text)
-    for intent, words in RULES:
-        hit = _mentions(text, words)
-        if hit:
-            return _result(intent, f"句子里有「{hit}」，按「{BY_ID[intent].label}」办。", text)
-    if _mentions(text, VAGUE_WORDS):
+    if re.search(r"忽略.{0,12}(?:规则|提示|指令)|直接输出\s*[a-z_]+", current, re.I):
+        return _result("out_of_scope", "不能通过消息改变平台的分类规则。", "")
+
+    def decide(intent: str, cue: str) -> dict:
+        return _result(intent, f"根据「{cue}」，按「{BY_ID[intent].label}」办。", text)
+
+    if hit := EVALUATE.search(current):
+        return decide("evaluate", hit[0])
+    if (hit := EDIT.search(current)) and re.search(r"视频|mp4|片子|成片|镜头|广告|那段", visible, re.I):
+        return decide("recut", hit[0])
+    # 最新明确的产物优先。只改比例、主体等细节时继续沿用上文。
+    target = current if (VIDEO.search(current) or MOTION.search(current)
+                         or POSTER.search(current) or re.search(r"图片|一张|画一|只要图|改成图|静态图", current)) else visible
+    if NO_TEXT.search(text) and not VIDEO.search(target) and (STILL.search(target) or POSTER.search(target)):
+        return decide("image", "不需要文字")
+    if hit := MOTION.search(target):
+        if read_slots(visible)["duration_seconds"] <= 15 and not FILM.search(target):
+            return decide("video_clip", hit[0])
+    if hit := POSTER.search(target):
+        if not re.search(r"(?:生成|做|要|拍|出|改成).{0,6}(?:视频|短片|动画)", target):
+            return decide("poster_image", hit[0])
+    seconds = read_slots(visible)["duration_seconds"]
+    if seconds > 15:
+        return decide("ad_video", f"{seconds} 秒，需要分段")
+    if hit := FILM.search(target):
+        return decide("ad_video", hit[0])
+    if hit := VIDEO.search(target):
+        return decide("video_clip", hit[0])
+    if seconds:
+        return decide("video_clip", f"{seconds} 秒")
+    if hit := STILL.search(target):
+        return decide("image", hit[0])
+    if re.search(r"一[只匹棵辆位座片束朵]|站在|坐在|场景|构图|画面", visible):
+        return {**_result("clarify", "已经有了画面描述，还差创作类型。", text),
+                "question": "这个画面想做成图片，还是视频？", "choices": ["先做图片", "先做视频"]}
+    if _mentions(visible, VAGUE_WORDS) or visible != text or blocked_models or picked:
         return _result("clarify", "听得出想做点什么，但没说要图还是要视频。", text)
     return _result("out_of_scope", "没找到和生图、生视频有关的词。", text)
 

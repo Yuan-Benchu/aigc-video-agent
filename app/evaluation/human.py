@@ -60,17 +60,26 @@ def measure_agreement(pairs: list[tuple[dict, dict]]) -> dict:
 
 def suggest_lines(pairs: list[tuple[dict, dict]]) -> list[dict]:
     """每条及格线挪到哪儿，和人工判定最一致。只对标过足够多、而且好坏两种都有的指标给建议。"""
-    samples: dict[str, list[tuple[float, bool]]] = defaultdict(list)
+    samples: dict[str, dict[str, tuple[float, bool]]] = defaultdict(dict)
     rules: dict[str, dict] = {}
     for report, verdict in pairs:
+        task_id = verdict["task_id"]
         for check in report.get("checks", []):
-            key = dimension_of(check["metric"])
+            metric = check["metric"]
+            key = dimension_of(metric)
             if key is None:
                 continue
-            samples[check["metric"]].append((float(check["value"]), key in verdict["problems"]))
-            rules[check["metric"]] = check
+            # 一条任务只标一次。一个指标查了多串字时，要每串都过，所以取最差的值。
+            value = float(check["value"])
+            by_task = samples[metric]
+            if task_id in by_task:
+                worst = min if check["keep"] == "at_least" else max
+                value = worst(value, by_task[task_id][0])
+            by_task[task_id] = (value, key in verdict["problems"])
+            rules[metric] = check
     suggestions = []
-    for metric, points in samples.items():
+    for metric, by_task in samples.items():
+        points = list(by_task.values())
         flags = {human_bad for _, human_bad in points}
         if len(points) < MIN_SAMPLES_FOR_A_LINE or len(flags) < 2:
             continue

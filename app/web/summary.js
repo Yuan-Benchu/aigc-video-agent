@@ -65,7 +65,7 @@ async function refreshSummary() {
   try {
     const summary = await (await fetch("/api/evaluations/summary")).json();
     if (!summary.models.length) {
-      summaryBox.replaceChildren(el("p", { className: "empty", text: "还没有评测过的任务。到「任务」里点「评测」，这里就会出成绩表。" }));
+      summaryBox.replaceChildren(el("p", { className: "empty", text: "还没有评测过的任务。到「创作台」的生成记录里点「评测」，这里就会出成绩表。" }));
       return;
     }
     summaryBox.replaceChildren(renderModelTable(summary), renderAgreement(summary));
@@ -74,5 +74,16 @@ async function refreshSummary() {
   }
 }
 
-document.getElementById("summary-refresh").addEventListener("click", refreshSummary);
+document.getElementById("summary-refresh").addEventListener("click", async ({ currentTarget: button }) => {
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  try {
+    await refreshSummary();
+    button.textContent = summaryBox.querySelector(".task-error") ? "重试" : "已更新";
+  } finally {
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+    setTimeout(() => { button.textContent = "刷新"; }, 1500);
+  }
+});
 refreshSummary();

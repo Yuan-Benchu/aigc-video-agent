@@ -20,6 +20,8 @@ const LIST_POLL_MILLISECONDS = 2000;
 const VIDEO_EXTENSIONS = ["mp4", "webm", "mov"];
 
 const taskList = document.getElementById("task-list");
+const taskFilter = document.getElementById("task-filter");
+taskFilter.addEventListener("change", () => drawTasks(true));
 const liveStatus = document.getElementById("live-status");
 
 let models = []; // form.js 读到型号清单后填进来，卡片上要用型号的名字
@@ -28,7 +30,13 @@ let drawnSignature = ""; // 上次画出来的内容。没变就不重画，正�
 const openEvents = new Map(); // 展开着「原始记录」的任务号 → 记录文字
 
 async function refreshTasks() {
-  latestTasks = (await (await fetch("/api/tasks")).json()).tasks;
+  const response = await fetch("/api/tasks");
+  if (!response.ok) throw new Error("无法读取生成记录");
+  latestTasks = (await response.json()).tasks;
+  if (liveStatus.dataset.offline) {
+    delete liveStatus.dataset.offline;
+    liveStatus.textContent = "";
+  }
   drawTasks();
   return latestTasks;
 }
@@ -38,9 +46,20 @@ function drawTasks(force = false) {
   const signature = JSON.stringify(latestTasks);
   if (!force && signature === drawnSignature) return;
   drawnSignature = signature;
-  taskList.replaceChildren(...latestTasks.map(renderTask));
-  document.getElementById("task-count").textContent = latestTasks.length || "";
-  document.getElementById("task-empty").hidden = latestTasks.length > 0;
+  const visible = latestTasks.filter((task) => {
+    switch (taskFilter.value) {
+      case "image": return ["t2i", "i2i"].includes(task.capability);
+      case "video": return ["t2v", "i2v"].includes(task.capability);
+      case "busy": return !TERMINAL_STATUSES.includes(task.status);
+      case "error": return task.status !== "succeeded" && TERMINAL_STATUSES.includes(task.status);
+      default: return true;
+    }
+  });
+  taskList.replaceChildren(...visible.map(renderTask));
+  document.getElementById("task-count").textContent = visible.length;
+  const empty = document.getElementById("task-empty");
+  empty.hidden = visible.length > 0;
+  empty.textContent = taskFilter.value === "any" ? "还没有作品，选一张灵感卡开始吧。" : "没有符合筛选条件的任务。";
 }
 const redrawTasks = () => drawTasks(true);
 
@@ -158,6 +177,8 @@ async function pollWhileBusy() {
     const busy = tasks.some((task) => !TERMINAL_STATUSES.includes(task.status));
     setTimeout(pollWhileBusy, busy ? LIST_POLL_MILLISECONDS : LIST_POLL_MILLISECONDS * 5);
   } catch (error) {
+    liveStatus.dataset.offline = "true";
+    liveStatus.textContent = "暂时连不上本机服务，稍后会自动重试。";
     setTimeout(pollWhileBusy, LIST_POLL_MILLISECONDS * 5);
   }
 }
