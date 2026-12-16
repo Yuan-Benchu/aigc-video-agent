@@ -29,7 +29,9 @@ from app.intent.claude import MAX_HISTORY_TURNS, IntentError, classify_with_clau
 from app.intent.gpt import classify_with_gpt
 from app.intent.gemini import classify_with_gemini
 from app.intent.market import model_preferences
-from app.intent.offline import clarification, classify_by_nearest, classify_by_rules, hold_request, join_turns
+from app.intent.offline import (
+    SUBMITTED_NOTE, clarification, classify_by_nearest, classify_by_rules, hold_request, join_turns,
+)
 from app.intent.skills import BY_ID as SKILL_BY_ID
 from app.intent.skills import select_skills, to_json
 from app.intent.tags import STYLE_BY_ID, STYLES, labels_of
@@ -37,6 +39,7 @@ from app.tasks.routes import model_to_json
 
 MAX_TEXT_LENGTH = 500
 MAX_BRIEF_LENGTH = 2000  # 连着聊几轮以后，合起来的内容会比一句话长
+MAX_MEMO_LENGTH = 700  # 平台自己回的那句记录：走哪条流程、画风、合起来的内容。比用户的一句话长一点
 MAX_ATTACHMENTS = 1  # 图生图、图生视频现在都只收一张图
 METHOD_LABELS = {
     "claude": "Claude（清单加例句）",
@@ -93,6 +96,20 @@ def _scoreboard(state) -> list[dict]:
     labels = {listing.provider.name: listing.provider.label for listing in state.model_listings}
     entries, _ = collect(state.evaluations_dir, state.verdicts_dir, state.task_store.get, labels)
     return summarize(entries)
+
+
+def memo_of(result: dict, route: dict) -> str:
+    """记进对话里的那一句。下一句话来的时候，做判断的那一家靠它想起上一个方案定了什么。
+
+    内容用的是 brief（用户前后说过的话合起来），不是润色后的提示词：润色稿是平台写的，不能当成用户的要求往后带。
+    """
+    parts = [route["say"]]
+    if result.get("style"):
+        stated = "用户指定" if result.get("style_stated") else "平台推荐"
+        parts.append(f"画风：{STYLE_BY_ID[result['style']].label}（{stated}）。")
+    if result.get("brief"):
+        parts.append(f"内容：{result['brief']}")
+    return "".join(parts)[:MAX_MEMO_LENGTH]
 
 
 def plan(
@@ -172,6 +189,7 @@ def plan(
         "rewrite_request": rewrite_request,
         "steps": steps,
         "note": note,
+        "memo": memo_of(result, route),
         "route": route,
     }
 
@@ -180,7 +198,10 @@ def _read_history(raw: str) -> list[dict]:
     try:
         turns = json.loads(raw or "[]")
         cleaned = [
-            {"role": turn["role"], "text": str(turn["text"])[:MAX_TEXT_LENGTH]}
+            {
+                "role": turn["role"],
+                "text": str(turn["text"])[: MAX_MEMO_LENGTH if turn["role"] == "assistant" else MAX_TEXT_LENGTH],
+            }
             for turn in turns
             if turn["role"] in ("user", "assistant") and str(turn["text"]).strip()
         ]
@@ -203,6 +224,8 @@ def read_intent_meta(request: Request) -> dict:
         "brains": [{"id": brain.id, "name": brain.name, "model": brain.model} for brain in usable_brains(state)],
         "auto_brains": [brain.id for brain in auto_brains(state)],
         "max_attachments": MAX_ATTACHMENTS,
+        # 用户点了「生成」以后，页面往对话记录里补的那一句（对话不清空，下一句还能接着上一个方案改）
+        "submitted_note": SUBMITTED_NOTE,
     }
 
 

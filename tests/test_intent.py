@@ -574,3 +574,68 @@ def test_without_a_key_there_is_nothing_to_rewrite_later(tmp_path):
 
     assert plan["rewrite_request"] is None and plan["rewritten"] is False
     assert refused.status_code == 400 and "ANTHROPIC_API_KEY" in refused.json()["detail"]
+
+
+def test_a_stated_style_beats_the_name_of_the_genre():
+    # 「动漫插画」是体裁的叫法，「欧式写实风格」才是用户点的画风：规矩里写明以后者为准
+    prompt = system_prompt(few_shot=False)
+    assert "体裁的叫法" in prompt and "「做一张动漫插画，要欧式写实风格」填 realistic" in prompt
+    by_rules = classify_by_rules("给我做一个动漫插画，要求是欧式写实风格的")
+    assert (by_rules["style"], by_rules["style_stated"]) == ("realistic", True)
+    assert classify_by_rules("画一张动漫插画")["style"] == "anime"  # 只有体裁的叫法时照旧
+
+
+def test_the_reason_says_why_this_model_and_why_not_each_of_the_others():
+    names = ("fake", "siliconflow-kolors", "bailian-qwen-image-2", "bailian-wan27-image")
+    models = [model(name) for name in names] + [model("openai-gpt-image-2-low", available=False)]
+    board = [record("SILICONFLOW-KOLORS", "adherence", 25, 14), record("BAILIAN-WAN27-IMAGE", "adherence", 6, 1)]
+
+    chosen = choose_model("image", "t2i", models, board, style="anime")
+    assert chosen["id"] == "siliconflow-kolors" and chosen["basis"] == "scoreboard"
+    assert chosen["headline"].startswith("平台里能用的型号中，它实测过关") and "25 条过了 14 条" in chosen["reason"]
+    told = "\n".join(chosen["why_not"])
+    assert "BAILIAN-QWEN-IMAGE-2：「按提示词来」这一项评过的还不到 3 条" in told  # 没测够的：说没测够
+    assert "BAILIAN-WAN27-IMAGE：「按提示词来」这一项实测 6 条只过了 1 条，没过关。" in told  # 没过关的：带上成绩
+    assert "OPENAI-GPT-IMAGE-2-LOW：接进平台了，但密钥还没填" in told
+    assert "Seedream 5.0 Pro：资料上比它更对口" in told and told.rstrip().endswith("但平台还没接。")
+    assert "FAKE" not in told and "SILICONFLOW-KOLORS：" not in told  # 演示型号和选中的那个不在「没选」里
+
+    # 分不出先后时也照实说，说法一样的型号并成一行
+    tied = choose_model("image", "t2i", [model(name) for name in names], [], style="anime")
+    assert tied["basis"] == "default" and tied["headline"] == ""
+    assert any("和它分不出先后，按暂定的默认顺序排在后面" in line for line in tied["why_not"])
+    # 用户点了名：别的不用逐个解释
+    named = choose_model("image", "t2i", models, board, style="anime", named=["qwen-image-2"])
+    assert named["id"] == "bailian-qwen-image-2"
+    assert any(line.endswith("你点了名，这次只在点名的型号里挑。") for line in named["why_not"])
+    only_fake = choose_model("image", "t2i", [model("fake")], [])
+    assert only_fake["why_not"] == [] and only_fake["headline"] == ""
+
+
+def test_the_conversation_is_remembered_after_a_plan_and_after_it_was_submitted(tmp_path):
+    from app.intent.offline import SUBMITTED_NOTE
+
+    judged = answer("image", brief="动漫插画，欧式写实风格，浅粉色调", style="realistic", style_stated=True, use="other", needs=[])
+
+    with TestClient(create_app(settings_for(tmp_path, anthropic_api_key=API_KEY))) as client:
+        client.app.state.intent_client, seen = fake_claude(claude_reply(judged))
+        meta = client.get("/api/intent/meta").json()
+        first = client.post("/api/intent", data={"text": "给我做一个动漫插画，要求是欧式写实风格的", "method": "claude", "rewrite": "later"}).json()
+        # 页面记下的是 memo：走哪条流程、定的画风、合起来的内容；点了生成以后再补一句「已提交」
+        assert first["memo"].startswith("走「文生图」。画风：写实（用户指定）。内容：动漫插画，欧式写实风格")
+        history = json.dumps([
+            {"role": "user", "text": "给我做一个动漫插画，要求是欧式写实风格的"},
+            {"role": "assistant", "text": first["memo"]},
+            {"role": "assistant", "text": meta["submitted_note"]},
+        ])
+        client.post("/api/intent", data={"text": "我喜欢粉色色调的", "method": "claude", "history": history, "rewrite": "later"})
+
+    assert meta["submitted_note"] == SUBMITTED_NOTE
+    content = json.loads(seen[-1].content)["messages"][0]["content"]
+    assert "<user>给我做一个动漫插画，要求是欧式写实风格的</user>" in content  # 提交过的那一段还在
+    assert "画风：写实（用户指定）" in content and f"<assistant>{SUBMITTED_NOTE}</assistant>" in content
+    assert "已经提交生成了也一样" in json.loads(seen[-1].content)["system"][0]["text"]
+    # 本机规则分不清「接着改」和「另做一件」，提交过的那一段不往后带
+    turns = [{"role": "user", "text": "画一只白猫"}, {"role": "assistant", "text": SUBMITTED_NOTE}]
+    assert join_turns(turns, "做一段狗的视频") == "做一段狗的视频"
+    assert join_turns(turns[:1], "要竖屏的") == "画一只白猫；要竖屏的"

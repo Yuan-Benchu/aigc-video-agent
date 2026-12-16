@@ -44,6 +44,11 @@ def _capability(model: dict, capability: str) -> dict | None:
     return next((item for item in model["capabilities"] if item["value"] == capability), None)
 
 
+def _short(label: str) -> str:
+    """「Kolors（硅基流动，免费）」→「Kolors」：并列写好几个型号时只留名字。"""
+    return label.split("（")[0].strip() or label
+
+
 def _record(scoreboard: list[dict], label: str, dimension: str) -> tuple[int, int]:
     """这个型号在这一项上：评过几条，过了几条。"""
     row = next((item for item in scoreboard if item["group"] == label), None)
@@ -88,7 +93,9 @@ def choose_model(
     named: list[str] | None = None,
     excluded_models: list[str] | None = None,
 ) -> dict | None:
-    """返回 {id, label, basis, reason, market_id, comparison, market_best}。
+    """返回 {id, label, basis, headline, reason, why_not, market_id, comparison, market_best}。
+
+    headline 是一句话的结论，reason 是选它的细节，why_not 是别的型号各自为什么没选（一类一句）。
 
     named 是用户在话里点了名的型号（优缺点表里的 id，market.named_in 找出来的）。点了名、平台里又能用的，
     就只在点名的里面挑；点了名但用不了的，照常挑，并在 reason 里说明为什么没用他点的。
@@ -114,7 +121,7 @@ def choose_model(
             return None
         return {
             "id": fake["id"], "label": "本机演示（模拟生成）", "basis": "only", "market_id": "",
-            "reason": "当前没有可用的真实模型，这次仅模拟生成。",
+            "headline": "", "reason": "当前没有可用的真实模型，这次仅模拟生成。", "why_not": [],
             "comparison": _comparison(rows, models, ""), "market_best": None,
         }
 
@@ -196,9 +203,58 @@ def choose_model(
         else:
             status = "平台还没接"
         market_best = {"name": best["name"], "status": status, "why": why(best)}
+
+    # 没选的那些，一类一句说明白为什么。说法相同的型号并成一行，页面上不会拉得很长
+    passed_over: dict[str, list[str]] = {}
+
+    def skip(model: dict, sentence: str) -> None:
+        passed_over.setdefault(sentence, []).append(_short(model["label"]))
+
+    for model in usable:
+        if model["id"] in banned and model["id"] != FAKE_MODEL:
+            skip(model, "你说了不用。")
+    mine = standing(picked)
+    for model in real:
+        if model["id"] == picked["id"]:
+            continue
+        if model not in candidates:
+            if by_name:
+                skip(model, "你点了名，这次只在点名的型号里挑。")
+            else:
+                checked, passed = next(item[:2] for item in ruled_out if item[2]["id"] == model["id"])
+                skip(model, f"「{dimension_label}」这一项实测 {checked} 条只过了 {passed} 条，没过关。")
+            continue
+        theirs, their_row = standing(model), row_of.get(model["id"])
+        if theirs[0] > mine[0]:  # standing 里的分数取了负号：数大的是分低的
+            if picked["id"] in passed_marks and model["id"] not in passed_marks and theirs[1] <= mine[1]:
+                skip(model, f"「{dimension_label}」这一项评过的还不到 {MIN_CHECKED} 条，没法拿成绩说话，这次先用实测过关的。")
+            elif their_row and why(their_row):
+                skip(model, f"对这句话不如它对口：{why(their_row)}")
+            else:
+                skip(model, "优缺点表里没有它对这句话的依据，排在后面。")
+        elif theirs[1] > mine[1]:
+            skip(model, "总分和它打平，但它更对这句话的标签。")
+        else:
+            skip(model, "和它分不出先后，按暂定的默认顺序排在后面。")
+    no_key = [
+        model for model in models
+        if not model["available"] and _capability(model, capability) and model["id"] not in (FAKE_MODEL, *banned)
+    ]
+    for model in no_key:
+        skip(model, "接进平台了，但密钥还没填，用不了。")
+    why_not = [f"{'、'.join(names)}：{sentence}" for sentence, names in passed_over.items()]
+    if market_best and market_best["status"] == "平台还没接":
+        why_not.append(f"{market_best['name']}：资料上比它更对口（{market_best['why'].rstrip('。')}），但平台还没接。")
+
+    # 一句话的结论放在最前面，细节跟在后面
+    headline = {
+        "scoreboard": "平台里能用的型号中，它实测过关，综合下来排在最前面。",
+        "market": "平台里能用的型号中，它对这句话的画风和需求最对口。",
+    }.get(basis, "")
     return {
         "id": picked["id"], "label": picked["label"], "basis": basis, "market_id": row["id"] if row else "",
-        "reason": "".join(parts), "comparison": _comparison(rows, models, picked["id"]), "market_best": market_best,
+        "headline": headline, "reason": "".join(parts), "why_not": why_not,
+        "comparison": _comparison(rows, models, picked["id"]), "market_best": market_best,
     }
 
 

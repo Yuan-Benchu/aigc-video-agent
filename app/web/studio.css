@@ -158,6 +158,9 @@ textarea { display: block; line-height: 1.6; }
 .ask-plan summary { cursor: pointer; color: var(--accent); }
 .ask-plan summary + ul { margin-top: 6px; }
 .ask-plan .chip.static { min-height: 25px; }
+/* 型号一格里「为什么没选别的」：一类一行，左边一道金色细线，和帮助窗口里的小节同一种写法 */
+.ask-plan .hint strong { color: var(--ink-soft); font-weight: 600; }
+.why-not { margin-top: var(--space-1); padding-left: var(--space-3); border-left: 2px solid var(--gold-line); gap: var(--space-1); font-size: var(--text-s); color: var(--muted); }
 
 /* 灵感片单与生成记录 */
 #idea-heading .icon { color: var(--gold); }

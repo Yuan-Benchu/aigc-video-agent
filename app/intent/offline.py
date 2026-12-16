@@ -55,6 +55,9 @@ PICK_MEDIUM = re.compile(r"^(?:那就|那|我要|我想)?(?:先|只)?(?:做|要|
 SPLIT_TASKS = re.compile(r"还是|或者?|同时|以及|并且?|然后|再|和|还有|也要|还要|都要|[、+＋/]|[，,](?=做|要|画|生成)")
 IMAGE_GOAL = re.compile(r"海报|图片|插画|头像|壁纸|封面|主图|照片|(?<!动)画一?|一张|图(?!生)")
 
+# 用户点了「生成」以后，页面在对话记录里补的那一句。对话不清空，靠它标出「上一个方案到这里已经提交」
+SUBMITTED_NOTE = "已按上面的方案提交生成。"
+
 NEED_ORDER = tuple(tag.id for tag in NEEDS)
 NEAREST_FLOOR = 0.1  # 和最像的例句都只有这么点像，就当办不了。这个数是拍的，没在考卷上调过
 
@@ -94,8 +97,17 @@ def read_slots(text: str) -> dict:
 
 
 def join_turns(history: list[dict], text: str) -> str:
-    """把这句话之前用户说过的话接在前面。被反问以后补的那一句，要和前面的连起来看才完整。"""
-    previous = [turn["text"] for turn in history if turn.get("role") == "user"]
+    """把这句话之前用户说过的话接在前面。被反问以后补的那一句，要和前面的连起来看才完整。
+
+    已经提交生成的那一段不往后带：本机规则分不清「接着上一张改」和「另做一件事」，硬接在一起反而判错。
+    交给大模型判断时不走这里的截断，整段对话都给它看（claude.user_message）。
+    """
+    previous: list[str] = []
+    for turn in history:
+        if turn.get("role") == "assistant" and turn.get("text") == SUBMITTED_NOTE:
+            previous.clear()
+        elif turn.get("role") == "user":
+            previous.append(turn["text"])
     merged: list[str] = []
     for phrase in [*previous, text]:
         if NEW_TOPIC.match(phrase.strip()):

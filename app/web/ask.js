@@ -24,7 +24,8 @@ const BRAIN_KEY = "ask-brain";
 
 let askBrains = []; // 现在能做判断和改写的几家：[{ id, name, model }]，排在前面的先用
 let askStyles = []; // 七个画风：[{ id, label, meaning }]
-let askTurns = []; // 发给后端的对话：[{ role, text }]。提交生成、点「重新开始」时清空
+let askTurns = []; // 发给后端的对话：[{ role, text }]。只有点「重新开始」才清空；提交生成后还留着，下一句能接着上一个方案改
+let askSubmittedNote = "已按上面的方案提交生成。"; // 提交生成后补进对话的那一句，以后端给的为准
 let askBusy = false;
 let recognition = null;
 let activePlan = null;
@@ -38,6 +39,7 @@ async function initAsk() {
   const meta = await (await fetch("/api/intent/meta")).json();
   askBrains = meta.brains || [];
   askStyles = meta.styles || [];
+  askSubmittedNote = meta.submitted_note || askSubmittedNote;
   if (askBrains.length > 0) {
     // 有云端模型时也可以明确指定使用免费的本地规则。
     const automatic = askBrains.filter((brain) => !meta.auto_brains || meta.auto_brains.includes(brain.id));
@@ -243,8 +245,11 @@ form.addEventListener("tasksettled", ({ detail }) => {
   if (activePlan?.start) {
     activePlan.note.textContent = detail.message;
     if (detail.accepted) {
+      // 这一张交出去了，但对话不清空：接着说「换成粉色调」时，判断的那一家还记得前面要的是什么
       retirePlan(detail.message);
-      resetConversation();
+      stopRecognition();
+      clearAttachment();
+      if (askTurns.length) askTurns.push({ role: "assistant", text: askSubmittedNote });
     }
   }
 });
@@ -286,9 +291,14 @@ function list(items) {
   return el("ul", { className: "plain" }, ...(items || []).map((text) => el("li", { text })));
 }
 
+// 型号这一格：先说为什么选它，再一类一句说别的为什么没选
 function modelCell(model, heading) {
-  const cell = el("dd", {}, el("span", { text: heading || model.label }), el("span", { className: "hint", text: model.reason }));
-  if (model.market_best) {
+  const cell = el("dd", {}, el("span", { text: heading || model.label }),
+    el("span", { className: "hint" }, el("strong", { text: "为什么选它　" }), `${model.headline || ""}${model.reason}`));
+  if (model.why_not?.length) {
+    cell.append(el("span", { className: "hint" }, el("strong", { text: "为什么没选别的" })),
+      el("ul", { className: "plain why-not" }, ...model.why_not.map((text) => el("li", { text }))));
+  } else if (model.market_best) {
     cell.append(el("span", { className: "hint", text: `市面上更对口的是 ${model.market_best.name}（${model.market_best.status}）：${model.market_best.why}` }));
   }
   if (model.comparison && model.comparison.length) cell.append(comparisonTable(model));
@@ -470,7 +480,8 @@ async function sendText(text, allowAuto = true) {
     if (payload.intent === "out_of_scope") {
       // 办不了的那句话不留在对话里，免得它把下一句也带偏
     } else {
-      askTurns.push({ role: "user", text }, { role: "assistant", text: payload.route.say });
+      // 记下的不只是「走哪条流程」，还有定下的画风和合起来的内容（后端拼好的 memo）
+      askTurns.push({ role: "user", text }, { role: "assistant", text: payload.memo || payload.route.say });
     }
     if (built && payload.rewrite_request) {
       askButton.textContent = "改写中…";
