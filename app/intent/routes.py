@@ -29,7 +29,7 @@ from app.intent.claude import MAX_HISTORY_TURNS, IntentError, classify_with_clau
 from app.intent.gpt import classify_with_gpt
 from app.intent.gemini import classify_with_gemini
 from app.intent.market import model_preferences
-from app.intent.offline import clarification, classify_by_nearest, classify_by_rules, join_turns
+from app.intent.offline import clarification, classify_by_nearest, classify_by_rules, hold_request, join_turns
 from app.intent.skills import BY_ID as SKILL_BY_ID
 from app.intent.skills import select_skills, to_json
 from app.intent.tags import STYLE_BY_ID, STYLES, labels_of
@@ -64,18 +64,24 @@ def recognize(
     history = history or []
     joined = join_turns(history, text)
     named, excluded, _ = model_preferences(joined)
-    result = clarification(text)
-    if result:
-        return {**result, "method": "rules", "named_models": named, "excluded_models": excluded}
+    # 只有「先别生成」这种明确喊停的话在本机先拦下，不花接口的钱。别的都交给选中的那种做法去判：
+    # 本机规则比大模型粗，不能抢在它前面替它回答。
+    if hold := hold_request(text):
+        return {**hold, "method": "rules", "named_models": named, "excluded_models": excluded}
     if method == "rules":
-        result = classify_by_rules(joined)
+        result = classify_by_rules(joined)  # 里面自己会查「并列要了图和视频」
     elif method == "nearest":
-        result = classify_by_nearest(join_turns(history, text))
+        result = classify_by_nearest(joined)
     else:
         classify = {"claude": classify_with_claude, "gpt": classify_with_gpt, "gemini": classify_with_gemini}[method.split("-")[0]]
         result = classify(
             text, client=client, model=model, few_shot="zero" not in method, history=history, attachments=attachments
         )
+        if result["intent"] == "clarify" and not result.get("choices"):
+            # 模型自己决定要反问时，本机也看出是「图和视频二选一」，就把两个选项按钮补上，省得用户打字
+            local = clarification(text)
+            if local and local.get("choices"):
+                result = {**result, "choices": local["choices"]}
     if attachments > 0 and result["intent"] in REFERENCE_IDS:
         result["uses_reference_image"] = True  # 图已经传上来了，这是事实，不用猜
         if "identity" not in result["needs"]:

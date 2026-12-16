@@ -1,0 +1,228 @@
+{
+  "method": "keywords",
+  "method_label": "最早的关键词表（对照组）",
+  "model": null,
+  "paper": "holdout",
+  "asked_now": 56,
+  "errors": 0,
+  "cases": 56,
+  "correct": 15,
+  "accuracy": 0.268,
+  "accuracy_range": [
+    0.17,
+    0.396
+  ],
+  "per_intent": {
+    "ad_video": {
+      "cases": 7,
+      "recall": 0.286,
+      "precision": 0.222
+    },
+    "poster_image": {
+      "cases": 7,
+      "recall": 0.143,
+      "precision": 0.333
+    },
+    "image": {
+      "cases": 7,
+      "recall": 0.714,
+      "precision": 0.385
+    },
+    "video_clip": {
+      "cases": 7,
+      "recall": 0.143,
+      "precision": 0.111
+    },
+    "recut": {
+      "cases": 7,
+      "recall": 0.143,
+      "precision": 1.0
+    },
+    "evaluate": {
+      "cases": 7,
+      "recall": 0.143,
+      "precision": 1.0
+    },
+    "clarify": {
+      "cases": 7,
+      "recall": 0.286,
+      "precision": 0.333
+    },
+    "out_of_scope": {
+      "cases": 7,
+      "recall": 0.286,
+      "precision": 0.143
+    }
+  },
+  "confusions": [
+    {
+      "expected": "recut",
+      "predicted": "ad_video",
+      "count": 4
+    },
+    {
+      "expected": "clarify",
+      "predicted": "out_of_scope",
+      "count": 4
+    },
+    {
+      "expected": "poster_image",
+      "predicted": "image",
+      "count": 3
+    },
+    {
+      "expected": "ad_video",
+      "predicted": "out_of_scope",
+      "count": 2
+    },
+    {
+      "expected": "ad_video",
+      "predicted": "clarify",
+      "count": 2
+    },
+    {
+      "expected": "poster_image",
+      "predicted": "out_of_scope",
+      "count": 2
+    },
+    {
+      "expected": "video_clip",
+      "predicted": "out_of_scope",
+      "count": 2
+    },
+    {
+      "expected": "video_clip",
+      "predicted": "ad_video",
+      "count": 2
+    },
+    {
+      "expected": "video_clip",
+      "predicted": "image",
+      "count": 2
+    },
+    {
+      "expected": "evaluate",
+      "predicted": "image",
+      "count": 2
+    },
+    {
+      "expected": "evaluate",
+      "predicted": "video_clip",
+      "count": 2
+    },
+    {
+      "expected": "out_of_scope",
+      "predicted": "video_clip",
+      "count": 2
+    },
+    {
+      "expected": "ad_video",
+      "predicted": "video_clip",
+      "count": 1
+    },
+    {
+      "expected": "poster_image",
+      "predicted": "clarify",
+      "count": 1
+    },
+    {
+      "expected": "image",
+      "predicted": "out_of_scope",
+      "count": 1
+    },
+    {
+      "expected": "image",
+      "predicted": "video_clip",
+      "count": 1
+    },
+    {
+      "expected": "recut",
+      "predicted": "out_of_scope",
+      "count": 1
+    },
+    {
+      "expected": "recut",
+      "predicted": "video_clip",
+      "count": 1
+    },
+    {
+      "expected": "evaluate",
+      "predicted": "poster_image",
+      "count": 1
+    },
+    {
+      "expected": "evaluate",
+      "predicted": "clarify",
+      "count": 1
+    },
+    {
+      "expected": "clarify",
+      "predicted": "video_clip",
+      "count": 1
+    },
+    {
+      "expected": "out_of_scope",
+      "predicted": "image",
+      "count": 1
+    },
+    {
+      "expected": "out_of_scope",
+      "predicted": "ad_video",
+      "count": 1
+    },
+    {
+      "expected": "out_of_scope",
+      "predicted": "poster_image",
+      "count": 1
+    }
+  ],
+  "wrongly_refused": 0.19,
+  "wrongly_asked": 0.095,
+  "reference": {
+    "cases": 2,
+    "accuracy": 1.0
+  },
+  "wrong_ids": [
+    "h-ad-1",
+    "h-ad-2",
+    "h-ad-3",
+    "h-ad-5",
+    "h-ad-7",
+    "h-poster-1",
+    "h-poster-2",
+    "h-poster-4",
+    "h-poster-5",
+    "h-poster-6",
+    "h-poster-7",
+    "h-image-2",
+    "h-image-5",
+    "h-clip-1",
+    "h-clip-2",
+    "h-clip-4",
+    "h-clip-5",
+    "h-clip-6",
+    "h-clip-7",
+    "h-recut-1",
+    "h-recut-2",
+    "h-recut-3",
+    "h-recut-4",
+    "h-recut-6",
+    "h-recut-7",
+    "h-eval-1",
+    "h-eval-2",
+    "h-eval-3",
+    "h-eval-4",
+    "h-eval-5",
+    "h-eval-6",
+    "h-ask-2",
+    "h-ask-3",
+    "h-ask-4",
+    "h-ask-6",
+    "h-ask-7",
+    "h-out-1",
+    "h-out-2",
+    "h-out-3",
+    "h-out-6",
+    "h-out-7"
+  ]
+}

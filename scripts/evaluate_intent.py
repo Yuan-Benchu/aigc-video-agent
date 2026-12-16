@@ -1,12 +1,14 @@
 """拿考卷（docs/intent/cases.json）考一种意图识别的做法，把成绩存到 docs/intent/results/。
 
-    python scripts/evaluate_intent.py --method rules          关键词规则（本机算）
+    python scripts/evaluate_intent.py --method rules          现在的本机规则（本机算）
+    python scripts/evaluate_intent.py --method keywords       最早的关键词表，冻结的对照组（本机算）
     python scripts/evaluate_intent.py --method nearest        和例句比字面（本机算）
     python scripts/evaluate_intent.py --method claude --limit 8      Claude，先试 8 句看用量（收费）
     python scripts/evaluate_intent.py --method claude                Claude，清单加例句，全卷（收费）
     python scripts/evaluate_intent.py --method claude-zero           Claude，只给清单，全卷（收费）
     python scripts/evaluate_intent.py --method claude --model claude-haiku-5-5   换个型号再考
     python scripts/evaluate_intent.py --method claude --paper turns   换成多轮和传图的那份小考卷
+    python scripts/evaluate_intent.py --method claude --paper holdout  换成没参与过调规则的新题（holdout-turns 是它的多轮卷）
     python scripts/evaluate_intent.py --method gpt                   GPT，清单加例句，全卷（收费）
     python scripts/evaluate_intent.py --method gpt --model gpt-6-luna   GPT 换个型号再考
     python scripts/evaluate_intent.py --method gemini --limit 1   Gemini，先试一题（可能收费）
@@ -30,7 +32,8 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.config import PROJECT_ROOT, load_settings
-from app.intent.catalog import BY_ID
+from app.intent import baseline
+from app.intent.catalog import BY_ID, REFERENCE_IDS
 from app.intent.claude import IntentError, build_client
 from app.intent.gpt import GPTClient
 from app.intent.gemini import GeminiClient
@@ -38,8 +41,17 @@ from app.intent.routes import METHOD_LABELS, recognize
 from app.intent.scoring import score, spend
 
 CASES_PATH = PROJECT_ROOT / "docs" / "intent" / "cases.json"
-# 两份考卷：single 是一句话的（56 题），turns 是多轮对话和传了图的（12 题）
-PAPERS = {"single": CASES_PATH, "turns": PROJECT_ROOT / "docs" / "intent" / "turns.json"}
+# 四份考卷。single（56 题）和 turns（12 题，多轮和传图）是开发时一直在看的，本机规则对着它们改过；
+# holdout 和 holdout-turns 是 2026-12-16 另出的新题，出完以后规则和提示词都没有再动。
+PAPERS = {
+    "single": CASES_PATH,
+    "turns": PROJECT_ROOT / "docs" / "intent" / "turns.json",
+    "holdout": PROJECT_ROOT / "docs" / "intent" / "holdout.json",
+    "holdout-turns": PROJECT_ROOT / "docs" / "intent" / "holdout_turns.json",
+}
+PAPER_LABELS = {"single": "老卷 56 题", "turns": "老卷多轮 12 题", "holdout": "新题", "holdout-turns": "新题多轮"}
+# 冻结的对照组只在这里考，页面上没有这个选项
+LABELS = {**METHOD_LABELS, "rules": "现在的本机规则", "keywords": "最早的关键词表（对照组）"}
 RESULTS_DIR = PROJECT_ROOT / "docs" / "intent" / "results"
 PARALLEL_CALLS = 4
 PAID_PREFIXES = ("claude", "gpt", "gemini")  # 云端识别可能计费
@@ -79,8 +91,7 @@ def take_spread(cases: list[dict], limit: int) -> list[dict]:
 
 
 def examine(method: str, model: str, limit: int, fresh: bool, paper: str = "single") -> dict:
-    path = CASES_PATH if paper == "single" else PAPERS[paper]
-    cases = take_spread(json.loads(path.read_text(encoding="utf-8")), limit)
+    cases = take_spread(json.loads(PAPERS[paper].read_text(encoding="utf-8")), limit)
     name = run_name(method, model, paper)
     rows_path = RESULTS_DIR / f"{name}.jsonl"
     errors_path = RESULTS_DIR / f"{name}.errors.jsonl"
@@ -112,9 +123,17 @@ def examine(method: str, model: str, limit: int, fresh: bool, paper: str = "sing
     lock = threading.Lock()
     errors = []
 
+    def answer(case: dict) -> dict:
+        if method != "keywords":
+            return recognize(case["text"], method, client, model, case.get("history"), case.get("attachments", 0))
+        result = baseline.classify_by_keywords(baseline.join_turns(case.get("history") or [], case["text"]))
+        if case.get("attachments", 0) > 0 and result["intent"] in REFERENCE_IDS:
+            result["uses_reference_image"] = True  # 图已经传上来了，这是事实
+        return result
+
     def ask(case: dict) -> None:
         try:
-            row = answer_row(case, recognize(case["text"], method, client, model, case.get("history"), case.get("attachments", 0)))
+            row = answer_row(case, answer(case))
         except IntentError as error:
             with lock:
                 errors.append({"id": case["id"], "error": str(error)})
@@ -135,7 +154,7 @@ def examine(method: str, model: str, limit: int, fresh: bool, paper: str = "sing
 
     rows = [done[case["id"]] for case in cases if case["id"] in done]
     summary = {
-        "method": method, "method_label": METHOD_LABELS[method], "model": model if paid else None, "paper": paper,
+        "method": method, "method_label": LABELS[method], "model": model if paid else None, "paper": paper,
         "asked_now": len(todo), "errors": len(errors), **score(rows),
     }
     if paid:
@@ -188,15 +207,16 @@ def report(summary: dict) -> str:
 
 def table() -> str:
     summaries = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(RESULTS_DIR.glob("*.json"))]
-    summaries.sort(key=lambda item: (item.get("paper", "single"), item["accuracy"] or 0))
+    order = list(PAPERS)
+    summaries.sort(key=lambda item: (order.index(item.get("paper", "single")), item["accuracy"] or 0))
     lines = [
-        "| 做法 | 型号 | 答对 | 准确率 | 误说办不了 | 多余反问 | 每句花费（美元） | 每句等（秒） |",
-        "|---|---|---|---|---|---|---|---|",
+        "| 考卷 | 做法 | 型号 | 答对 | 准确率 | 误说办不了 | 多余反问 | 每句花费（美元） | 每句等（秒） |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for item in summaries:
         cost = item.get("spend") or {}
         lines.append(
-            f"| {item['method_label']}{'（多轮和传图卷）' if item.get('paper') == 'turns' else ''} | {item['model'] or '本机'} "
+            f"| {PAPER_LABELS[item.get('paper', 'single')]} | {item['method_label']} | {item['model'] or '本机'} "
             f"| {item['correct']} / {item['cases']} | {percent(item['accuracy'])} "
             f"| {percent(item['wrongly_refused'])} | {percent(item['wrongly_asked'])} "
             f"| {money(cost.get('usd_per_call', 0))} | {cost.get('seconds_median', '不到 0.01') or '不到 0.01'} |"
@@ -206,9 +226,9 @@ def table() -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="考一种意图识别的做法")
-    parser.add_argument("--method", choices=list(METHOD_LABELS), help="考哪种做法")
+    parser.add_argument("--method", choices=list(LABELS), help="考哪种做法")
     parser.add_argument("--model", default="", help="型号。默认用 .env 里的 INTENT_MODEL、OPENAI_INTENT_MODEL 或 GEMINI_INTENT_MODEL")
-    parser.add_argument("--paper", choices=list(PAPERS), default="single", help="考哪份卷：single 一句话的，turns 多轮和传图的")
+    parser.add_argument("--paper", choices=list(PAPERS), default="single", help="考哪份卷：single、turns 是老卷，holdout、holdout-turns 是没参与过调规则的新题")
     parser.add_argument("--limit", type=int, default=0, help="只试几句（每一类都抽到），成绩不存成正式的")
     parser.add_argument("--fresh", action="store_true", help="丢掉以前答过的，从头再考")
     parser.add_argument("--table", action="store_true", help="把存下来的成绩排成一张对比表")

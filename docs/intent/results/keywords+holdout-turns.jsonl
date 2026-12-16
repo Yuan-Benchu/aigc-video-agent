@@ -1,0 +1,12 @@
+{"id": "h-turn-1", "text": "图吧，要写上「山里见」三个字", "expected": "poster_image", "predicted": "poster_image", "reason": "句子里有「写上」，按「海报图片生成」办。", "expected_reference": false, "predicted_reference": false}
+{"id": "h-turn-2", "text": "视频，几秒就行，机器人挥手", "expected": "video_clip", "predicted": "video_clip", "reason": "句子里有「视频」，按「单段视频生成」办。"}
+{"id": "h-turn-3", "text": "换成黑猫，其他不变", "expected": "image", "predicted": "image", "reason": "句子里有「画」，按「图片生成」办。"}
+{"id": "h-turn-4", "text": "算了不要视频了，出张图就行", "expected": "image", "predicted": "video_clip", "reason": "句子里有「视频」，按「单段视频生成」办。"}
+{"id": "h-turn-5", "text": "还是做成视频吧，让太阳慢慢升起来，六秒", "expected": "video_clip", "predicted": "video_clip", "reason": "句子里有「视频」，按「单段视频生成」办。"}
+{"id": "h-turn-6", "text": "帮我写个爬虫抓商品价格", "expected": "out_of_scope", "predicted": "out_of_scope", "reason": "没找到和生图、生视频有关的词。"}
+{"id": "h-turn-7", "text": "让它转个头", "expected": "video_clip", "predicted": "out_of_scope", "reason": "没找到和生图、生视频有关的词。", "expected_reference": true, "predicted_reference": false}
+{"id": "h-turn-8", "text": "背景虚化一点", "expected": "image", "predicted": "out_of_scope", "reason": "没找到和生图、生视频有关的词。", "expected_reference": true, "predicted_reference": false}
+{"id": "h-turn-9", "text": "一条片子，从磨豆拍到拉花再到端上桌，半分钟", "expected": "ad_video", "predicted": "recut", "reason": "句子里有「片子」，按「改现成的片子」办。"}
+{"id": "h-turn-10", "text": "出来以后和上一条比比哪个更清楚", "expected": "evaluate", "predicted": "out_of_scope", "reason": "没找到和生图、生视频有关的词。"}
+{"id": "h-turn-11", "text": "字不要了，纯产品图", "expected": "image", "predicted": "poster_image", "reason": "句子里有「主图」，按「海报图片生成」办。"}
+{"id": "h-turn-12", "text": "还没想好，你先等等", "expected": "clarify", "predicted": "poster_image", "reason": "句子里有「海报」，按「海报图片生成」办。"}

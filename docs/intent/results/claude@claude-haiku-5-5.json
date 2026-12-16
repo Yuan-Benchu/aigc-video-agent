@@ -3,7 +3,7 @@
   "method_label": "Claude（清单加例句）",
   "model": "claude-haiku-5-5",
   "paper": "single",
-  "asked_now": 0,
+  "asked_now": 56,
   "errors": 0,
   "cases": 56,
   "correct": 56,
@@ -66,14 +66,14 @@
     "calls": 56,
     "tokens": {
       "input_tokens": 2120,
-      "output_tokens": 5124,
-      "cache_read_input_tokens": 133650,
-      "cache_creation_input_tokens": 4950
+      "output_tokens": 7680,
+      "cache_read_input_tokens": 262864,
+      "cache_creation_input_tokens": 0
     },
-    "usd_total": 0.0047,
-    "usd_per_call": 8e-05,
-    "seconds_median": 1.36,
-    "seconds_p90": 2.68
+    "usd_total": 0.0067,
+    "usd_per_call": 0.00012,
+    "seconds_median": 1.19,
+    "seconds_p90": 1.54
   },
   "answered_by_other_model": 0
 }

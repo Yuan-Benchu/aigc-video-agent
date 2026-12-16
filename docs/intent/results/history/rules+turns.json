@@ -1,0 +1,91 @@
+{
+  "method": "rules",
+  "method_label": "关键词规则",
+  "model": null,
+  "paper": "turns",
+  "asked_now": 12,
+  "errors": 0,
+  "cases": 12,
+  "correct": 8,
+  "accuracy": 0.667,
+  "accuracy_range": [
+    0.391,
+    0.862
+  ],
+  "per_intent": {
+    "ad_video": {
+      "cases": 1,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "poster_image": {
+      "cases": 1,
+      "recall": 1.0,
+      "precision": 0.5
+    },
+    "image": {
+      "cases": 4,
+      "recall": 0.5,
+      "precision": 0.667
+    },
+    "video_clip": {
+      "cases": 3,
+      "recall": 0.667,
+      "precision": 1.0
+    },
+    "recut": {
+      "cases": 0,
+      "recall": null,
+      "precision": null
+    },
+    "evaluate": {
+      "cases": 1,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "clarify": {
+      "cases": 1,
+      "recall": 1.0,
+      "precision": 0.333
+    },
+    "out_of_scope": {
+      "cases": 1,
+      "recall": 0.0,
+      "precision": null
+    }
+  },
+  "confusions": [
+    {
+      "expected": "image",
+      "predicted": "poster_image",
+      "count": 1
+    },
+    {
+      "expected": "out_of_scope",
+      "predicted": "clarify",
+      "count": 1
+    },
+    {
+      "expected": "image",
+      "predicted": "clarify",
+      "count": 1
+    },
+    {
+      "expected": "video_clip",
+      "predicted": "image",
+      "count": 1
+    }
+  ],
+  "wrongly_refused": 0.0,
+  "wrongly_asked": 0.1,
+  "reference": {
+    "cases": 5,
+    "accuracy": 1.0
+  },
+  "wrong_ids": [
+    "turn-7",
+    "turn-8",
+    "turn-11",
+    "turn-12"
+  ]
+}

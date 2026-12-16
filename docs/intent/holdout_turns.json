@@ -1,0 +1,14 @@
+[
+  {"id": "h-turn-1", "history": [{"role": "user", "text": "给我们民宿弄点宣传的"}, {"role": "assistant", "text": "想要一张图，还是一段视频？"}], "text": "图吧，要写上「山里见」三个字", "expected": "poster_image", "uses_reference_image": false, "tags": ["反问后补全"]},
+  {"id": "h-turn-2", "history": [{"role": "user", "text": "来个机器人"}, {"role": "assistant", "text": "想要一张图，还是一段视频？"}], "text": "视频，几秒就行，机器人挥手", "expected": "video_clip", "tags": ["反问后补全"]},
+  {"id": "h-turn-3", "history": [{"role": "user", "text": "画一只在屋顶晒太阳的橘猫"}, {"role": "assistant", "text": "走「文生图」。"}], "text": "换成黑猫，其他不变", "expected": "image", "tags": ["接着上一句改"]},
+  {"id": "h-turn-4", "history": [{"role": "user", "text": "做个 5 秒视频，樱花飘落"}, {"role": "assistant", "text": "走「文生视频」。"}], "text": "算了不要视频了，出张图就行", "expected": "image", "tags": ["改主意"]},
+  {"id": "h-turn-5", "history": [{"role": "user", "text": "画一张海边日出"}, {"role": "assistant", "text": "走「文生图」。"}], "text": "还是做成视频吧，让太阳慢慢升起来，六秒", "expected": "video_clip", "tags": ["改主意"]},
+  {"id": "h-turn-6", "history": [{"role": "user", "text": "有个事想请你帮忙"}, {"role": "assistant", "text": "想要一张图，还是一段视频？大概是什么内容？"}], "text": "帮我写个爬虫抓商品价格", "expected": "out_of_scope", "tags": ["反问后发现办不了"]},
+  {"id": "h-turn-7", "attachments": 1, "text": "让它转个头", "expected": "video_clip", "uses_reference_image": true, "tags": ["传了图"]},
+  {"id": "h-turn-8", "attachments": 1, "text": "背景虚化一点", "expected": "image", "uses_reference_image": true, "tags": ["传了图"]},
+  {"id": "h-turn-9", "history": [{"role": "user", "text": "做个咖啡店的宣传"}, {"role": "assistant", "text": "想要一张图，还是一段视频？"}], "text": "一条片子，从磨豆拍到拉花再到端上桌，半分钟", "expected": "ad_video", "tags": ["反问后补全"]},
+  {"id": "h-turn-10", "history": [{"role": "user", "text": "用万相出一段 5 秒的瀑布"}, {"role": "assistant", "text": "走「文生视频」。"}], "text": "出来以后和上一条比比哪个更清楚", "expected": "evaluate", "tags": ["接着问成绩"]},
+  {"id": "h-turn-11", "history": [{"role": "user", "text": "给新品做张主图，写「限时特惠」"}, {"role": "assistant", "text": "走「文生图」，按海报办。"}], "text": "字不要了，纯产品图", "expected": "image", "tags": ["改主意", "否定句"]},
+  {"id": "h-turn-12", "history": [{"role": "user", "text": "做张海报"}, {"role": "assistant", "text": "海报上要写什么字？画面大概是什么内容？"}], "text": "还没想好，你先等等", "expected": "clarify", "tags": ["还没说清"]}
+]

@@ -40,12 +40,40 @@ def test_exclusion_cannot_be_overridden_by_default_or_fallback():
     assert picked["id"] == "siliconflow-kolors"
 
 
-@pytest.mark.parametrize("message", [
-    "做一张海报和一段视频", "生成图片或视频", "画一只猫，并生成视频", "先别生成，配色还得改",
-])
-def test_ambiguous_order_or_hold_stops_before_using_a_client(message):
-    result = recognize(message, "gpt", None, "")
+def test_a_clear_hold_stops_before_using_a_client():
+    """明确喊停的话在本机先拦下，不花接口的钱。client 是 None，真去调就会出错。"""
+    result = recognize("先别生成，配色还得改", "gpt", None, "")
     assert result["intent"] == "clarify" and result["question"] and not result["prompt"]
+    assert result["method"] == "rules"
+
+
+def _fake_judge(intent, asked):
+    def judge(text, **_):
+        asked.append(text)
+        return {"intent": intent, "reason": "", "brief": "", "prompt": "", "uses_reference_image": False,
+                "question": "先做哪一个？" if intent == "clarify" else "", "duration_seconds": 0, "aspect_ratio": "",
+                "style": "", "style_stated": False, "use": "", "needs": []}
+    return judge
+
+
+@pytest.mark.parametrize("message", ["做一张海报和一段视频", "生成图片或视频", "画一只猫，并生成视频"])
+def test_two_outputs_are_judged_by_the_chosen_model(message, monkeypatch):
+    """选了 Claude 或 GPT，是不是「一次要了两样」由它来判；本机只在它决定反问时补上两个选项按钮。"""
+    asked = []
+    monkeypatch.setattr("app.intent.routes.classify_with_gpt", _fake_judge("clarify", asked))
+    result = recognize(message, "gpt", object(), "some-model")
+    assert asked == [message] and result["method"] == "gpt"
+    assert result["question"] == "先做哪一个？" and result["choices"] == ["先做图片", "先做视频"]
+
+
+def test_local_rules_do_not_answer_for_the_chosen_model(monkeypatch):
+    """本机规则会把「风格和这段视频一样」当成两件事。选了大模型时，这个误判不能盖过模型的判断。"""
+    message = "做一张海报，风格和这段视频一样"
+    assert local(message)["intent"] == "clarify"
+    asked = []
+    monkeypatch.setattr("app.intent.routes.classify_with_gpt", _fake_judge("poster_image", asked))
+    result = recognize(message, "gpt", object(), "some-model")
+    assert asked == [message] and result["intent"] == "poster_image" and "choices" not in result
 
 
 def test_changes_update_the_task_and_keep_subject_and_latest_slots():

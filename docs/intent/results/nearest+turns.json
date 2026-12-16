@@ -1,0 +1,109 @@
+{
+  "method": "nearest",
+  "method_label": "和例句比字面",
+  "model": null,
+  "paper": "turns",
+  "asked_now": 12,
+  "errors": 0,
+  "cases": 12,
+  "correct": 5,
+  "accuracy": 0.417,
+  "accuracy_range": [
+    0.193,
+    0.68
+  ],
+  "per_intent": {
+    "ad_video": {
+      "cases": 1,
+      "recall": 0.0,
+      "precision": null
+    },
+    "poster_image": {
+      "cases": 1,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "image": {
+      "cases": 4,
+      "recall": 0.5,
+      "precision": 1.0
+    },
+    "video_clip": {
+      "cases": 3,
+      "recall": 0.667,
+      "precision": 1.0
+    },
+    "recut": {
+      "cases": 0,
+      "recall": null,
+      "precision": null
+    },
+    "evaluate": {
+      "cases": 1,
+      "recall": 0.0,
+      "precision": null
+    },
+    "clarify": {
+      "cases": 1,
+      "recall": 0.0,
+      "precision": 0.0
+    },
+    "out_of_scope": {
+      "cases": 1,
+      "recall": 0.0,
+      "precision": 0.0
+    }
+  },
+  "confusions": [
+    {
+      "expected": "ad_video",
+      "predicted": "clarify",
+      "count": 1
+    },
+    {
+      "expected": "image",
+      "predicted": "clarify",
+      "count": 1
+    },
+    {
+      "expected": "clarify",
+      "predicted": "out_of_scope",
+      "count": 1
+    },
+    {
+      "expected": "image",
+      "predicted": "out_of_scope",
+      "count": 1
+    },
+    {
+      "expected": "out_of_scope",
+      "predicted": "clarify",
+      "count": 1
+    },
+    {
+      "expected": "evaluate",
+      "predicted": "clarify",
+      "count": 1
+    },
+    {
+      "expected": "video_clip",
+      "predicted": "out_of_scope",
+      "count": 1
+    }
+  ],
+  "wrongly_refused": 0.2,
+  "wrongly_asked": 0.3,
+  "reference": {
+    "cases": 5,
+    "accuracy": 1.0
+  },
+  "wrong_ids": [
+    "turn-1",
+    "turn-2",
+    "turn-5",
+    "turn-6",
+    "turn-8",
+    "turn-9",
+    "turn-10"
+  ]
+}

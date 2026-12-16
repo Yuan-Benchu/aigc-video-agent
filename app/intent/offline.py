@@ -1,6 +1,8 @@
-"""两种不联网的识别做法。它们是对照组：用来回答「不用大模型能做到几分」。
+"""两种不联网的识别做法。
 
-- 关键词规则：句子里有哪个词就判成哪一类。快、不要钱、每一步都说得清，但只认得写进表里的词。
+- 本机规则：一组按顺序查的正则。快、不要钱、每一步都说得清，但只认得写进规则里的说法。
+  它对着老卷（cases.json、turns.json）的错题改过，所以是页面的兜底，不是对照组；
+  最早那张没改过的关键词表冻结在 baseline.py，比高低用那一份去考 holdout 新题。
 - 例句最近邻：和一小批标好答案的例句比「字面像不像」，最像的那句是哪一类就判成哪一类。
   这里比的是相邻两个字的组合重合多少，没有用向量模型，所以换个说法就可能认不出来。
 
@@ -177,11 +179,29 @@ def _merge_turns(text: str) -> str:
     return merged
 
 
-def clarification(text: str) -> dict | None:
-    """在请求付费识别前识别暂停与并列任务。图转视频和视频封面各自只有一个产物。"""
-    visible = QUOTED.sub("", text)
-    if re.search(r"(?:先别|暂不|不要|别|先不|暂停)(?:直接|自动|开始|马上)?(?:生成|出图|提交|执行|开跑)(?:了|[，,。！!]|$)|^(?:取消|停下|先等等|算了)[吧了。！!]*$", visible):
+HOLD = re.compile(
+    r"(?:先别|暂不|不要|别|先不|暂停)(?:直接|自动|开始|马上)?(?:生成|出图|提交|执行|开跑)(?:了|[，,。！!]|$)"
+    r"|^(?:取消|停下|先等等|算了)[吧了。！!]*$"
+)
+
+
+def hold_request(text: str) -> dict | None:
+    """用户明确喊停（先别生成、取消）。这一条不管交给谁判断，都先在本机拦下：
+    喊停不该再花一次接口的钱，也不该取决于模型这一次怎么理解。"""
+    if HOLD.search(QUOTED.sub("", text)):
         return {**_result("clarify", "你说先暂停。", text), "question": "已暂停这次请求。接下来想调整什么？"}
+    return None
+
+
+def clarification(text: str) -> dict | None:
+    """本机规则自己用的两条反问：喊停，或者一句话里并列要了图和视频。图转视频和视频封面各自只有一个产物。
+
+    并列这一条靠的是「和、再、然后」这类连接词，会把「海报的风格和这段视频一样」也当成两件事。
+    所以只在按本机规则判断时用；交给 Claude、GPT 时由它们按提示词里的同一条规矩自己判。
+    """
+    if hold := hold_request(text):
+        return hold
+    visible = QUOTED.sub("", text)
     if NO_TEXT.search(visible):
         visible = NO_TEXT.sub("", visible)
     visible = _positive(visible)

@@ -15,9 +15,6 @@ credentials.json
 # 生成的图片、视频和数据库
 data/
 
-# 新的本机意图评测明细和费用统计
-/docs/intent/results/
-
 # Python 环境和缓存
 .venv/
 __pycache__/
