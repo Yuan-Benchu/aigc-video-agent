@@ -14,8 +14,11 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.config import Settings, load_settings
+from app.local_access import LocalAccessMiddleware
 from app.evaluation.routes import router as evaluation_router
 from app.intent.claude import build_client
+from app.intent.gpt import GPTClient
+from app.intent.gemini import GeminiClient
 from app.intent.routes import router as intent_router
 from app.providers.catalog import ModelListing, build_model_listings
 from app.storyboard.recut import router as recut_router
@@ -87,6 +90,12 @@ def create_app(
             build_client(settings.anthropic_api_key, settings.intent_base_url) if settings.anthropic_api_key else None
         )
         app.state.intent_model = settings.intent_model
+        # GPT 也能做这两步，和 Claude 并列；没填 OpenAI 的密钥就是 None
+        app.state.gpt_client = GPTClient(settings.openai_api_key) if settings.openai_api_key else None
+        app.state.gpt_model = settings.gpt_intent_model
+        app.state.gemini_client = GeminiClient(settings.gemini_api_key) if settings.gemini_api_key else None
+        app.state.gemini_model = settings.gemini_intent_model
+        app.state.intent_brain = settings.intent_brain
 
         # 重启恢复：上次没走完的任务，按规则各归各位
         for task_id in service.recover_after_restart():
@@ -101,9 +110,12 @@ def create_app(
             poller.cancel()
             with suppress(asyncio.CancelledError):
                 await poller
+            if app.state.gemini_client is not None:
+                app.state.gemini_client.close()
             store.close()
 
     app = FastAPI(title="AIGC 生图生视频平台", lifespan=lifespan)
+    app.add_middleware(LocalAccessMiddleware)
     app.include_router(tasks_router)
     app.include_router(evaluation_router)
     app.include_router(storyboard_router)

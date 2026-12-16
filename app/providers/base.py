@@ -92,6 +92,7 @@ class Provider(Protocol):
     cost_note: str  # 一句话说明价格
     yuan_per_second: dict[str, float]  # 按清晰度的每秒单价；不按秒收费的型号留空
     yuan_per_image: float  # 每张图的单价；免费或不按张收费的型号是 0
+    # 有的型号改图时，传上去的原图另外收钱：这时再写一个 yuan_per_input_image（每张原图多少钱），不收的不用写
 
     def supports_seed(self, capability: Capability) -> bool:
         """这个能力的接口能不能指定 seed。不能的话页面要置灰并说明。"""

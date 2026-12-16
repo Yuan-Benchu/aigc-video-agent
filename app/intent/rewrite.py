@@ -1,5 +1,7 @@
 """第二步，改写提示词：型号和 skill 都定下来以后，让 Claude 照着选中的 skill 卡片把用户的原话写成提示词。
 
+这里的规矩（INSTRUCTIONS）、材料怎么拼（user_message）、回话格式，GPT 那边（gpt.py）用的是同一份。
+
 为什么和判断分成两步：怎么写取决于给谁写。同一句话，交给擅长运镜的视频型号和交给擅长排字的生图型号，
 写法不一样；这要等第一步认出是哪件事、选好型号以后才知道。
 
@@ -55,6 +57,17 @@ def user_message(
     )
 
 
+def read_prompt(answer: str, who: str) -> str:
+    """从接口回的那段 JSON 文字里取出改写好的提示词。who 是哪一家（Claude、GPT）。"""
+    try:
+        prompt = str(json.loads(answer)["prompt"]).strip()
+    except (json.JSONDecodeError, KeyError, TypeError) as error:
+        raise IntentError(f"{who} 回的不是约定的格式：{answer[:80]}") from error
+    if not prompt:
+        raise IntentError(f"{who} 回了一段空的提示词。")
+    return prompt
+
+
 def rewrite_with_claude(
     brief: str,
     *,
@@ -85,10 +98,4 @@ def rewrite_with_claude(
     if response.stop_reason == "max_tokens":
         raise IntentError("Claude 改写到一半被字数上限截断了。")
     answer = next((block.text for block in response.content if block.type == "text"), "")
-    try:
-        prompt = str(json.loads(answer)["prompt"]).strip()
-    except (json.JSONDecodeError, KeyError, TypeError) as error:
-        raise IntentError(f"Claude 回的不是约定的格式：{answer[:80]}") from error
-    if not prompt:
-        raise IntentError("Claude 回了一段空的提示词。")
-    return {"prompt": prompt, "usage": usage_of(response.usage), "seconds": round(seconds, 2)}
+    return {"prompt": read_prompt(answer, "Claude"), "usage": usage_of(response.usage), "seconds": round(seconds, 2)}

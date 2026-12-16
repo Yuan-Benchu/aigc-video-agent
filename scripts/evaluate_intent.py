@@ -7,9 +7,13 @@
     python scripts/evaluate_intent.py --method claude-zero           Claude，只给清单，全卷（收费）
     python scripts/evaluate_intent.py --method claude --model claude-haiku-5-5   换个型号再考
     python scripts/evaluate_intent.py --method claude --paper turns   换成多轮和传图的那份小考卷
+    python scripts/evaluate_intent.py --method gpt                   GPT，清单加例句，全卷（收费）
+    python scripts/evaluate_intent.py --method gpt --model gpt-6-luna   GPT 换个型号再考
+    python scripts/evaluate_intent.py --method gemini --limit 1   Gemini，先试一题（可能收费）
     python scripts/evaluate_intent.py --table                 把存下来的成绩排成一张对比表
 
-Claude 的两种做法要在 .env 里填 ANTHROPIC_API_KEY。答过的题存在 .jsonl 里，中途断了再跑不会重问、
+Claude 的两种做法要在 .env 里填 ANTHROPIC_API_KEY，GPT 要填 OPENAI_API_KEY，Gemini 要填 GEMINI_API_KEY。三家用的是同一份提示词，
+成绩可以直接比。答过的题存在 .jsonl 里，中途断了再跑不会重问、
 不会重复收钱；想从头再考加 --fresh。接口出错的题记在 .errors.jsonl 里，不算成答错。
 """
 
@@ -22,9 +26,14 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 from app.config import PROJECT_ROOT, load_settings
 from app.intent.catalog import BY_ID
 from app.intent.claude import IntentError, build_client
+from app.intent.gpt import GPTClient
+from app.intent.gemini import GeminiClient
 from app.intent.routes import METHOD_LABELS, recognize
 from app.intent.scoring import score, spend
 
@@ -33,10 +42,11 @@ CASES_PATH = PROJECT_ROOT / "docs" / "intent" / "cases.json"
 PAPERS = {"single": CASES_PATH, "turns": PROJECT_ROOT / "docs" / "intent" / "turns.json"}
 RESULTS_DIR = PROJECT_ROOT / "docs" / "intent" / "results"
 PARALLEL_CALLS = 4
+PAID_PREFIXES = ("claude", "gpt", "gemini")  # 云端识别可能计费
 
 
 def run_name(method: str, model: str, paper: str = "single") -> str:
-    name = f"{method}@{model}" if method.startswith("claude") else method
+    name = f"{method}@{model}" if method.startswith(PAID_PREFIXES) else method
     return name if paper == "single" else f"{name}+{paper}"
 
 
@@ -75,10 +85,20 @@ def examine(method: str, model: str, limit: int, fresh: bool, paper: str = "sing
     rows_path = RESULTS_DIR / f"{name}.jsonl"
     errors_path = RESULTS_DIR / f"{name}.errors.jsonl"
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    paid = method.startswith("claude")
+    paid = method.startswith(PAID_PREFIXES)
 
     client = None
-    if paid:
+    if method.startswith("gemini"):
+        settings = load_settings()
+        if not settings.gemini_api_key:
+            sys.exit("请先在 .env 中配置 GEMINI_API_KEY。")
+        client = GeminiClient(settings.gemini_api_key)
+    elif method.startswith("gpt"):
+        settings = load_settings()
+        if not settings.openai_api_key:
+            sys.exit("还没填 OpenAI 的密钥：在 .env 里加一行 OPENAI_API_KEY=你的密钥，再跑。")
+        client = GPTClient(settings.openai_api_key)
+    elif paid:
         settings = load_settings()
         if not settings.anthropic_api_key:
             sys.exit("还没填 Claude 的密钥：在 .env 里加一行 ANTHROPIC_API_KEY=你的密钥，再跑。")
@@ -106,8 +126,12 @@ def examine(method: str, model: str, limit: int, fresh: bool, paper: str = "sing
             with rows_path.open("a", encoding="utf-8") as file:
                 file.write(json.dumps(row, ensure_ascii=False) + "\n")
 
-    with ThreadPoolExecutor(max_workers=PARALLEL_CALLS if paid else 1) as pool:
-        list(pool.map(ask, todo))
+    try:
+        with ThreadPoolExecutor(max_workers=PARALLEL_CALLS if paid else 1) as pool:
+            list(pool.map(ask, todo))
+    finally:
+        if isinstance(client, GeminiClient):
+            client.close()
 
     rows = [done[case["id"]] for case in cases if case["id"] in done]
     summary = {
@@ -117,7 +141,7 @@ def examine(method: str, model: str, limit: int, fresh: bool, paper: str = "sing
     if paid:
         summary["spend"] = spend(rows)
         # 回话的型号和点名的不一样：多半是安全规则触发后换了型号，这几题单独记数
-        summary["answered_by_other_model"] = sum(not row["model"].startswith(model) for row in rows)
+        summary["answered_by_other_model"] = sum(not row["model"].startswith(model) for row in rows if row.get("model"))
     if not limit:  # 试跑的成绩不存成正式成绩
         (RESULTS_DIR / f"{name}.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return summary
@@ -129,6 +153,8 @@ def percent(value: float | None) -> str:
 
 def money(value: float | None) -> str:
     """一句话的钱数很小（便宜的型号不到万分之一美元），写成小数，不用 7e-05 这种写法。"""
+    if value is None:
+        return "待核实"
     return "0" if not value else f"{value:.5f}".rstrip("0").rstrip(".")
 
 
@@ -173,7 +199,7 @@ def table() -> str:
             f"| {item['method_label']}{'（多轮和传图卷）' if item.get('paper') == 'turns' else ''} | {item['model'] or '本机'} "
             f"| {item['correct']} / {item['cases']} | {percent(item['accuracy'])} "
             f"| {percent(item['wrongly_refused'])} | {percent(item['wrongly_asked'])} "
-            f"| {money(cost.get('usd_per_call'))} | {cost.get('seconds_median', '不到 0.01') or '不到 0.01'} |"
+            f"| {money(cost.get('usd_per_call', 0))} | {cost.get('seconds_median', '不到 0.01') or '不到 0.01'} |"
         )
     return "\n".join(lines)
 
@@ -181,7 +207,7 @@ def table() -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description="考一种意图识别的做法")
     parser.add_argument("--method", choices=list(METHOD_LABELS), help="考哪种做法")
-    parser.add_argument("--model", default="", help="Claude 的型号，默认用 .env 里的 INTENT_MODEL")
+    parser.add_argument("--model", default="", help="型号。默认用 .env 里的 INTENT_MODEL、OPENAI_INTENT_MODEL 或 GEMINI_INTENT_MODEL")
     parser.add_argument("--paper", choices=list(PAPERS), default="single", help="考哪份卷：single 一句话的，turns 多轮和传图的")
     parser.add_argument("--limit", type=int, default=0, help="只试几句（每一类都抽到），成绩不存成正式的")
     parser.add_argument("--fresh", action="store_true", help="丢掉以前答过的，从头再考")
@@ -194,7 +220,9 @@ def main() -> None:
         return
     if not args.method:
         parser.error("要写 --method，或者用 --table 看对比表")
-    model = args.model or load_settings().intent_model
+    settings = load_settings()
+    defaults = {"gemini": settings.gemini_intent_model, "gpt": settings.gpt_intent_model}
+    model = args.model or defaults.get(args.method.split("-")[0], settings.intent_model)
     print(report(examine(args.method, model, args.limit, args.fresh, args.paper)))
 
 

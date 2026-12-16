@@ -21,6 +21,9 @@ def main() -> None:
     print(f"数据目录：{settings.data_dir}")
     print(f"轮询间隔：{settings.poll_interval_seconds} 秒")
     print(f"任务期限：{settings.task_deadline_seconds} 秒")
+    for name, configured in (("Claude", settings.anthropic_api_key), ("GPT", settings.openai_api_key),
+                             ("Gemini", settings.gemini_api_key)):
+        print(f"意图识别 {name}：{'已配置' if configured else '未配置'}")
     print("型号：")
     for listing in build_model_listings(settings):
         state = "能用" if listing.available else f"还没填 {'、'.join(listing.missing_settings)}"

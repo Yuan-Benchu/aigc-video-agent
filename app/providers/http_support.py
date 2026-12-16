@@ -38,14 +38,18 @@ def new_client(
 
 
 async def send_submit(
-    client: httpx.AsyncClient, url: str, headers: dict, body: dict
+    client: httpx.AsyncClient, url: str, headers: dict, body: dict, files: list | None = None
 ) -> httpx.Response:
     """发「提交生成」的请求，并把网络层的出错分成两种。
 
     连接都没建立：请求肯定没发出去，可以放心重试。
     连接建立之后才断或超时：对方可能已经收到，不能重发。
+
+    平时 body 按 JSON 发。给了 files 就改成表单上传（body 是表单里的文字项），有的接口要这样收图片。
     """
     try:
+        if files:
+            return await client.post(url, headers=headers, data=body, files=files)
         return await client.post(url, headers=headers, json=body)
     except (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout) as error:
         raise ProviderError(

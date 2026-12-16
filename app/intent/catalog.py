@@ -1,7 +1,7 @@
 """应用层：平台对外能办的事，一件一行。意图识别就是把一句话对到这张表上。
 
 要让平台多办一件事，先在这里加一行，再在 route_for 里写它该带到哪一页。
-三种识别做法（规则、例句、Claude）都读这张表，不各写各的。
+本地和云端识别都读这张表，不各写各的。
 """
 
 from __future__ import annotations
@@ -87,9 +87,9 @@ def route_for(
     不替用户点「生成」：花钱的那一下，要么用户自己点，要么用户事先说过「直接开始」。
     """
     if intent_id == "ad_video":
-        say = "走「分镜工作流」：先把这条片子拆成几个镜头，再一个个出。"
+        say = "已打开分镜工坊，先把这条片子拆成几个镜头。"
         if attachments:
-            say += "你传的图分镜工作流暂时用不上，拆完镜头以后可以在每个镜头里单独传。"
+            say += "请在新项目的素材图栏确认参考图。"
         return {"tab": "storyboard", "view": "new", "brief": brief, "say": say}
     if intent_id in ("poster_image", "image", "video_clip"):
         if intent_id == "video_clip":
@@ -99,12 +99,12 @@ def route_for(
         needs_upload = uses_reference_image and attachments == 0
         say = f"走「{CAPABILITY_NAMES[capability]}」。"
         if needs_upload:
-            say += "这件事要用到你的图，点输入框左边的「＋」传上来。"
+            say += "这件事要用到你的图，点输入框左边的图片按钮，把参考图传上来。"
         return {"tab": "tasks", "capability": capability, "prompt": brief, "needs_upload": needs_upload, "say": say}
     if intent_id == "recut":
         return {"tab": "storyboard", "view": "recut", "say": "已打开「改现成的片子」，先把片子传上来。"}
     if intent_id == "evaluate":
-        return {"tab": "summary", "say": "已打开「成绩表」。单条结果的评测在「任务」页每条任务下面。"}
+        return {"tab": "summary", "say": "已打开评测中心。单条作品可在创作台的生成记录里评测。"}
     if intent_id == "clarify":
         return {"say": question or CLARIFY_FALLBACK}
     doable = "、".join(BY_ID[item].label for item in DOABLE_IDS)
