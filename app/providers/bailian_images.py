@@ -43,8 +43,9 @@ from app.tasks.models import Capability, ErrorKind
 
 TEXT_AND_EDIT = frozenset({Capability.TEXT_TO_IMAGE, Capability.IMAGE_TO_IMAGE})
 GENERATION_PATH = "/services/aigc/multimodal-generation/generation"
-# 万相用档位写大小，画面比例模型自己定；4K 只有 pro 版的文生图能用，这里不放
-WAN_SIZES = ("1K", "2K")
+# 万相两种写法都收：写档位（1K、2K），没有输入图时出的是方图；写「宽*高」，横竖比例自己定。
+# 宽高的总像素要在 768*768 到 2048*2048 之间。4K 只有 pro 版的文生图能用，这里不放
+WAN_SIZES = ("1K", "2K", "1280*720", "720*1280", "1280*960", "960*1280")
 # 千问用「宽*高」写大小（中间是星号）。后四个是文档推荐的横竖比例
 QWEN_SIZES = ("1024*1024", "2048*2048", "2688*1536", "1536*2688", "2368*1728", "1728*2368")
 WAN_FIXED_PARAMETERS = {"n": 1, "watermark": False}

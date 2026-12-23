@@ -6,17 +6,27 @@
   "asked_now": 12,
   "errors": 0,
   "cases": 12,
-  "correct": 3,
-  "accuracy": 0.25,
+  "correct": 2,
+  "accuracy": 0.167,
   "accuracy_range": [
-    0.089,
-    0.532
+    0.047,
+    0.448
   ],
   "per_intent": {
     "ad_video": {
       "cases": 1,
-      "recall": 1.0,
-      "precision": 1.0
+      "recall": 0.0,
+      "precision": 0.0
+    },
+    "short_drama": {
+      "cases": 0,
+      "recall": null,
+      "precision": null
+    },
+    "film": {
+      "cases": 0,
+      "recall": null,
+      "precision": null
     },
     "poster_image": {
       "cases": 1,
@@ -51,7 +61,7 @@
     "out_of_scope": {
       "cases": 1,
       "recall": 1.0,
-      "precision": 0.25
+      "precision": 0.2
     }
   },
   "confusions": [
@@ -62,12 +72,12 @@
     },
     {
       "expected": "video_clip",
-      "predicted": "clarify",
+      "predicted": "ad_video",
       "count": 1
     },
     {
       "expected": "image",
-      "predicted": "video_clip",
+      "predicted": "ad_video",
       "count": 1
     },
     {
@@ -86,6 +96,11 @@
       "count": 1
     },
     {
+      "expected": "ad_video",
+      "predicted": "out_of_scope",
+      "count": 1
+    },
+    {
       "expected": "evaluate",
       "predicted": "video_clip",
       "count": 1
@@ -101,8 +116,8 @@
       "count": 1
     }
   ],
-  "wrongly_refused": 0.2,
-  "wrongly_asked": 0.2,
+  "wrongly_refused": 0.3,
+  "wrongly_asked": 0.1,
   "reference": {
     "cases": 0,
     "accuracy": null
@@ -114,6 +129,7 @@
     "h-turn-5",
     "h-turn-7",
     "h-turn-8",
+    "h-turn-9",
     "h-turn-10",
     "h-turn-11",
     "h-turn-12"

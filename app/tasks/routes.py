@@ -14,6 +14,7 @@ from pathlib import Path
 from fastapi import APIRouter, Form, HTTPException, Request, UploadFile
 from fastapi.responses import StreamingResponse
 
+from app.intent.scenes import BY_ID as SCENE_BY_ID, label_of
 from app.providers.catalog import ModelListing
 from app.tasks.models import TERMINAL_STATUSES, Capability, Task
 from app.tasks.service import InvalidTaskInput, RequestIdConflict, TaskService
@@ -56,6 +57,8 @@ def task_to_json(task: Task) -> dict:
         "attempts": task.attempts,
         "created_at": task.created_at,
         "elapsed_seconds": task.elapsed_seconds,
+        "scene": task.scene,
+        "scene_label": label_of(task.scene),
     }
 
 
@@ -124,7 +127,11 @@ async def create_task(
     seed: str = Form(""),
     params: str = Form("{}"),
     image: UploadFile | None = None,
+    scene: str = Form(""),
+    plan_id: str = Form(""),
 ) -> dict:
+    if scene and scene not in SCENE_BY_ID:
+        raise HTTPException(status_code=400, detail=f"没有「{scene}」这个业务场景")
     try:
         parsed_capability = Capability(capability)
         parsed_seed = int(seed) if seed.strip() else None
@@ -145,6 +152,8 @@ async def create_task(
             params=parsed_params,
             input_image=input_image,
             request_id=request_id,
+            scene=scene,
+            plan_id=plan_id,
         )
     except InvalidTaskInput as error:
         raise HTTPException(status_code=400, detail=str(error)) from error

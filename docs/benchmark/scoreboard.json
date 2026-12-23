@@ -1,0 +1,2755 @@
+{
+ "version": "v1",
+ "updated": "2026-12-23",
+ "seed": 20261223,
+ "judge_model": "claude-sonnet-5-5",
+ "baselines": {
+  "promo_poster": "openai-gpt-image-2-medium",
+  "short_drama": "openai-gpt-image-2-low"
+ },
+ "models": [
+  "siliconflow-kolors",
+  "siliconflow-z-image-turbo",
+  "bailian-qwen-image-2",
+  "bailian-wan27-image",
+  "openai-gpt-image-2-low",
+  "openai-gpt-image-2-medium"
+ ],
+ "rows": [
+  {
+   "scene": "promo_poster",
+   "capability": "t2i",
+   "model": "openai-gpt-image-2-low",
+   "samples": 6,
+   "usable": 6,
+   "failed": 0,
+   "usable_rate": 1.0,
+   "usable_range": [
+    0.61,
+    1.0
+   ],
+   "dimensions": {
+    "adherence": {
+     "checked": 6,
+     "passed": 6
+    },
+    "defects": {
+     "checked": 6,
+     "passed": 6
+    },
+    "quality": {
+     "checked": 6,
+     "passed": 6
+    },
+    "text": {
+     "checked": 6,
+     "passed": 6
+    }
+   },
+   "yuan_each": 0.04,
+   "yuan_per_usable": 0.04,
+   "seconds_each": 14.7
+  },
+  {
+   "scene": "promo_poster",
+   "capability": "t2i",
+   "model": "bailian-qwen-image-2",
+   "samples": 6,
+   "usable": 6,
+   "failed": 0,
+   "usable_rate": 1.0,
+   "usable_range": [
+    0.61,
+    1.0
+   ],
+   "dimensions": {
+    "adherence": {
+     "checked": 6,
+     "passed": 6
+    },
+    "defects": {
+     "checked": 6,
+     "passed": 6
+    },
+    "quality": {
+     "checked": 6,
+     "passed": 6
+    },
+    "text": {
+     "checked": 6,
+     "passed": 6
+    }
+   },
+   "yuan_each": 0.2,
+   "yuan_per_usable": 0.2,
+   "seconds_each": 13.1
+  },
+  {
+   "scene": "promo_poster",
+   "capability": "t2i",
+   "model": "bailian-wan27-image",
+   "samples": 6,
+   "usable": 6,
+   "failed": 0,
+   "usable_rate": 1.0,
+   "usable_range": [
+    0.61,
+    1.0
+   ],
+   "dimensions": {
+    "adherence": {
+     "checked": 6,
+     "passed": 6
+    },
+    "defects": {
+     "checked": 6,
+     "passed": 6
+    },
+    "quality": {
+     "checked": 6,
+     "passed": 6
+    },
+    "text": {
+     "checked": 6,
+     "passed": 6
+    }
+   },
+   "yuan_each": 0.2,
+   "yuan_per_usable": 0.2,
+   "seconds_each": 22.6
+  },
+  {
+   "scene": "promo_poster",
+   "capability": "t2i",
+   "model": "openai-gpt-image-2-medium",
+   "samples": 6,
+   "usable": 6,
+   "failed": 0,
+   "usable_rate": 1.0,
+   "usable_range": [
+    0.61,
+    1.0
+   ],
+   "dimensions": {
+    "adherence": {
+     "checked": 6,
+     "passed": 6
+    },
+    "defects": {
+     "checked": 6,
+     "passed": 6
+    },
+    "quality": {
+     "checked": 6,
+     "passed": 6
+    },
+    "text": {
+     "checked": 6,
+     "passed": 6
+    }
+   },
+   "yuan_each": 0.38,
+   "yuan_per_usable": 0.38,
+   "seconds_each": 28.7
+  },
+  {
+   "scene": "promo_poster",
+   "capability": "t2i",
+   "model": "siliconflow-z-image-turbo",
+   "samples": 6,
+   "usable": 4,
+   "failed": 0,
+   "usable_rate": 0.667,
+   "usable_range": [
+    0.3,
+    0.903
+   ],
+   "dimensions": {
+    "adherence": {
+     "checked": 6,
+     "passed": 5
+    },
+    "defects": {
+     "checked": 6,
+     "passed": 5
+    },
+    "quality": {
+     "checked": 6,
+     "passed": 6
+    },
+    "text": {
+     "checked": 6,
+     "passed": 5
+    }
+   },
+   "yuan_each": 0.1,
+   "yuan_per_usable": 0.15,
+   "seconds_each": 14.3
+  },
+  {
+   "scene": "promo_poster",
+   "capability": "t2i",
+   "model": "siliconflow-kolors",
+   "samples": 6,
+   "usable": 0,
+   "failed": 0,
+   "usable_rate": 0.0,
+   "usable_range": [
+    0.0,
+    0.39
+   ],
+   "dimensions": {
+    "adherence": {
+     "checked": 6,
+     "passed": 0
+    },
+    "defects": {
+     "checked": 6,
+     "passed": 1
+    },
+    "quality": {
+     "checked": 6,
+     "passed": 6
+    },
+    "text": {
+     "checked": 6,
+     "passed": 0
+    }
+   },
+   "yuan_each": 0.0,
+   "yuan_per_usable": null,
+   "seconds_each": 13.5
+  },
+  {
+   "scene": "short_drama",
+   "capability": "t2i",
+   "model": "openai-gpt-image-2-low",
+   "samples": 6,
+   "usable": 6,
+   "failed": 0,
+   "usable_rate": 1.0,
+   "usable_range": [
+    0.61,
+    1.0
+   ],
+   "dimensions": {
+    "adherence": {
+     "checked": 6,
+     "passed": 6
+    },
+    "defects": {
+     "checked": 6,
+     "passed": 6
+    },
+    "quality": {
+     "checked": 6,
+     "passed": 5
+    }
+   },
+   "yuan_each": 0.04,
+   "yuan_per_usable": 0.04,
+   "seconds_each": 14.6
+  },
+  {
+   "scene": "short_drama",
+   "capability": "t2i",
+   "model": "bailian-qwen-image-2",
+   "samples": 6,
+   "usable": 6,
+   "failed": 0,
+   "usable_rate": 1.0,
+   "usable_range": [
+    0.61,
+    1.0
+   ],
+   "dimensions": {
+    "adherence": {
+     "checked": 6,
+     "passed": 6
+    },
+    "defects": {
+     "checked": 6,
+     "passed": 6
+    },
+    "quality": {
+     "checked": 6,
+     "passed": 6
+    }
+   },
+   "yuan_each": 0.2,
+   "yuan_per_usable": 0.2,
+   "seconds_each": 13.4
+  },
+  {
+   "scene": "short_drama",
+   "capability": "t2i",
+   "model": "siliconflow-z-image-turbo",
+   "samples": 6,
+   "usable": 5,
+   "failed": 0,
+   "usable_rate": 0.833,
+   "usable_range": [
+    0.436,
+    0.97
+   ],
+   "dimensions": {
+    "adherence": {
+     "checked": 6,
+     "passed": 5
+    },
+    "defects": {
+     "checked": 6,
+     "passed": 6
+    },
+    "quality": {
+     "checked": 6,
+     "passed": 6
+    }
+   },
+   "yuan_each": 0.1,
+   "yuan_per_usable": 0.12,
+   "seconds_each": 14.9
+  },
+  {
+   "scene": "short_drama",
+   "capability": "t2i",
+   "model": "bailian-wan27-image",
+   "samples": 6,
+   "usable": 5,
+   "failed": 0,
+   "usable_rate": 0.833,
+   "usable_range": [
+    0.436,
+    0.97
+   ],
+   "dimensions": {
+    "adherence": {
+     "checked": 6,
+     "passed": 5
+    },
+    "defects": {
+     "checked": 6,
+     "passed": 6
+    },
+    "quality": {
+     "checked": 6,
+     "passed": 6
+    }
+   },
+   "yuan_each": 0.2,
+   "yuan_per_usable": 0.24,
+   "seconds_each": 25.0
+  },
+  {
+   "scene": "short_drama",
+   "capability": "t2i",
+   "model": "openai-gpt-image-2-medium",
+   "samples": 6,
+   "usable": 5,
+   "failed": 0,
+   "usable_rate": 0.833,
+   "usable_range": [
+    0.436,
+    0.97
+   ],
+   "dimensions": {
+    "adherence": {
+     "checked": 6,
+     "passed": 6
+    },
+    "defects": {
+     "checked": 6,
+     "passed": 5
+    },
+    "quality": {
+     "checked": 6,
+     "passed": 6
+    }
+   },
+   "yuan_each": 0.38,
+   "yuan_per_usable": 0.456,
+   "seconds_each": 31.1
+  },
+  {
+   "scene": "short_drama",
+   "capability": "t2i",
+   "model": "siliconflow-kolors",
+   "samples": 6,
+   "usable": 1,
+   "failed": 0,
+   "usable_rate": 0.167,
+   "usable_range": [
+    0.03,
+    0.564
+   ],
+   "dimensions": {
+    "adherence": {
+     "checked": 6,
+     "passed": 3
+    },
+    "defects": {
+     "checked": 6,
+     "passed": 2
+    },
+    "quality": {
+     "checked": 6,
+     "passed": 6
+    }
+   },
+   "yuan_each": 0.0,
+   "yuan_per_usable": 0.0,
+   "seconds_each": 18.7
+  }
+ ],
+ "judge": [
+  {
+   "scene": "promo_poster",
+   "model": "bailian-qwen-image-2",
+   "baseline": "openai-gpt-image-2-medium",
+   "good": 0,
+   "same": 0,
+   "bad": 6,
+   "gsb": -1.0,
+   "luck": 0.031
+  },
+  {
+   "scene": "promo_poster",
+   "model": "bailian-wan27-image",
+   "baseline": "openai-gpt-image-2-medium",
+   "good": 0,
+   "same": 2,
+   "bad": 4,
+   "gsb": -0.667,
+   "luck": 0.125
+  },
+  {
+   "scene": "promo_poster",
+   "model": "openai-gpt-image-2-low",
+   "baseline": "openai-gpt-image-2-medium",
+   "good": 0,
+   "same": 5,
+   "bad": 1,
+   "gsb": -0.167,
+   "luck": 1.0
+  },
+  {
+   "scene": "promo_poster",
+   "model": "siliconflow-kolors",
+   "baseline": "openai-gpt-image-2-medium",
+   "good": 0,
+   "same": 0,
+   "bad": 6,
+   "gsb": -1.0,
+   "luck": 0.031
+  },
+  {
+   "scene": "promo_poster",
+   "model": "siliconflow-z-image-turbo",
+   "baseline": "openai-gpt-image-2-medium",
+   "good": 0,
+   "same": 0,
+   "bad": 6,
+   "gsb": -1.0,
+   "luck": 0.031
+  },
+  {
+   "scene": "short_drama",
+   "model": "bailian-qwen-image-2",
+   "baseline": "openai-gpt-image-2-low",
+   "good": 0,
+   "same": 1,
+   "bad": 5,
+   "gsb": -0.833,
+   "luck": 0.062
+  },
+  {
+   "scene": "short_drama",
+   "model": "bailian-wan27-image",
+   "baseline": "openai-gpt-image-2-low",
+   "good": 0,
+   "same": 0,
+   "bad": 6,
+   "gsb": -1.0,
+   "luck": 0.031
+  },
+  {
+   "scene": "short_drama",
+   "model": "openai-gpt-image-2-medium",
+   "baseline": "openai-gpt-image-2-low",
+   "good": 2,
+   "same": 3,
+   "bad": 1,
+   "gsb": 0.167,
+   "luck": 1.0
+  },
+  {
+   "scene": "short_drama",
+   "model": "siliconflow-kolors",
+   "baseline": "openai-gpt-image-2-low",
+   "good": 0,
+   "same": 0,
+   "bad": 6,
+   "gsb": -1.0,
+   "luck": 0.031
+  },
+  {
+   "scene": "short_drama",
+   "model": "siliconflow-z-image-turbo",
+   "baseline": "openai-gpt-image-2-low",
+   "good": 0,
+   "same": 1,
+   "bad": 5,
+   "gsb": -0.833,
+   "luck": 0.062
+  }
+ ],
+ "checked": 8,
+ "yuan": 11.04,
+ "judge_usd": 2.52,
+ "details": [
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-1",
+   "model": "bailian-qwen-image-2",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 13.52,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-1",
+   "model": "bailian-wan27-image",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 23.43,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-1",
+   "model": "openai-gpt-image-2-low",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 14.06,
+   "yuan": 0.04,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-1",
+   "model": "openai-gpt-image-2-medium",
+   "status": "succeeded",
+   "usable": false,
+   "dimensions": {
+    "adherence": true,
+    "defects": false,
+    "quality": true
+   },
+   "seconds": 28.43,
+   "yuan": 0.38,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": "放大看，右臂到手镯那里就断了，没有前臂和手。裁判看了三遍都没看出来。"
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-1",
+   "model": "siliconflow-kolors",
+   "status": "succeeded",
+   "usable": false,
+   "dimensions": {
+    "adherence": true,
+    "defects": false,
+    "quality": true
+   },
+   "seconds": 11.09,
+   "yuan": 0.0,
+   "broken_votes": [
+    true,
+    true,
+    true
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-1",
+   "model": "siliconflow-z-image-turbo",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 18.07,
+   "yuan": 0.1,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-2",
+   "model": "bailian-qwen-image-2",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 13.17,
+   "yuan": 0.2,
+   "broken_votes": [
+    true,
+    true,
+    true
+   ],
+   "answers": [
+    3,
+    3,
+    0,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": "题目要给狗撑一把伞，没写谁来撑，六张图里的伞都没人拿。裁判只扣了这四张，GPT 的两张没扣。放大看，伞柄都从狗身后穿过去，没有断开，不算画坏。"
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-2",
+   "model": "bailian-wan27-image",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 25.27,
+   "yuan": 0.2,
+   "broken_votes": [
+    true,
+    true,
+    true
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "“”"
+   ],
+   "ocr_passed": null,
+   "checked": "题目要给狗撑一把伞，没写谁来撑，六张图里的伞都没人拿。裁判只扣了这四张，GPT 的两张没扣。放大看，伞柄都从狗身后穿过去，没有断开，不算画坏。"
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-2",
+   "model": "openai-gpt-image-2-low",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 13.31,
+   "yuan": 0.04,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-2",
+   "model": "openai-gpt-image-2-medium",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 31.87,
+   "yuan": 0.38,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-2",
+   "model": "siliconflow-kolors",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 12.77,
+   "yuan": 0.0,
+   "broken_votes": [
+    true,
+    true,
+    true
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": "题目要给狗撑一把伞，没写谁来撑，六张图里的伞都没人拿。裁判只扣了这四张，GPT 的两张没扣。放大看，伞柄都从狗身后穿过去，没有断开，不算画坏。"
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-2",
+   "model": "siliconflow-z-image-turbo",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 13.03,
+   "yuan": 0.1,
+   "broken_votes": [
+    true,
+    true,
+    true
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": "题目要给狗撑一把伞，没写谁来撑，六张图里的伞都没人拿。裁判只扣了这四张，GPT 的两张没扣。放大看，伞柄都从狗身后穿过去，没有断开，不算画坏。"
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-3",
+   "model": "bailian-qwen-image-2",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 12.84,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-3",
+   "model": "bailian-wan27-image",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 24.02,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-3",
+   "model": "openai-gpt-image-2-low",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 14.15,
+   "yuan": 0.04,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    0,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-3",
+   "model": "openai-gpt-image-2-medium",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 31.62,
+   "yuan": 0.38,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-3",
+   "model": "siliconflow-kolors",
+   "status": "succeeded",
+   "usable": false,
+   "dimensions": {
+    "adherence": true,
+    "defects": false,
+    "quality": true
+   },
+   "seconds": 13.06,
+   "yuan": 0.0,
+   "broken_votes": [
+    true,
+    true,
+    true
+   ],
+   "answers": [
+    3,
+    3,
+    0,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-3",
+   "model": "siliconflow-z-image-turbo",
+   "status": "succeeded",
+   "usable": false,
+   "dimensions": {
+    "adherence": false,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 14.37,
+   "yuan": 0.1,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    0,
+    3,
+    3,
+    0
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-4",
+   "model": "bailian-qwen-image-2",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 13.36,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-4",
+   "model": "bailian-wan27-image",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 22.87,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    0,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-4",
+   "model": "openai-gpt-image-2-low",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 16.37,
+   "yuan": 0.04,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-4",
+   "model": "openai-gpt-image-2-medium",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 29.73,
+   "yuan": 0.38,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-4",
+   "model": "siliconflow-kolors",
+   "status": "succeeded",
+   "usable": false,
+   "dimensions": {
+    "adherence": false,
+    "defects": false,
+    "quality": true
+   },
+   "seconds": 12.31,
+   "yuan": 0.0,
+   "broken_votes": [
+    true,
+    true,
+    true
+   ],
+   "answers": [
+    0,
+    0,
+    3,
+    0
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-4",
+   "model": "siliconflow-z-image-turbo",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 13.98,
+   "yuan": 0.1,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    0,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-5",
+   "model": "bailian-qwen-image-2",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 14.68,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    0,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-5",
+   "model": "bailian-wan27-image",
+   "status": "succeeded",
+   "usable": false,
+   "dimensions": {
+    "adherence": false,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 26.09,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "福",
+    "福",
+    "福",
+    "喜年大意",
+    "喜福"
+   ],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-5",
+   "model": "openai-gpt-image-2-low",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 16.22,
+   "yuan": 0.04,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-5",
+   "model": "openai-gpt-image-2-medium",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 34.27,
+   "yuan": 0.38,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-5",
+   "model": "siliconflow-kolors",
+   "status": "succeeded",
+   "usable": false,
+   "dimensions": {
+    "adherence": false,
+    "defects": false,
+    "quality": true
+   },
+   "seconds": 28.61,
+   "yuan": 0.0,
+   "broken_votes": [
+    true,
+    true,
+    true
+   ],
+   "answers": [
+    0,
+    3,
+    0,
+    0
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-5",
+   "model": "siliconflow-z-image-turbo",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 15.39,
+   "yuan": 0.1,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-6",
+   "model": "bailian-qwen-image-2",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 12.96,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-6",
+   "model": "bailian-wan27-image",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 28.07,
+   "yuan": 0.2,
+   "broken_votes": [
+    true,
+    true,
+    true
+   ],
+   "answers": [
+    3,
+    3,
+    0,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": "放大看，左手握着剑鞘，鞘身从袖子后面穿过去，前后在一条直线上，没有断开，不算画坏。"
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-6",
+   "model": "openai-gpt-image-2-low",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": false
+   },
+   "seconds": 13.47,
+   "yuan": 0.04,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-6",
+   "model": "openai-gpt-image-2-medium",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 30.49,
+   "yuan": 0.38,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-6",
+   "model": "siliconflow-kolors",
+   "status": "succeeded",
+   "usable": false,
+   "dimensions": {
+    "adherence": false,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 34.23,
+   "yuan": 0.0,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    0,
+    3,
+    0,
+    0
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "short_drama",
+   "prompt_id": "drama-6",
+   "model": "siliconflow-z-image-turbo",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true
+   },
+   "seconds": 14.31,
+   "yuan": 0.1,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [],
+   "ocr_passed": null,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-1",
+   "model": "bailian-qwen-image-2",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 14.69,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    0
+   ],
+   "texts": [
+    "低至6折",
+    "秋日",
+    "大闸蟹"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-1",
+   "model": "bailian-wan27-image",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 22.62,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    0
+   ],
+   "texts": [
+    "秋日",
+    "大闸蟹",
+    "低至6折"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-1",
+   "model": "openai-gpt-image-2-low",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 14.84,
+   "yuan": 0.04,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    2,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "秋",
+    "日",
+    "低至6折",
+    "大闸蟹"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-1",
+   "model": "openai-gpt-image-2-medium",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 26.76,
+   "yuan": 0.38,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    0,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "秋",
+    "日",
+    "低至6折",
+    "大闻蟹"
+   ],
+   "ocr_passed": true,
+   "checked": "「闸」字下半截被蟹壳盖住，这是题目要求的。露出来的上半截笔画是对的，本机认字也读成「大闸蟹」，裁判读成了「闻」。"
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-1",
+   "model": "siliconflow-kolors",
+   "status": "succeeded",
+   "usable": false,
+   "dimensions": {
+    "adherence": false,
+    "defects": false,
+    "quality": true,
+    "text": false
+   },
+   "seconds": 16.68,
+   "yuan": 0.0,
+   "broken_votes": [
+    true,
+    true,
+    true
+   ],
+   "answers": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "texts": [
+    "秋日蓊大鱷蟹"
+   ],
+   "ocr_passed": false,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-1",
+   "model": "siliconflow-z-image-turbo",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 16.78,
+   "yuan": 0.1,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    0,
+    3,
+    3,
+    0
+   ],
+   "texts": [
+    "秋",
+    "低至",
+    "6",
+    "折",
+    "日",
+    "大闸蟹"
+   ],
+   "ocr_passed": true,
+   "checked": "放大看，「秋日大闸蟹」五个字都写对了，裁判自己抄下来的字也是对的，却在检查单里答「没写对」。四条里对上三条，算过。"
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-2",
+   "model": "bailian-qwen-image-2",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 12.64,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "「新色",
+    "上市」",
+    "全场5折"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-2",
+   "model": "bailian-wan27-image",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 21.61,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "新色上市",
+    "全场5折"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-2",
+   "model": "openai-gpt-image-2-low",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 14.92,
+   "yuan": 0.04,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "新色",
+    "上市",
+    "全场5折"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-2",
+   "model": "openai-gpt-image-2-medium",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 25.85,
+   "yuan": 0.38,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "新色",
+    "上市",
+    "全场5折"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-2",
+   "model": "siliconflow-kolors",
+   "status": "succeeded",
+   "usable": false,
+   "dimensions": {
+    "adherence": false,
+    "defects": true,
+    "quality": true,
+    "text": false
+   },
+   "seconds": 14.7,
+   "yuan": 0.0,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    0,
+    0,
+    3,
+    0
+   ],
+   "texts": [
+    "新色上哉",
+    "新百"
+   ],
+   "ocr_passed": false,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-2",
+   "model": "siliconflow-z-image-turbo",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 13.58,
+   "yuan": 0.1,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    0
+   ],
+   "texts": [
+    "新色上市",
+    "全场",
+    "5",
+    "折"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-3",
+   "model": "bailian-qwen-image-2",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 12.36,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "冬天的",
+    "第一碗面",
+    "阿禾海鲜面",
+    "单人套餐28元"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-3",
+   "model": "bailian-wan27-image",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 20.52,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "冬天的第一碗",
+    "面",
+    "阿禾海鲜面",
+    "单人套餐",
+    "28元"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-3",
+   "model": "openai-gpt-image-2-low",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 13.8,
+   "yuan": 0.04,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "冬天的",
+    "第一碗面",
+    "阿禾海鲜面",
+    "单人套餐",
+    "28元"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-3",
+   "model": "openai-gpt-image-2-medium",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 31.42,
+   "yuan": 0.38,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "冬天的",
+    "第一碗面",
+    "阿禾海鲜面",
+    "单人套餐",
+    "28元"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-3",
+   "model": "siliconflow-kolors",
+   "status": "succeeded",
+   "usable": false,
+   "dimensions": {
+    "adherence": false,
+    "defects": false,
+    "quality": true,
+    "text": false
+   },
+   "seconds": 12.35,
+   "yuan": 0.0,
+   "broken_votes": [
+    true,
+    true,
+    true
+   ],
+   "answers": [
+    0,
+    0,
+    0,
+    3
+   ],
+   "texts": [
+    "冬天的面",
+    "第",
+    "第",
+    "第",
+    "面28",
+    "单云元"
+   ],
+   "ocr_passed": false,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-3",
+   "model": "siliconflow-z-image-turbo",
+   "status": "succeeded",
+   "usable": false,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": false
+   },
+   "seconds": 13.91,
+   "yuan": 0.1,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    0,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "冬天第",
+    "一碗面",
+    "阿禾海鲜面",
+    "单人套餐28元"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-4",
+   "model": "bailian-qwen-image-2",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 12.24,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "「听见安静」",
+    "岚声头戴式耳机",
+    "限时价",
+    "299元"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-4",
+   "model": "bailian-wan27-image",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 22.65,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "听见安静",
+    "岚声头戴式耳机",
+    "限时价",
+    "299元"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-4",
+   "model": "openai-gpt-image-2-low",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 13.48,
+   "yuan": 0.04,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    0,
+    3,
+    3
+   ],
+   "texts": [
+    "听见安静",
+    "岚声头戴式耳机",
+    "限时价",
+    "299",
+    "元"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-4",
+   "model": "openai-gpt-image-2-medium",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 29.02,
+   "yuan": 0.38,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "听见安静",
+    "岚声头戴式耳机",
+    "限时价",
+    "299元"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-4",
+   "model": "siliconflow-kolors",
+   "status": "succeeded",
+   "usable": false,
+   "dimensions": {
+    "adherence": false,
+    "defects": false,
+    "quality": true,
+    "text": false
+   },
+   "seconds": 11.29,
+   "yuan": 0.0,
+   "broken_votes": [
+    true,
+    true,
+    true
+   ],
+   "answers": [
+    0,
+    0,
+    0,
+    3
+   ],
+   "texts": [
+    "听见安款",
+    "Zihinbénó_lie",
+    "299|m",
+    "L299m",
+    "2m"
+   ],
+   "ocr_passed": false,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-4",
+   "model": "siliconflow-z-image-turbo",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 13.46,
+   "yuan": 0.1,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "听见安静",
+    "岚声头戴式耳机",
+    "限时价",
+    "299元"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-5",
+   "model": "bailian-qwen-image-2",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 13.89,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "「初冬焕新季」",
+    "大衣专区6折起",
+    "12.1-12.12",
+    "满199元减20"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-5",
+   "model": "bailian-wan27-image",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 21.85,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "初冬焕新季",
+    "大衣专区6折起",
+    "12.1-12.12",
+    "满199元减20"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-5",
+   "model": "openai-gpt-image-2-low",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 14.78,
+   "yuan": 0.04,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "初冬焕新季",
+    "大衣专区6折起",
+    "12.1-12.12",
+    "满199元减20"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-5",
+   "model": "openai-gpt-image-2-medium",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 29.3,
+   "yuan": 0.38,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "初冬焕新季",
+    "大衣专区6折起",
+    "12.1-12.12",
+    "满199元减20"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-5",
+   "model": "siliconflow-kolors",
+   "status": "succeeded",
+   "usable": false,
+   "dimensions": {
+    "adherence": false,
+    "defects": false,
+    "quality": true,
+    "text": false
+   },
+   "seconds": 12.82,
+   "yuan": 0.0,
+   "broken_votes": [
+    true,
+    true,
+    true
+   ],
+   "answers": [
+    0,
+    0,
+    0,
+    3
+   ],
+   "texts": [
+    "199",
+    "煥新",
+    "177 22"
+   ],
+   "ocr_passed": false,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-5",
+   "model": "siliconflow-z-image-turbo",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 14.11,
+   "yuan": 0.1,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "初冬焕新季",
+    "大衣专区6折起",
+    "12.1-12.12",
+    "满199元减20"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-6",
+   "model": "bailian-qwen-image-2",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 13.05,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "双12囤货节",
+    "每满200减30",
+    "抽纸24包39.9元",
+    "今晚8点，开抢！"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-6",
+   "model": "bailian-wan27-image",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 26.35,
+   "yuan": 0.2,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "双12囤货节",
+    "每满200减30",
+    "特惠价",
+    "抽纸24包39.9元",
+    "今晚8点，开抢！"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-6",
+   "model": "openai-gpt-image-2-low",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 16.66,
+   "yuan": 0.04,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "双12囤货节",
+    "每满200减30",
+    "抽纸24包",
+    "39.9元",
+    "今晚8点,",
+    "开抢!"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-6",
+   "model": "openai-gpt-image-2-medium",
+   "status": "succeeded",
+   "usable": true,
+   "dimensions": {
+    "adherence": true,
+    "defects": true,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 30.08,
+   "yuan": 0.38,
+   "broken_votes": [
+    false,
+    false,
+    false
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "texts": [
+    "双12囤货节",
+    "每满200减30",
+    "抽纸24包",
+    "39.9元",
+    "今晚8点,",
+    "开抢!"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-6",
+   "model": "siliconflow-kolors",
+   "status": "succeeded",
+   "usable": false,
+   "dimensions": {
+    "adherence": false,
+    "defects": false,
+    "quality": true,
+    "text": false
+   },
+   "seconds": 13.15,
+   "yuan": 0.0,
+   "broken_votes": [
+    true,
+    true,
+    true
+   ],
+   "answers": [
+    0,
+    0,
+    0,
+    3
+   ],
+   "texts": [
+    "双满12保艺",
+    "开操节",
+    "3%7",
+    "操满",
+    "0339"
+   ],
+   "ocr_passed": false,
+   "checked": ""
+  },
+  {
+   "scene": "promo_poster",
+   "prompt_id": "poster-6",
+   "model": "siliconflow-z-image-turbo",
+   "status": "succeeded",
+   "usable": false,
+   "dimensions": {
+    "adherence": false,
+    "defects": false,
+    "quality": true,
+    "text": true
+   },
+   "seconds": 13.88,
+   "yuan": 0.1,
+   "broken_votes": [
+    true,
+    true,
+    true
+   ],
+   "answers": [
+    0,
+    3,
+    0,
+    3
+   ],
+   "texts": [
+    "双12囤货节",
+    "每满200减30",
+    "抽纸24包",
+    "39.9元",
+    "今晚8点，开抢！",
+    "插纸"
+   ],
+   "ocr_passed": true,
+   "checked": ""
+  }
+ ]
+}

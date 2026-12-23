@@ -120,12 +120,27 @@
         <p id="task-empty" class="empty" hidden>还没有作品，选一张灵感卡开始吧。</p>
         <ul id="task-list" class="tasks"></ul>
       </div>
-      <div id="panel-summary" class="card" role="tabpanel" aria-labelledby="tab-summary" hidden>
-        <div class="card-head">
-          <div><h2>模型成绩表</h2><p class="hint">每格显示通过数 / 已检查数。「—」代表暂无数据。</p></div>
-          <button id="summary-refresh" type="button">刷新</button>
-        </div>
-        <div id="summary">加载中…</div>
+      <div id="panel-summary" class="scores" role="tabpanel" aria-labelledby="tab-summary" hidden>
+        <section class="card" aria-labelledby="pipeline-title">
+          <div class="card-head">
+            <div><h2 id="pipeline-title">每一环节的指标</h2><p class="hint">离线考的随时能比两个版本，真用的时候才知道人买不买账。</p></div>
+            <button id="summary-refresh" type="button">刷新</button>
+          </div>
+          <div id="pipeline">加载中…</div>
+        </section>
+        <section class="card" aria-labelledby="benchmark-title">
+          <div class="card-head">
+            <div><h2 id="benchmark-title">场景评测</h2><p class="hint">选型号先看这个场景自己测过的几个型号，在它们里面挑；公开榜单只当起点。</p></div>
+            <button id="benchmark-vote" type="button" hidden>盲评</button>
+          </div>
+          <div id="benchmark">加载中…</div>
+        </section>
+        <section class="card" aria-labelledby="summary-title">
+          <div class="card-head">
+            <div><h2 id="summary-title">模型成绩表</h2><p class="hint">不分场景的总账。每格显示通过数 / 已检查数，「—」代表暂无数据。</p></div>
+          </div>
+          <div id="summary">加载中…</div>
+        </section>
       </div>
       <div id="panel-storyboard" class="storyboard" role="tabpanel" aria-labelledby="tab-storyboard" hidden></div>
     </section>
@@ -135,7 +150,10 @@
   <script src="evaluation.js"></script>
   <script src="verdict.js"></script>
   <script src="summary.js"></script>
+  <script src="pipeline.js"></script>
+  <script src="benchmark.js"></script>
   <script src="tasks.js"></script>
+  <script src="repair.js"></script>
   <script src="storyboard.js"></script>
   <script src="form.js"></script>
   <script src="ask.js"></script>

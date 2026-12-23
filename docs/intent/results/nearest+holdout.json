@@ -6,17 +6,27 @@
   "asked_now": 56,
   "errors": 0,
   "cases": 56,
-  "correct": 28,
-  "accuracy": 0.5,
+  "correct": 24,
+  "accuracy": 0.429,
   "accuracy_range": [
-    0.373,
-    0.627
+    0.308,
+    0.559
   ],
   "per_intent": {
     "ad_video": {
-      "cases": 7,
-      "recall": 0.714,
-      "precision": 0.833
+      "cases": 5,
+      "recall": 0.4,
+      "precision": 0.333
+    },
+    "short_drama": {
+      "cases": 2,
+      "recall": 0.5,
+      "precision": 1.0
+    },
+    "film": {
+      "cases": 0,
+      "recall": null,
+      "precision": 0.0
     },
     "poster_image": {
       "cases": 7,
@@ -31,12 +41,12 @@
     "video_clip": {
       "cases": 7,
       "recall": 0.286,
-      "precision": 0.667
+      "precision": 1.0
     },
     "recut": {
       "cases": 7,
-      "recall": 1.0,
-      "precision": 0.875
+      "recall": 0.714,
+      "precision": 0.833
     },
     "evaluate": {
       "cases": 7,
@@ -51,7 +61,7 @@
     "out_of_scope": {
       "cases": 7,
       "recall": 0.571,
-      "precision": 0.174
+      "precision": 0.182
     }
   },
   "confusions": [
@@ -76,19 +86,39 @@
       "count": 3
     },
     {
-      "expected": "ad_video",
-      "predicted": "out_of_scope",
-      "count": 2
-    },
-    {
       "expected": "poster_image",
       "predicted": "clarify",
       "count": 2
     },
     {
-      "expected": "out_of_scope",
-      "predicted": "clarify",
+      "expected": "recut",
+      "predicted": "film",
       "count": 2
+    },
+    {
+      "expected": "out_of_scope",
+      "predicted": "ad_video",
+      "count": 2
+    },
+    {
+      "expected": "ad_video",
+      "predicted": "clarify",
+      "count": 1
+    },
+    {
+      "expected": "short_drama",
+      "predicted": "ad_video",
+      "count": 1
+    },
+    {
+      "expected": "ad_video",
+      "predicted": "film",
+      "count": 1
+    },
+    {
+      "expected": "ad_video",
+      "predicted": "out_of_scope",
+      "count": 1
     },
     {
       "expected": "video_clip",
@@ -102,7 +132,7 @@
     },
     {
       "expected": "evaluate",
-      "predicted": "video_clip",
+      "predicted": "ad_video",
       "count": 1
     },
     {
@@ -112,19 +142,21 @@
     },
     {
       "expected": "out_of_scope",
-      "predicted": "ad_video",
+      "predicted": "clarify",
       "count": 1
     }
   ],
-  "wrongly_refused": 0.357,
-  "wrongly_asked": 0.071,
+  "wrongly_refused": 0.333,
+  "wrongly_asked": 0.095,
   "reference": {
     "cases": 2,
     "accuracy": 1.0
   },
   "wrong_ids": [
+    "h-ad-1",
+    "h-ad-3",
+    "h-ad-4",
     "h-ad-5",
-    "h-ad-7",
     "h-poster-1",
     "h-poster-2",
     "h-poster-3",
@@ -142,6 +174,8 @@
     "h-clip-3",
     "h-clip-5",
     "h-clip-7",
+    "h-recut-4",
+    "h-recut-7",
     "h-eval-2",
     "h-eval-4",
     "h-ask-2",

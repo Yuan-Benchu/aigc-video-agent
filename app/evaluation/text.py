@@ -6,6 +6,8 @@
 - 字符准确率 char_accuracy：每帧读到的字和目标字对了几成，再取平均；没读到的帧记 0 分，照样算进平均。
   回答「写对了没有」。（算法照 ViTeX-Bench 的 CharAcc；「没读到记 0」照 TextVBench 的 spatial fidelity）
 - 全对率 exact_rate：一个字都不差的帧占多少。（ViTeX-Bench 的 SeqAcc，前后多读出来的字不算错）
+- 数字写对率 number_rate：找到这串字的帧里，数字连标点一起一个不差的占多少。上面两个比字时不看标点，
+  7.9 元写成 79 元看不出来，所以单独查。目标字里没有数字就不算。这一项是自己加的。
 - 丢字率 missing_rate：根本找不到这串字的帧占多少。
 - 稳定度 stability：相邻两帧都找到字时，读到的字像几成。回答「字有没有一会儿一个样」。
 - 相邻帧一致率 tts：相邻两帧读到的字一模一样的占多少。（ViTeX-Bench 的 TTS）
@@ -34,7 +36,7 @@ import numpy as np
 
 from app.evaluation.glyph import crop_width_for, glyph_similarity, rectify
 from app.evaluation.media import Clip, pick_evenly
-from app.evaluation.text_matching import normalize, string_similarity, target_similarity
+from app.evaluation.text_matching import NUMBER, normalize, string_similarity, target_similarity, wrong_numbers
 
 Corners = tuple[tuple[float, float], ...]  # 左上、右上、右下、左下
 OcrEngine = Callable[[np.ndarray], list["OcrBox"]]
@@ -122,7 +124,7 @@ def read_reference_texts(engine: OcrEngine, image: np.ndarray) -> list[str]:
         for box in engine(image)
         if box.confidence >= REFERENCE_MIN_CONFIDENCE
         and len(normalize(box.text)) >= REFERENCE_MIN_LENGTH
-        and not _is_watermark(box.text)
+        and not is_watermark(box.text)
     ]
 
 
@@ -153,7 +155,8 @@ def measure_text(
         for used, sighting in zip(used_per_frame, sightings):
             if sighting.found:
                 used.update(sighting.used_boxes)
-        summary = _summarize(target, sightings, times, diagonal)
+        numbers_right = [not wrong_numbers(target, [box.text for box in boxes]) for boxes in frames_boxes]
+        summary = _summarize(target, sightings, numbers_right, times, diagonal)
         summary.update(_glyph_scores(wanted, sightings, frames, reference_image, reference_boxes))
         per_target.append(summary)
 
@@ -164,7 +167,7 @@ def measure_text(
     }
 
 
-def _is_watermark(text: str) -> bool:
+def is_watermark(text: str) -> bool:
     """水印字小，常常只读出一部分（「生成」），所以读到水印的一段也算水印。"""
     seen = normalize(text)
     return len(seen) >= 2 and any(seen in mark for mark in WATERMARK_TEXTS)
@@ -174,7 +177,7 @@ def _confident(boxes: list[OcrBox]) -> list[OcrBox]:
     return [
         box
         for box in boxes
-        if box.confidence >= MIN_CONFIDENCE and not _is_watermark(box.text)
+        if box.confidence >= MIN_CONFIDENCE and not is_watermark(box.text)
     ]
 
 
@@ -196,8 +199,10 @@ def _look_for(target: str, boxes: list[OcrBox]) -> _Sighting:
     return best
 
 
-def _summarize(target: str, sightings: list[_Sighting], times: list[float], diagonal: float) -> dict:
+def _summarize(target: str, sightings: list[_Sighting], numbers_right: list[bool], times: list[float], diagonal: float) -> dict:
     similarities = [sighting.similarity for sighting in sightings]
+    exact = [value == 1.0 and right for value, right in zip(similarities, numbers_right)]
+    numbers = [right for sighting, right in zip(sightings, numbers_right) if sighting.found] if NUMBER.search(target) else []
     pair_scores, changes = [], 0
     for earlier, later in zip(sightings, sightings[1:]):
         if earlier.found and later.found:
@@ -206,11 +211,12 @@ def _summarize(target: str, sightings: list[_Sighting], times: list[float], diag
     confidences = [s.confidence for s in sightings if s.found and s.confidence is not None]
     accuracy = float(np.mean(similarities))
     fidelity = _temporal_fidelity(sightings, accuracy)
-    first_wrong = next((time for time, value in zip(times, similarities) if value < 1.0), None)
+    first_wrong = next((time for time, right in zip(times, exact) if not right), None)
     return {
         "target": target,
         "char_accuracy": round(accuracy, 3),
-        "exact_rate": round(float(np.mean([value == 1.0 for value in similarities])), 3),
+        "exact_rate": round(float(np.mean(exact)), 3),
+        "number_rate": round(float(np.mean(numbers)), 3) if numbers else None,
         "missing_rate": round(float(np.mean([not sighting.found for sighting in sightings])), 3),
         # 只有一帧（图片）或相邻两帧没同时找到字时，稳定度没法算，记成 None
         "stability": round(float(np.mean(pair_scores)), 3) if pair_scores else None,

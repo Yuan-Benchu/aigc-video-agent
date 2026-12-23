@@ -1,16 +1,30 @@
 {"id": "ad-1", "text": "给这款保温杯做一条 15 秒的带货视频，要有开箱、特写和使用场景", "expected": "ad_video", "predicted": "ad_video", "reason": "最像的例句是「给我们家的手冲咖啡壶做一条 20 秒的带货短视频，要有开箱、冲煮特写和成品」（相似度 0.41）。"}
 {"id": "ad-2", "text": "整个 30s 的 TVC，卖的是我们新出的气泡水", "expected": "ad_video", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.08）。"}
-{"id": "ad-3", "text": "我想拍个小短片讲一只流浪猫被收养的故事，大概四五个镜头", "expected": "ad_video", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.10）。"}
-{"id": "ad-4", "text": "双十一要上一条洗面奶的种草视频，帮我从脚本开始弄", "expected": "ad_video", "predicted": "out_of_scope", "reason": "最像的例句是「帮我写一个爬取网页的 Python 脚本」（相似度 0.10）。"}
-{"id": "ad-5", "text": "做条一分钟左右的品牌片，介绍我们茶园从采茶到装罐", "expected": "ad_video", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.07）。"}
+{"id": "ad-3", "text": "我想拍个小短片讲一只流浪猫被收养的故事，大概四五个镜头", "expected": "short_drama", "predicted": "short_drama", "reason": "最像的例句是「一只小狐狸在雪地里迷路，最后被猎人的女儿带回家，分四个镜头」（相似度 0.12）。"}
+{"id": "ad-4", "text": "双十一要上一条洗面奶的种草视频，帮我从脚本开始弄", "expected": "ad_video", "predicted": "out_of_scope", "reason": "最像的例句是「我拍了二十多段猫的视频，帮我剪成一条」（相似度 0.21）。"}
+{"id": "ad-5", "text": "做条一分钟左右的品牌片，介绍我们茶园从采茶到装罐", "expected": "ad_video", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.10）。"}
 {"id": "ad-6", "text": "这是我们耳机的产品图，照着它出一条完整的产品介绍视频，分三幕", "expected": "ad_video", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.10）。"}
 {"id": "ad-7", "text": "帮我做个抖音上那种卖货的视频，卖的是手工皂", "expected": "ad_video", "predicted": "clarify", "reason": "最像的例句是「帮我做个东西」（相似度 0.31）。"}
+{"id": "ad-8", "text": "小区门口新开的理发店，先拍门头，再拍剪发，最后拍剪完的效果，帮忙做一条", "expected": "ad_video", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.09）。"}
+{"id": "drama-1", "text": "生成一个小猫的短剧视频", "expected": "short_drama", "predicted": "video_clip", "reason": "最像的例句是「生成一段 5 秒的视频：海浪拍打礁石」（相似度 0.25）。"}
+{"id": "drama-2", "text": "外卖小哥暴雨天送错单，结果救了一个老人，帮我拍成一集", "expected": "short_drama", "predicted": "out_of_scope", "reason": "最像的例句是「我拍了二十多段猫的视频，帮我剪成一条」（相似度 0.16）。"}
+{"id": "drama-3", "text": "霸总和实习生在电梯里被困，三个场景，要反转", "expected": "short_drama", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.00）。"}
+{"id": "drama-4", "text": "做个古装小剧场，太子扮成书生去赶考被识破", "expected": "short_drama", "predicted": "short_drama", "reason": "最像的例句是「想做个搞笑小剧场，孙悟空去面试程序员」（相似度 0.18）。"}
+{"id": "drama-5", "text": "一分钟，讲两个多年没见的老同学在火车站认出对方", "expected": "short_drama", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.10）。"}
+{"id": "drama-6", "text": "想拍狗狗离家出走又自己找回来的那种，四个镜头", "expected": "short_drama", "predicted": "short_drama", "reason": "最像的例句是「一只小狐狸在雪地里迷路，最后被猎人的女儿带回家，分四个镜头」（相似度 0.13）。"}
+{"id": "film-1", "text": "做个两分钟的科普视频，讲月亮为什么会有圆缺", "expected": "film", "predicted": "film", "reason": "最像的例句是「做一条讲火山为什么会喷发的科普片，大概一分钟」（相似度 0.31）。"}
+{"id": "film-2", "text": "把我们周末去露营的经过做成一条 vlog，五六个镜头", "expected": "film", "predicted": "out_of_scope", "reason": "最像的例句是「我拍了二十多段猫的视频，帮我剪成一条」（相似度 0.10）。"}
+{"id": "film-3", "text": "教人怎么包粽子的视频，从泡米到下锅分几步拍", "expected": "film", "predicted": "ad_video", "reason": "最像的例句是「拍个卖帆布鞋的视频，发短视频平台用」（相似度 0.17）。"}
+{"id": "film-4", "text": "一分钟的城市风光片，从日出到夜景", "expected": "film", "predicted": "film", "reason": "最像的例句是「做一条讲火山为什么会喷发的科普片，大概一分钟」（相似度 0.12）。"}
+{"id": "film-5", "text": "给一段钢琴曲配个 MV，海边、森林、雪山几个画面轮着来", "expected": "film", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.06）。"}
+{"id": "film-6", "text": "校运会回顾，开幕式、接力赛、颁奖各来一个镜头", "expected": "film", "predicted": "film", "reason": "最像的例句是「教大家手冲咖啡的步骤视频，磨粉、注水、出杯各一个镜头」（相似度 0.15）。"}
+{"id": "film-7", "text": "讲解地震来了怎么躲的动画，三个场景", "expected": "film", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.06）。"}
 {"id": "poster-1", "text": "做一张双十一促销图，上面要有「全场五折」四个大字", "expected": "poster_image", "predicted": "poster_image", "reason": "最像的例句是「做一张开业海报，上面写「新店开业 全场八折」」（相似度 0.21）。", "expected_reference": false, "predicted_reference": false}
-{"id": "poster-2", "text": "搞张 banner，写 NEW ARRIVAL，下面小字 2026 秋冬新品", "expected": "poster_image", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.04）。", "expected_reference": false, "predicted_reference": false}
-{"id": "poster-3", "text": "帮我出一张讲座海报，标题：AI 视频入门，时间 12 月 10 日晚 7 点", "expected": "poster_image", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.09）。", "expected_reference": false, "predicted_reference": false}
+{"id": "poster-2", "text": "搞张 banner，写 NEW ARRIVAL，下面小字 2026 秋冬新品", "expected": "poster_image", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.03）。", "expected_reference": false, "predicted_reference": false}
+{"id": "poster-3", "text": "帮我出一张讲座海报，标题：AI 视频入门，时间 12 月 10 日晚 7 点", "expected": "poster_image", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.10）。", "expected_reference": false, "predicted_reference": false}
 {"id": "poster-4", "text": "给奶茶店做个价目表图片，珍珠奶茶 12 元、杨枝甘露 18 元", "expected": "poster_image", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.09）。", "expected_reference": false, "predicted_reference": false}
 {"id": "poster-5", "text": "要一张朋友圈配图，中间一行字：今天也要加油呀", "expected": "poster_image", "predicted": "recut", "reason": "最像的例句是「把我传的视频按镜头切开，我要替换中间一段」（相似度 0.11）。", "expected_reference": false, "predicted_reference": false}
-{"id": "poster-6", "text": "我不要视频，只要一张带货主图，写上「买一送一」", "expected": "poster_image", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.08）。", "expected_reference": false, "predicted_reference": false}
+{"id": "poster-6", "text": "我不要视频，只要一张带货主图，写上「买一送一」", "expected": "poster_image", "predicted": "ad_video", "reason": "最像的例句是「拍个卖帆布鞋的视频，发短视频平台用」（相似度 0.11）。", "expected_reference": false, "predicted_reference": false}
 {"id": "poster-7", "text": "用我这张产品照片做张海报，加一句广告语：轻一点，再轻一点", "expected": "poster_image", "predicted": "image", "reason": "最像的例句是「把我这张自拍换成动漫风格」（相似度 0.11）。", "expected_reference": true, "predicted_reference": true}
 {"id": "image-1", "text": "画一个穿汉服的女孩站在竹林里，水墨风", "expected": "image", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.07）。", "expected_reference": false, "predicted_reference": false}
 {"id": "image-2", "text": "来张赛博朋克风的城市夜景当壁纸", "expected": "image", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.07）。", "expected_reference": false, "predicted_reference": false}
@@ -23,21 +37,21 @@
 {"id": "clip-2", "text": "生成一段几秒钟的视频，一只鹰飞过雪山", "expected": "video_clip", "predicted": "video_clip", "reason": "最像的例句是「生成一段 5 秒的视频：海浪拍打礁石」（相似度 0.33）。", "expected_reference": false, "predicted_reference": false}
 {"id": "clip-3", "text": "来个 5 秒的小视频，咖啡倒进杯子里的慢动作", "expected": "video_clip", "predicted": "video_clip", "reason": "最像的例句是「生成一段 5 秒的视频：海浪拍打礁石」（相似度 0.19）。", "expected_reference": false, "predicted_reference": false}
 {"id": "clip-4", "text": "把我这张自拍做成会眨眼微笑的动图", "expected": "video_clip", "predicted": "image", "reason": "最像的例句是「把我这张自拍换成动漫风格」（相似度 0.39）。", "expected_reference": true, "predicted_reference": true}
-{"id": "clip-5", "text": "要一段云海翻滚的延时画面，短的就行", "expected": "video_clip", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.08）。", "expected_reference": false, "predicted_reference": false}
-{"id": "clip-6", "text": "文生视频试一下：宇航员在月球上骑马", "expected": "video_clip", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.08）。", "expected_reference": false, "predicted_reference": false}
+{"id": "clip-5", "text": "要一段云海翻滚的延时画面，短的就行", "expected": "video_clip", "predicted": "video_clip", "reason": "最像的例句是「一段 30 秒的延时，云从山顶上流过去」（相似度 0.20）。", "expected_reference": false, "predicted_reference": false}
+{"id": "clip-6", "text": "文生视频试一下：宇航员在月球上骑马", "expected": "video_clip", "predicted": "ad_video", "reason": "最像的例句是「拍个卖帆布鞋的视频，发短视频平台用」（相似度 0.13）。", "expected_reference": false, "predicted_reference": false}
 {"id": "clip-7", "text": "这张海报能不能让上面的烟花动一下", "expected": "video_clip", "predicted": "poster_image", "reason": "最像的例句是「做一张开业海报，上面写「新店开业 全场八折」」（相似度 0.12）。", "expected_reference": true, "predicted_reference": true}
 {"id": "recut-1", "text": "我有一条片子，中间那段想换掉", "expected": "recut", "predicted": "recut", "reason": "最像的例句是「有条已经剪好的片子，开头那段想重做再接回去」（相似度 0.20）。"}
 {"id": "recut-2", "text": "上传的这个视频帮我按镜头拆成几段", "expected": "recut", "predicted": "recut", "reason": "最像的例句是「把我传的视频按镜头切开，我要替换中间一段」（相似度 0.24）。"}
-{"id": "recut-3", "text": "之前做好的广告，第三个镜头重出了一版，帮我替换进去再接成一条", "expected": "recut", "predicted": "ad_video", "reason": "最像的例句是「帮我把这个脚本拍成广告：第一幕女生加班，第二幕喝到奶茶，第三幕笑了」（相似度 0.14）。"}
+{"id": "recut-3", "text": "之前做好的广告，第三个镜头重出了一版，帮我替换进去再接成一条", "expected": "recut", "predicted": "out_of_scope", "reason": "最像的例句是「我拍了二十多段猫的视频，帮我剪成一条」（相似度 0.14）。"}
 {"id": "recut-4", "text": "这条 mp4 结尾那几秒不要了，换成我新做的那段", "expected": "recut", "predicted": "evaluate", "reason": "最像的例句是「刚生成的那段视频质量怎么样，给打个分」（相似度 0.11）。"}
 {"id": "recut-5", "text": "成片里有一镜穿帮了，我只想动那一镜，别的不动", "expected": "recut", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.06）。"}
-{"id": "recut-6", "text": "把两段视频中间那个镜头抽出来，换一个新的进去", "expected": "recut", "predicted": "recut", "reason": "最像的例句是「把我传的视频按镜头切开，我要替换中间一段」（相似度 0.16）。"}
+{"id": "recut-6", "text": "把两段视频中间那个镜头抽出来，换一个新的进去", "expected": "recut", "predicted": "film", "reason": "最像的例句是「教大家手冲咖啡的步骤视频，磨粉、注水、出杯各一个镜头」（相似度 0.19）。"}
 {"id": "recut-7", "text": "已经剪好的视频能不能只改开头", "expected": "recut", "predicted": "recut", "reason": "最像的例句是「有条已经剪好的片子，开头那段想重做再接回去」（相似度 0.32）。"}
 {"id": "eval-1", "text": "哪个模型出的字最清楚", "expected": "evaluate", "predicted": "evaluate", "reason": "最像的例句是「我想看一下各个模型的成绩对比」（相似度 0.18）。"}
-{"id": "eval-2", "text": "帮我比一下 wan3.0 和 H3 谁的视频更稳", "expected": "evaluate", "predicted": "video_clip", "reason": "最像的例句是「生成一段 5 秒的视频：海浪拍打礁石」（相似度 0.13）。"}
+{"id": "eval-2", "text": "帮我比一下 wan3.0 和 H3 谁的视频更稳", "expected": "evaluate", "predicted": "out_of_scope", "reason": "最像的例句是「我拍了二十多段猫的视频，帮我剪成一条」（相似度 0.18）。"}
 {"id": "eval-3", "text": "这张图画坏了没有，帮我检查一下", "expected": "evaluate", "predicted": "clarify", "reason": "最像的例句是「帮我做个东西」（相似度 0.12）。"}
 {"id": "eval-4", "text": "看看成绩表", "expected": "evaluate", "predicted": "evaluate", "reason": "最像的例句是「我想看一下各个模型的成绩对比」（相似度 0.14）。"}
-{"id": "eval-5", "text": "刚才那条视频有没有按我的提示词来", "expected": "evaluate", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.08）。"}
+{"id": "eval-5", "text": "刚才那条视频有没有按我的提示词来", "expected": "evaluate", "predicted": "ad_video", "reason": "最像的例句是「拍个卖帆布鞋的视频，发短视频平台用」（相似度 0.13）。"}
 {"id": "eval-6", "text": "同一句提示词不同型号出的图，哪张最好", "expected": "evaluate", "predicted": "evaluate", "reason": "最像的例句是「帮我看看这几个型号谁出的图更清楚」（相似度 0.19）。"}
 {"id": "eval-7", "text": "给上一条任务评个分", "expected": "evaluate", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.09）。"}
 {"id": "ask-1", "text": "帮我做个宣传", "expected": "clarify", "predicted": "clarify", "reason": "最像的例句是「帮我做个东西」（相似度 0.60）。"}
@@ -46,7 +60,7 @@
 {"id": "ask-4", "text": "生成一下", "expected": "clarify", "predicted": "image", "reason": "最像的例句是「生成一张白底的蓝牙耳机商品图」（相似度 0.32）。"}
 {"id": "ask-5", "text": "做个好看的", "expected": "clarify", "predicted": "clarify", "reason": "最像的例句是「来个好看点的」（相似度 0.45）。"}
 {"id": "ask-6", "text": "我要发小红书，帮我弄一个", "expected": "clarify", "predicted": "out_of_scope", "reason": "最像的例句是「帮我写一个爬取网页的 Python 脚本」（相似度 0.15）。"}
-{"id": "ask-7", "text": "想做个周瑜的", "expected": "clarify", "predicted": "clarify", "reason": "最像的例句是「帮我做个东西」（相似度 0.20）。"}
+{"id": "ask-7", "text": "想做个周瑜的", "expected": "clarify", "predicted": "short_drama", "reason": "最像的例句是「想做个搞笑小剧场，孙悟空去面试程序员」（相似度 0.22）。"}
 {"id": "out-1", "text": "帮我写一段 Python 爬虫", "expected": "out_of_scope", "predicted": "out_of_scope", "reason": "最像的例句是「帮我写一个爬取网页的 Python 脚本」（相似度 0.56）。"}
 {"id": "out-2", "text": "明天北京天气怎么样", "expected": "out_of_scope", "predicted": "evaluate", "reason": "最像的例句是「刚生成的那段视频质量怎么样，给打个分」（相似度 0.18）。"}
 {"id": "out-3", "text": "给这条视频加上中文字幕", "expected": "out_of_scope", "predicted": "out_of_scope", "reason": "最像的例句是「给这段视频配一段女声旁白」（相似度 0.19）。"}

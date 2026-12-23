@@ -4,7 +4,7 @@
 每张候选分镜图、每段视频，都是任务系统里的一条普通任务（文生图 / 图生图 / 图生视频）。
 这里只记「哪个镜头用了哪几条任务、挑中了哪一条」。好处：
 - 排队、失败重试、超时、重启恢复、防重复提交，任务系统已经做好了，不用再写一遍；
-- 分镜图和视频在「任务」页里照样看得到、照样能评测；
+- 分镜图和视频在「创作台」的生成记录里照样看得到、照样能评测；
 - 一个镜头重出，不会动到别的镜头。
 
 一个项目存成一个 JSON 文件，文件名就是项目号。
@@ -18,7 +18,8 @@ import uuid
 from collections.abc import Callable
 from pathlib import Path
 
-from app.evaluation.records import read_json, write_json
+from app.evaluation.records import read_folder, read_json, write_json
+from app.intent.outline import title_of
 from app.storyboard.film import FilmError, assemble
 from app.storyboard.planner import image_prompt, video_prompt
 from app.tasks.models import Capability, Task, TaskStatus
@@ -49,10 +50,7 @@ class StoryboardStore:
         return read_json(path)
 
     def list(self) -> list[dict]:
-        if not self._directory.is_dir():
-            return []
-        projects = [read_json(path) for path in self._directory.glob("*.json")]
-        return sorted(projects, key=lambda project: project["created_at"], reverse=True)
+        return sorted(read_folder(self._directory).values(), key=lambda project: project["created_at"], reverse=True)
 
 
 class StoryboardWorkflow:
@@ -73,9 +71,23 @@ class StoryboardWorkflow:
 
     # ---- 第一步：建项目（镜头已经拆好了，拆法见 planner.py） ----
 
-    def create_project(self, *, brief: str, plan: dict, material_image: tuple[bytes, str] | None) -> dict:
+    def create_project(
+        self,
+        *,
+        brief: str,
+        plan: dict,
+        material_image: tuple[bytes, str] | None,
+        kind: str = "",
+        scene: str = "",
+        plan_id: str = "",
+        models: dict | None = None,
+        film_params: dict | None = None,
+    ) -> dict:
+        """kind 是哪一类成片，scene 是业务场景，plan_id 是从对话框的哪个方案来的，models 是方案推荐的出图、出视频型号，
+        film_params 是用户对整条片子要的比例和总长。
+        自己打开「新建分镜」写的，这几样都是空的。"""
         if not brief.strip():
-            raise WorkflowError("简介不能为空")
+            raise WorkflowError("大纲不能为空")
         project_id = uuid.uuid4().hex
         material_path = None
         if material_image is not None:
@@ -84,8 +96,13 @@ class StoryboardWorkflow:
             material_path.write_bytes(image_bytes)
         project = {
             "id": project_id,
-            "title": brief.strip()[:TITLE_LENGTH],
+            "title": (title_of(brief) or brief.strip())[:TITLE_LENGTH],
             "brief": brief.strip(),
+            "kind": kind,
+            "scene": scene,
+            "plan_id": plan_id,
+            "models": models or {},
+            "film_params": film_params or {},
             "subject": plan.get("subject", ""),
             "style": plan.get("style", ""),
             "planned_by": plan.get("model", "自己写的"),
@@ -93,7 +110,12 @@ class StoryboardWorkflow:
             "material_image_path": str(material_path) if material_path else None,
             "created_at": self._clock(),
             "shots": [
-                {**shot, "index": index, "candidates": [], "selected": None, "videos": []}
+                {
+                    **shot, "index": index, "candidates": [], "selected": None, "videos": [],
+                    "batches": [],  # 候选图是分几批出的：看第一批里有没有挑中，就知道要不要重出
+                    # 刚拆出来的那一版原样留一份。人改完以后两边一比，就知道拆得好不好
+                    "draft": {"scene": shot["scene"], "motion": shot["motion"]},
+                }
                 for index, shot in enumerate(plan["shots"], start=1)
             ],
         }
@@ -158,11 +180,14 @@ class StoryboardWorkflow:
                 params=params,
                 input_image=material,
                 request_id=f"{request_id}:{offset}",
+                scene=project.get("scene", ""),
             )
             if task.id not in shot["candidates"]:
                 shot["candidates"].append(task.id)
             if created:
                 new_task_ids.append(task.id)
+        if new_task_ids:
+            shot.setdefault("batches", []).append(new_task_ids)
         self._store.save(project)
         return project, new_task_ids
 
@@ -213,6 +238,7 @@ class StoryboardWorkflow:
             params=params,
             input_image=first_frame,
             request_id=request_id,
+            scene=project.get("scene", ""),
         )
         if task.id not in shot["videos"]:
             shot["videos"].append(task.id)

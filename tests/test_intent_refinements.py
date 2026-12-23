@@ -96,7 +96,9 @@ def test_static_output_vs_reference_and_negated_requirements():
     poster = local("做一张海报，标题「五秒看懂写实摄影」", "竖屏，日漫风")
     assert poster["duration_seconds"] == 0 and poster["style"] == "japanese_anime"
     assert "五秒看懂写实摄影" in poster["brief"]
-    assert local("做三十秒的海边延时视频")["intent"] == "ad_video"
+    # 延时只有一个画面，要多长都是单段；日出到夜景是好几个画面，才是成片
+    assert local("做三十秒的海边延时视频")["intent"] == "video_clip"
+    assert local("三十秒的海边风光片，从日出到夜景")["intent"] == "film"
 
 
 def test_excluded_duration_and_shape_are_not_targets():

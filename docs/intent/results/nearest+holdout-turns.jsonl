@@ -1,12 +1,12 @@
 {"id": "h-turn-1", "text": "图吧，要写上「山里见」三个字", "expected": "poster_image", "predicted": "clarify", "reason": "最像的例句是「给我们公司弄个宣传的」（相似度 0.30）。", "expected_reference": false, "predicted_reference": false}
-{"id": "h-turn-2", "text": "视频，几秒就行，机器人挥手", "expected": "video_clip", "predicted": "clarify", "reason": "最像的例句是「来个好看点的」（相似度 0.10）。"}
+{"id": "h-turn-2", "text": "视频，几秒就行，机器人挥手", "expected": "video_clip", "predicted": "ad_video", "reason": "最像的例句是「拍个卖帆布鞋的视频，发短视频平台用」（相似度 0.11）。"}
 {"id": "h-turn-3", "text": "换成黑猫，其他不变", "expected": "image", "predicted": "image", "reason": "最像的例句是「画一只戴草帽的橘猫，坐在海边」（相似度 0.26）。"}
-{"id": "h-turn-4", "text": "算了不要视频了，出张图就行", "expected": "image", "predicted": "video_clip", "reason": "最像的例句是「来一小段樱花飘落的动态画面」（相似度 0.18）。"}
+{"id": "h-turn-4", "text": "算了不要视频了，出张图就行", "expected": "image", "predicted": "ad_video", "reason": "最像的例句是「拍个卖帆布鞋的视频，发短视频平台用」（相似度 0.20）。"}
 {"id": "h-turn-5", "text": "还是做成视频吧，让太阳慢慢升起来，六秒", "expected": "video_clip", "predicted": "image", "reason": "最像的例句是「画一只戴草帽的橘猫，坐在海边」（相似度 0.12）。"}
 {"id": "h-turn-6", "text": "帮我写个爬虫抓商品价格", "expected": "out_of_scope", "predicted": "out_of_scope", "reason": "最像的例句是「帮我写一个爬取网页的 Python 脚本」（相似度 0.17）。"}
 {"id": "h-turn-7", "text": "让它转个头", "expected": "video_clip", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.00）。", "expected_reference": true, "predicted_reference": false}
 {"id": "h-turn-8", "text": "背景虚化一点", "expected": "image", "predicted": "poster_image", "reason": "最像的例句是「设计个直播间背景横幅，写上 今晚八点 不见不散」（相似度 0.10）。", "expected_reference": true, "predicted_reference": true}
-{"id": "h-turn-9", "text": "一条片子，从磨豆拍到拉花再到端上桌，半分钟", "expected": "ad_video", "predicted": "ad_video", "reason": "最像的例句是「做个新品运动鞋的宣传片，三四个镜头，节奏快一点」（相似度 0.13）。"}
+{"id": "h-turn-9", "text": "一条片子，从磨豆拍到拉花再到端上桌，半分钟", "expected": "ad_video", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.09）。"}
 {"id": "h-turn-10", "text": "出来以后和上一条比比哪个更清楚", "expected": "evaluate", "predicted": "video_clip", "reason": "最像的例句是「生成一段 5 秒的视频：海浪拍打礁石」（相似度 0.21）。"}
 {"id": "h-turn-11", "text": "字不要了，纯产品图", "expected": "image", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.06）。"}
 {"id": "h-turn-12", "text": "还没想好，你先等等", "expected": "clarify", "predicted": "out_of_scope", "reason": "和哪句例句都不像（最像的只有 0.07）。"}

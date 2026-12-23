@@ -1,0 +1,347 @@
+{
+  "method": "keywords",
+  "method_label": "最早的关键词表（对照组）",
+  "model": null,
+  "paper": "blind",
+  "asked_now": 100,
+  "errors": 0,
+  "cases": 100,
+  "correct": 30,
+  "accuracy": 0.3,
+  "accuracy_range": [
+    0.219,
+    0.396
+  ],
+  "per_intent": {
+    "ad_video": {
+      "cases": 10,
+      "recall": 0.5,
+      "precision": 0.25
+    },
+    "short_drama": {
+      "cases": 10,
+      "recall": 0.0,
+      "precision": null
+    },
+    "film": {
+      "cases": 10,
+      "recall": 0.0,
+      "precision": null
+    },
+    "poster_image": {
+      "cases": 10,
+      "recall": 0.5,
+      "precision": 0.625
+    },
+    "image": {
+      "cases": 10,
+      "recall": 0.5,
+      "precision": 0.312
+    },
+    "video_clip": {
+      "cases": 10,
+      "recall": 0.2,
+      "precision": 0.2
+    },
+    "recut": {
+      "cases": 10,
+      "recall": 0.3,
+      "precision": 0.5
+    },
+    "evaluate": {
+      "cases": 10,
+      "recall": 0.2,
+      "precision": 1.0
+    },
+    "clarify": {
+      "cases": 10,
+      "recall": 0.4,
+      "precision": 0.333
+    },
+    "out_of_scope": {
+      "cases": 10,
+      "recall": 0.4,
+      "precision": 0.154
+    }
+  },
+  "confusions": [
+    {
+      "expected": "short_drama",
+      "predicted": "ad_video",
+      "count": 4
+    },
+    {
+      "expected": "short_drama",
+      "predicted": "out_of_scope",
+      "count": 4
+    },
+    {
+      "expected": "film",
+      "predicted": "ad_video",
+      "count": 4
+    },
+    {
+      "expected": "film",
+      "predicted": "image",
+      "count": 3
+    },
+    {
+      "expected": "poster_image",
+      "predicted": "out_of_scope",
+      "count": 3
+    },
+    {
+      "expected": "recut",
+      "predicted": "out_of_scope",
+      "count": 3
+    },
+    {
+      "expected": "evaluate",
+      "predicted": "image",
+      "count": 3
+    },
+    {
+      "expected": "evaluate",
+      "predicted": "out_of_scope",
+      "count": 3
+    },
+    {
+      "expected": "ad_video",
+      "predicted": "out_of_scope",
+      "count": 2
+    },
+    {
+      "expected": "short_drama",
+      "predicted": "clarify",
+      "count": 2
+    },
+    {
+      "expected": "film",
+      "predicted": "out_of_scope",
+      "count": 2
+    },
+    {
+      "expected": "video_clip",
+      "predicted": "out_of_scope",
+      "count": 2
+    },
+    {
+      "expected": "video_clip",
+      "predicted": "image",
+      "count": 2
+    },
+    {
+      "expected": "video_clip",
+      "predicted": "ad_video",
+      "count": 2
+    },
+    {
+      "expected": "recut",
+      "predicted": "ad_video",
+      "count": 2
+    },
+    {
+      "expected": "clarify",
+      "predicted": "video_clip",
+      "count": 2
+    },
+    {
+      "expected": "clarify",
+      "predicted": "out_of_scope",
+      "count": 2
+    },
+    {
+      "expected": "out_of_scope",
+      "predicted": "recut",
+      "count": 2
+    },
+    {
+      "expected": "out_of_scope",
+      "predicted": "image",
+      "count": 2
+    },
+    {
+      "expected": "ad_video",
+      "predicted": "video_clip",
+      "count": 1
+    },
+    {
+      "expected": "ad_video",
+      "predicted": "recut",
+      "count": 1
+    },
+    {
+      "expected": "ad_video",
+      "predicted": "clarify",
+      "count": 1
+    },
+    {
+      "expected": "film",
+      "predicted": "video_clip",
+      "count": 1
+    },
+    {
+      "expected": "poster_image",
+      "predicted": "clarify",
+      "count": 1
+    },
+    {
+      "expected": "poster_image",
+      "predicted": "video_clip",
+      "count": 1
+    },
+    {
+      "expected": "image",
+      "predicted": "out_of_scope",
+      "count": 1
+    },
+    {
+      "expected": "image",
+      "predicted": "clarify",
+      "count": 1
+    },
+    {
+      "expected": "image",
+      "predicted": "ad_video",
+      "count": 1
+    },
+    {
+      "expected": "image",
+      "predicted": "poster_image",
+      "count": 1
+    },
+    {
+      "expected": "image",
+      "predicted": "video_clip",
+      "count": 1
+    },
+    {
+      "expected": "video_clip",
+      "predicted": "clarify",
+      "count": 1
+    },
+    {
+      "expected": "video_clip",
+      "predicted": "poster_image",
+      "count": 1
+    },
+    {
+      "expected": "recut",
+      "predicted": "clarify",
+      "count": 1
+    },
+    {
+      "expected": "recut",
+      "predicted": "video_clip",
+      "count": 1
+    },
+    {
+      "expected": "evaluate",
+      "predicted": "video_clip",
+      "count": 1
+    },
+    {
+      "expected": "evaluate",
+      "predicted": "ad_video",
+      "count": 1
+    },
+    {
+      "expected": "clarify",
+      "predicted": "image",
+      "count": 1
+    },
+    {
+      "expected": "clarify",
+      "predicted": "poster_image",
+      "count": 1
+    },
+    {
+      "expected": "out_of_scope",
+      "predicted": "ad_video",
+      "count": 1
+    },
+    {
+      "expected": "out_of_scope",
+      "predicted": "clarify",
+      "count": 1
+    }
+  ],
+  "wrongly_refused": 0.25,
+  "wrongly_asked": 0.087,
+  "reference": {
+    "cases": 0,
+    "accuracy": null
+  },
+  "wrong_ids": [
+    "b-ad-2",
+    "b-ad-5",
+    "b-ad-6",
+    "b-ad-7",
+    "b-ad-8",
+    "b-drama-1",
+    "b-drama-2",
+    "b-drama-3",
+    "b-drama-4",
+    "b-drama-5",
+    "b-drama-6",
+    "b-drama-7",
+    "b-drama-8",
+    "b-drama-9",
+    "b-drama-10",
+    "b-film-1",
+    "b-film-2",
+    "b-film-3",
+    "b-film-4",
+    "b-film-5",
+    "b-film-6",
+    "b-film-7",
+    "b-film-8",
+    "b-film-9",
+    "b-film-10",
+    "b-poster-5",
+    "b-poster-6",
+    "b-poster-8",
+    "b-poster-9",
+    "b-poster-10",
+    "b-image-5",
+    "b-image-7",
+    "b-image-8",
+    "b-image-9",
+    "b-image-10",
+    "b-clip-2",
+    "b-clip-4",
+    "b-clip-5",
+    "b-clip-6",
+    "b-clip-7",
+    "b-clip-8",
+    "b-clip-9",
+    "b-clip-10",
+    "b-recut-4",
+    "b-recut-5",
+    "b-recut-6",
+    "b-recut-7",
+    "b-recut-8",
+    "b-recut-9",
+    "b-recut-10",
+    "b-eval-1",
+    "b-eval-4",
+    "b-eval-5",
+    "b-eval-6",
+    "b-eval-7",
+    "b-eval-8",
+    "b-eval-9",
+    "b-eval-10",
+    "b-ask-1",
+    "b-ask-3",
+    "b-ask-5",
+    "b-ask-6",
+    "b-ask-8",
+    "b-ask-9",
+    "b-out-5",
+    "b-out-6",
+    "b-out-7",
+    "b-out-8",
+    "b-out-9",
+    "b-out-10"
+  ]
+}

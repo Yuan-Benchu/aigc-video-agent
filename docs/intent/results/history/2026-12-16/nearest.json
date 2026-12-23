@@ -1,0 +1,193 @@
+{
+  "method": "nearest",
+  "method_label": "和例句比字面",
+  "model": null,
+  "paper": "single",
+  "asked_now": 56,
+  "errors": 0,
+  "cases": 56,
+  "correct": 25,
+  "accuracy": 0.446,
+  "accuracy_range": [
+    0.324,
+    0.576
+  ],
+  "per_intent": {
+    "ad_video": {
+      "cases": 7,
+      "recall": 0.143,
+      "precision": 0.5
+    },
+    "poster_image": {
+      "cases": 7,
+      "recall": 0.143,
+      "precision": 0.5
+    },
+    "image": {
+      "cases": 7,
+      "recall": 0.286,
+      "precision": 0.4
+    },
+    "video_clip": {
+      "cases": 7,
+      "recall": 0.429,
+      "precision": 0.6
+    },
+    "recut": {
+      "cases": 7,
+      "recall": 0.571,
+      "precision": 0.8
+    },
+    "evaluate": {
+      "cases": 7,
+      "recall": 0.429,
+      "precision": 0.6
+    },
+    "clarify": {
+      "cases": 7,
+      "recall": 0.714,
+      "precision": 0.714
+    },
+    "out_of_scope": {
+      "cases": 7,
+      "recall": 0.857,
+      "precision": 0.24
+    }
+  },
+  "confusions": [
+    {
+      "expected": "ad_video",
+      "predicted": "out_of_scope",
+      "count": 5
+    },
+    {
+      "expected": "poster_image",
+      "predicted": "out_of_scope",
+      "count": 4
+    },
+    {
+      "expected": "image",
+      "predicted": "out_of_scope",
+      "count": 4
+    },
+    {
+      "expected": "video_clip",
+      "predicted": "out_of_scope",
+      "count": 2
+    },
+    {
+      "expected": "evaluate",
+      "predicted": "out_of_scope",
+      "count": 2
+    },
+    {
+      "expected": "ad_video",
+      "predicted": "clarify",
+      "count": 1
+    },
+    {
+      "expected": "poster_image",
+      "predicted": "recut",
+      "count": 1
+    },
+    {
+      "expected": "poster_image",
+      "predicted": "image",
+      "count": 1
+    },
+    {
+      "expected": "image",
+      "predicted": "video_clip",
+      "count": 1
+    },
+    {
+      "expected": "video_clip",
+      "predicted": "image",
+      "count": 1
+    },
+    {
+      "expected": "video_clip",
+      "predicted": "poster_image",
+      "count": 1
+    },
+    {
+      "expected": "recut",
+      "predicted": "ad_video",
+      "count": 1
+    },
+    {
+      "expected": "recut",
+      "predicted": "evaluate",
+      "count": 1
+    },
+    {
+      "expected": "recut",
+      "predicted": "out_of_scope",
+      "count": 1
+    },
+    {
+      "expected": "evaluate",
+      "predicted": "video_clip",
+      "count": 1
+    },
+    {
+      "expected": "evaluate",
+      "predicted": "clarify",
+      "count": 1
+    },
+    {
+      "expected": "clarify",
+      "predicted": "image",
+      "count": 1
+    },
+    {
+      "expected": "clarify",
+      "predicted": "out_of_scope",
+      "count": 1
+    },
+    {
+      "expected": "out_of_scope",
+      "predicted": "evaluate",
+      "count": 1
+    }
+  ],
+  "wrongly_refused": 0.429,
+  "wrongly_asked": 0.048,
+  "reference": {
+    "cases": 6,
+    "accuracy": 1.0
+  },
+  "wrong_ids": [
+    "ad-2",
+    "ad-3",
+    "ad-4",
+    "ad-5",
+    "ad-6",
+    "ad-7",
+    "poster-2",
+    "poster-3",
+    "poster-4",
+    "poster-5",
+    "poster-6",
+    "poster-7",
+    "image-1",
+    "image-2",
+    "image-3",
+    "image-6",
+    "image-7",
+    "clip-4",
+    "clip-5",
+    "clip-6",
+    "clip-7",
+    "recut-3",
+    "recut-4",
+    "recut-5",
+    "eval-2",
+    "eval-3",
+    "eval-5",
+    "eval-7",
+    "ask-4",
+    "ask-6",
+    "out-2"
+  ]
+}

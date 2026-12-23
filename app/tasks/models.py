@@ -71,6 +71,8 @@ class Task:
     created_at: float
     updated_at: float
     finished_at: float | None
+    scene: str = ""  # 哪个业务场景（intent/scenes.py）。直接在表单里生成的没有
+    plan_id: str = ""  # 是从对话框的哪个方案点出来的，用来看推荐的型号和提示词有没有被采用
 
     @property
     def elapsed_seconds(self) -> float | None:

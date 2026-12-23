@@ -1,5 +1,5 @@
-// 分镜工作流：简介 +（可选）素材图 → 拆成镜头 → 每镜出几张候选分镜图 → 挑一张 → 拿它当首帧出视频。
-// 每张分镜图、每段视频都是一条普通任务，在「任务」页里也看得到、也能评测。
+// 分镜工作流：大纲 +（可选）素材图 → 拆成镜头 → 每镜出几张候选分镜图 → 挑一张 → 拿它当首帧出视频。
+// 每张分镜图、每段视频都是一条普通任务，在创作台的生成记录里也看得到、也能评测。
 // 用到的接口（都在 /api/storyboards 下面）：
 //   GET  ""                         项目列表          POST ""                    新建并拆镜头
 //   GET  /{id}                      一个项目          PUT  /{id}                 改主体外观、画面风格
@@ -18,13 +18,21 @@ let storyboardSignature = "";
 let storyboardMessage = "";
 let storyboardBusy = false;
 const storyboardDrafts = new Map(); // 按项目和镜头分开，轮询、切换项目时保留未保存的修改
-// 出图、出视频用哪个型号、什么参数。整个项目共用一套，换镜头不用重选
+let openOutline = ""; // 哪个项目的大纲是展开着的：点出图会重画，不记住它就自己收起来了
+let newForm = null; // 还没提交的「新建」表单。去改现成的片子再回来、改正类别，都还是这一张，写了的不丢
+// 两张表单各记各的：现在的内容是从哪个方案来的 { plan_id, scene, kind, models, film_params }。
+// 人改过表单以后它还在：提交时带上，后端拿成稿和方案里的草稿一比，就知道改没改。
+// 提交成功、换成一张空表单、换了创作类型或重新开始才清掉；中间聊别的不清
+const planSources = { tasks: null, storyboard: null };
 // 「改现成的片子」那一页：和分镜项目是两回事，共用这个页签
 const RECUT_KEY = "recut-id";
 const RECUT_ACCEPT = "video/mp4,video/quicktime,video/webm";
 let recut = null; // 正在改的那条片子；null 表示还没传
 let recutOpen = false; // 现在看的是不是这一页
-const generation = { imageModel: "", count: 2, useMaterial: true, videoModel: "", videoParams: {} };
+// 出图、出视频用哪个型号、什么参数。一个项目一套：换镜头不用重选，看过别的项目再回来也还在
+const generations = new Map();
+const newGeneration = () => ({ imageModel: "", imageParams: {}, count: 2, useMaterial: true, videoModel: "", videoParams: {} });
+let generation = newGeneration();
 
 async function storyboardCall(path, options) {
   const response = await fetch(`/api/storyboards${path}`, options);
@@ -60,24 +68,27 @@ async function openStoryboard(projectId) {
 
 // 同时只提交一步。出错时原地提示，保留新建表单中的文字、选项和文件。
 async function storyboardStep(action, pending, done, statusId = "sb-status") {
-  if (storyboardBusy) return;
+  if (storyboardBusy) {
+    document.getElementById(statusId).textContent = "上一步还没做完，等一下再点。";
+    return;
+  }
   storyboardBusy = true;
+  const screen = storyboardPanel.firstElementChild; // 等的时候对话框可能换了一页，做完就不能再盖回去
   const controls = storyboardPanel.querySelectorAll("button:enabled, input:enabled, select:enabled, textarea:enabled");
   for (const control of controls) control.disabled = true;
   const status = document.getElementById(statusId);
   status.className = "hint";
   status.setAttribute("role", "status");
   status.textContent = pending;
-  const currentId = storyboard?.id;
   try {
     storyboardMessage = "";
     const payload = await action();
-    if (storyboard?.id !== currentId || recutOpen) return;
+    if (!screen.isConnected) return leftBehind("刚才那一步做完了，从左边的下拉里打开。");
     if (payload?.storyboard) storyboard = payload.storyboard;
     drawStoryboard(true);
     document.getElementById(statusId).textContent = payload ? done : "已取消。";
   } catch (error) {
-    if (storyboard?.id !== currentId || recutOpen) return;
+    if (!screen.isConnected) return leftBehind(`刚才那一步没成：${error.message || "请检查连接。"}`);
     if (storyboard) drawStoryboard(true);
     const message = document.getElementById(statusId);
     message.className = "form-message";
@@ -87,6 +98,13 @@ async function storyboardStep(action, pending, done, statusId = "sb-status") {
     storyboardBusy = false;
     for (const control of controls) control.disabled = false;
   }
+}
+
+// 做完的时候人已经在看别的了：只更新上面那一栏，不动正在填的表单
+function leftBehind(words) {
+  storyboardPanel.firstElementChild.replaceWith(renderStoryboardBar());
+  const status = document.getElementById("sb-status");
+  if (status) status.textContent = words;
 }
 
 function storyboardStatus(id) {
@@ -156,22 +174,51 @@ function imageCapability() {
   return storyboard && storyboard.material_image_url && generation.useMaterial ? "i2i" : "t2i";
 }
 
-function pickDefaults() {
-  const imageModels = modelsFor(imageCapability());
-  if (!imageModels.some((model) => model.id === generation.imageModel)) generation.imageModel = imageModels[0]?.id || "";
-  const videoModels = modelsFor("i2v");
-  if (!videoModels.some((model) => model.id === generation.videoModel)) {
-    generation.videoModel = videoModels[0]?.id || "";
-    generation.videoParams = {};
-  }
-  for (const field of videoParamFields()) {
-    if (!(field.name in generation.videoParams)) generation.videoParams[field.name] = field.default;
-  }
+// 先用方案推荐的型号；没有就用第一个真型号。本机演示只在一个真型号都没有时才当默认，免得以为出了图，其实是假的
+function defaultModel(choices, recommended) {
+  return (choices.find((model) => model.id === recommended) || choices.find((model) => model.id !== "fake") || choices[0])?.id || "";
 }
 
-function videoParamFields() {
-  const model = models.find((item) => item.id === generation.videoModel);
-  return model ? model.capabilities.find((item) => item.value === "i2v").params : [];
+// 「1280x720」「1024*1024」「16:9」→ 宽除以高。认不出来回 0
+function ratioOf(size) {
+  const [, width, height] = /^(\d+)[x*:](\d+)$/i.exec(size) || [];
+  return width ? width / height : 0;
+}
+
+// 每个参数用什么：选过的留着。没选过时，尺寸和比例取离方案要的比例最近的一档；
+// 时长把总长平摊到每一镜，取够长的里面最短的一档，和方案卡片上说的一致；别的用型号的默认值
+function fillParams(fields, chosen) {
+  const film = storyboard.film_params || {};
+  const wanted = ratioOf(film.aspect_ratio);
+  const each = Math.ceil((film.duration_seconds || 0) / storyboard.shots.length);
+  return Object.fromEntries(fields.map((field) => {
+    if (field.options.includes(chosen[field.name])) return [field.name, chosen[field.name]];
+    if (field.name === "duration" && each) {
+      const enough = field.options.filter((option) => option >= each);
+      return [field.name, enough.length ? Math.min(...enough) : Math.max(...field.options)];
+    }
+    const sized = wanted ? field.options.filter(ratioOf) : [];
+    const gap = (option) => Math.abs(ratioOf(option) - wanted);
+    return [field.name, sized.length ? sized.reduce((best, option) => (gap(option) < gap(best) ? option : best)) : field.default];
+  }));
+}
+
+function pickDefaults() {
+  if (!generations.has(storyboard.id)) generations.set(storyboard.id, newGeneration());
+  generation = generations.get(storyboard.id);
+  const recommended = storyboard.models || {};
+  const imageModels = modelsFor(imageCapability());
+  if (!imageModels.some((model) => model.id === generation.imageModel)) generation.imageModel = defaultModel(imageModels, recommended.image);
+  const videoModels = modelsFor("i2v");
+  if (!videoModels.some((model) => model.id === generation.videoModel)) {
+    generation.videoModel = defaultModel(videoModels, recommended.video);
+  }
+  generation.imageParams = fillParams(paramFieldsOf(generation.imageModel, imageCapability()), generation.imageParams);
+  generation.videoParams = fillParams(paramFieldsOf(generation.videoModel, "i2v"), generation.videoParams);
+}
+
+function paramFieldsOf(modelId, capability) {
+  return models.find((item) => item.id === modelId)?.capabilities.find((item) => item.value === capability).params || [];
 }
 
 // 与创作台共用单价，未定价的项目也必须手动确认。
@@ -190,6 +237,11 @@ function videoCost() {
   return estimateYuan(model, "i2v", generation.videoParams);
 }
 
+// 新建表单里有没有自己写的：改过的大纲，或者手写的镜头
+function hasOwnDraft() {
+  return Boolean(newForm && (ownText("storyboard") || newForm.querySelector("#sb-lines").value.trim()));
+}
+
 function drawStoryboard(force = false) {
   const signature = JSON.stringify(storyboard);
   // 改片那一页只在点了按钮以后重画，不然选好的文件会被冲掉
@@ -198,8 +250,9 @@ function drawStoryboard(force = false) {
   const typing = storyboardPanel.contains(document.activeElement) && ["TEXTAREA", "INPUT"].includes(document.activeElement.tagName);
   if (!force && typing) return;
   storyboardSignature = signature;
+  if (storyboard && !hasOwnDraft()) newForm = null; // 自己写了一半的留着，看完老项目回来还在
   const message = storyboardMessage ? el("p", { className: "form-message", role: "alert", text: storyboardMessage }) : null;
-  const parts = [renderStoryboardBar(), message, ...(recutOpen ? [renderRecut()] : storyboard ? renderProject() : [renderNewProject()])];
+  const parts = [renderStoryboardBar(), message, ...(recutOpen ? [renderRecut()] : storyboard ? renderProject() : [newForm ||= renderNewProject()])];
   storyboardPanel.replaceChildren(...parts.filter(Boolean)); // 空的不能往里放，不然页面上会出现 null 四个字母
 }
 
@@ -219,7 +272,8 @@ function renderStoryboardBar() {
 }
 
 function renderNewProject() {
-  const brief = el("textarea", { id: "sb-brief", rows: 3, required: true, placeholder: "比如：周瑜站在赤壁江边的船头，望着远处的战船，转身拔剑" });
+  planSources.storyboard = null; // 空表单，和之前的方案没关系了。从方案来的，填好以后再记上
+  const brief = el("textarea", { id: "sb-brief", rows: 9, required: true, placeholder: "谁、想做什么、遇到什么、最后怎样。比如：\n片名：够不着的毛线球\n主角：灰猫，趴在窗台上\n想要什么：滚到楼下的毛线球，线头还挂在窗台边\n遇到什么：门关着，下不了楼\n转折：它咬住线头，把球一点点拽了上来\n结尾：球到了怀里，毛线缠了它一身\n调子：黄昏暖光，轻快" });
   const image = el("input", { id: "sb-image", type: "file", accept: "image/png,image/jpeg,image/webp,image/bmp" });
   const count = el("select", { id: "sb-count" }, ...[2, 3, 4, 5, 6].map((number) => el("option", { text: number, selected: number === 3 })));
   const lines = el("textarea", { id: "sb-lines", rows: 4, placeholder: "一行一个镜头，竖线后面写怎么动：\n周瑜站在船头 | 披风被风吹起，镜头推近\n江面上的战船 | 镜头缓缓右移" });
@@ -233,20 +287,28 @@ function renderNewProject() {
   byHand.addEventListener("change", showMode);
   showMode();
 
-  const button = el("button", { className: "primary", type: "submit", text: "拆成镜头" });
+  const button = el("button", { id: "sb-split", className: "primary", type: "submit", text: "拆成镜头" });
   const form = el("form", { className: "card", onsubmit: async (event) => {
     event.preventDefault();
     const fields = { brief: brief.value, mode: byModel.checked ? "model" : "manual", shots_text: lines.value, shot_count: count.value };
     if (image.files[0]) fields.image = image.files[0];
+    // 从对话框来的：带上是哪一类、哪个场景、推荐的两个型号、要的比例，下一页不用再选一遍
+    const source = planSources.storyboard;
+    if (source) Object.assign(fields, {
+      kind: source.kind, scene: source.scene, plan_id: source.plan_id,
+      models: JSON.stringify(source.models), film_params: JSON.stringify(source.film_params),
+    });
     await storyboardStep(async () => {
       const payload = await storyboardCall("", { method: "POST", body: formBody(fields) });
+      if (planSources.storyboard === source) planSources.storyboard = null;
+      if (newForm === form) newForm = null; // 交出去了，下次给一张空的
       const project = payload.storyboard;
       storyboards.unshift({ id: project.id, title: project.title, shots: project.shots.length });
       return payload;
     }, "正在拆镜头…", "分镜已创建。");
   } },
     el("h2", { text: "新建分镜" }),
-    el("div", { className: "field" }, el("label", { for: "sb-brief", text: "简介：想拍什么" }), brief),
+    el("div", { className: "field" }, el("label", { for: "sb-brief", text: "大纲：想拍什么" }), brief),
     el("div", { className: "field" }, el("label", { for: "sb-image", text: "素材图（可以不传）：人物或商品的参考图，每一镜都照着它出" }), image),
     el("fieldset", { className: "field" }, el("legend", { text: "怎么拆" }),
       el("div", { className: "segments two" },
@@ -261,8 +323,16 @@ function renderProject() {
   return [renderLook(), renderGenerationSettings(), el("ol", { className: "shots" }, ...storyboard.shots.map(renderShot)), renderFilm()];
 }
 
+// 没写片名时，后端拿大纲开头的二十几个字当标题，会断在半句上。这里换成完整的第一行，太长才省略
+function projectTitle() {
+  const first = storyboard.brief.split("\n")[0].trim();
+  if (!first.startsWith(storyboard.title) && !storyboard.title.startsWith(first)) return storyboard.title;
+  return first.length > 40 ? `${first.slice(0, 40)}…` : first;
+}
+
 // 每一镜都带的两句话：主体外观、画面风格。改了以后再出的图才会用新的。
 function renderLook() {
+  const { id } = storyboard;
   const subject = el("textarea", { id: "sb-subject", rows: 3, placeholder: "比如：白袍金甲的年轻武将，黑色长发" });
   const style = el("textarea", { id: "sb-style", rows: 3, placeholder: "比如：写实摄影，黄昏暖光" });
   const material = storyboard.material_image_url
@@ -270,12 +340,26 @@ function renderLook() {
     : null;
   return el("section", { className: material ? "card sb-look" : "card" }, material,
     el("div", {},
-      el("h2", { text: storyboard.brief }),
-      el("p", { className: "hint", text: `镜头是${storyboard.planned_by === "自己写的" ? "自己写的" : `模型拆的（${storyboard.planned_by}，用了 ${storyboard.plan_tokens} 个 token）`}。下面两句每一镜出图时都会带上，用来让几镜里的人长得一样。分镜图和视频都是普通任务，在「任务」页里能评测。` }),
+      el("h2", { text: projectTitle() }),
+      storyboard.scene_label ? el("p", { className: "chips" }, el("span", { className: "chip static", text: `场景：${storyboard.scene_label}` })) : null,
+      el("details", { className: "outline", open: openOutline === id, ontoggle: (event) => {
+        if (event.target.open) openOutline = id;
+        else if (openOutline === id) openOutline = "";
+      } }, el("summary", { text: "看大纲" }), el("p", { className: "draft-text", text: storyboard.brief })),
+      el("p", { className: "hint", text: `镜头是${storyboard.planned_by === "自己写的" ? "自己写的" : `模型拆的（${storyboard.planned_by}，用了 ${storyboard.plan_tokens} 个 token）`}。下面两句每一镜出图时都会带上，用来让几镜里的人长得一样。分镜图和视频都在创作台的生成记录里，在那边也能评测。` }),
       el("div", { className: "field-row sb-look-fields" },
         el("div", { className: "field" }, el("label", { for: "sb-subject", text: "主体外观" }), subject),
         el("div", { className: "field" }, el("label", { for: "sb-style", text: "画面风格" }), style)),
-      draftControls(`/${storyboard.id}`, storyboard, { subject, style }, "保存外观和风格", "sb-look-status")));
+      draftControls(`/${storyboard.id}`, storyboard, { subject, style }, "保存外观和风格", "sb-look-status"),
+      renderScriptCheck()));
+}
+
+// 拆出来的文字先查一遍：有没有两镜差不多，相邻两镜的远近有没有变化
+function renderScriptCheck() {
+  const check = storyboard.script_check;
+  if (!check?.words.length) return null;
+  return el("ul", { className: "joins", "aria-label": "分镜脚本检查" },
+    ...check.words.map((words) => el("li", { className: check.passed ? "" : "bad", text: words })));
 }
 
 function renderGenerationSettings() {
@@ -285,21 +369,23 @@ function renderGenerationSettings() {
       ...options.map((option) => el("option", { value: option.value, text: option.text, selected: option.value === current }))));
   const imageModels = modelsFor(imageCapability());
   const videoModels = modelsFor("i2v");
+  const paramSelects = (step, modelId, capability, params, label) => paramFieldsOf(modelId, capability).map((field) =>
+    select(`sb-${step}-${field.name}`, label(field.label), field.options.map((value) => ({ value, text: value })), params[field.name],
+      (index) => { params[field.name] = field.options[index]; }));
   const fields = [
-    select("sb-image-model", "分镜图型号", imageModels.map((model) => ({ value: model.id, text: model.id === "fake" ? "本机演示（模拟生成）" : model.label })), generation.imageModel,
+    select("sb-image-model", "分镜图型号", imageModels.map((model) => ({ value: model.id, text: model.label })), generation.imageModel,
       (index) => { generation.imageModel = imageModels[index].id; }),
+    ...paramSelects("image", generation.imageModel, imageCapability(), generation.imageParams, (label) => label.replace("图片", "分镜图")),
     select("sb-candidates", "每次出几张", CANDIDATE_COUNTS.map((number) => ({ value: number, text: `${number} 张` })), generation.count,
       (index) => { generation.count = CANDIDATE_COUNTS[index]; }),
-    select("sb-video-model", "视频型号", videoModels.map((model) => ({ value: model.id, text: model.id === "fake" ? "本机演示（模拟生成）" : model.label })), generation.videoModel,
+    select("sb-video-model", "视频型号", videoModels.map((model) => ({ value: model.id, text: model.label })), generation.videoModel,
       (index) => { generation.videoModel = videoModels[index].id; generation.videoParams = {}; }),
-    ...videoParamFields().map((field) => select(`sb-video-${field.name}`, `视频${field.label}`,
-      field.options.map((value) => ({ value, text: value })), generation.videoParams[field.name],
-      (index) => { generation.videoParams[field.name] = field.options[index]; })),
+    ...paramSelects("video", generation.videoModel, "i2v", generation.videoParams, (label) => `视频${label}`),
   ];
   const material = storyboard.material_image_url
     ? checkbox("照素材图出分镜图（图生图）。不勾就只按文字出（文生图）", { checked: generation.useMaterial, onchange: (event) => { generation.useMaterial = event.target.checked; redraw(); } }).label
     : null;
-  return el("section", { className: "card", "aria-label": "出图和出视频的设置" }, el("div", { className: "field-row" }, ...fields), material);
+  return el("section", { className: "card sb-settings", "aria-label": "出图和出视频的设置" }, el("div", { className: "field-row" }, ...fields), material);
 }
 
 function shotStage(shot) {
@@ -386,7 +472,7 @@ function renderShotVideo(task) {
     const media = isVideo
       ? el("video", { className: "shot-video", src: `${task.result_url}#t=0.1`, controls: true, muted: true, preload: "metadata" })
       : el("img", { className: "shot-video", src: task.result_url, alt: "这一镜的视频（动图）" });
-    // 视频就是一条普通任务，评测直接用「任务」页的那一套：点评测、出一排方面、展开看明细
+    // 视频就是一条普通任务，评测直接用生成记录里的那一套：点评测、出一排方面、展开看明细
     const redraw = () => drawStoryboard(true);
     return el("div", { className: "shot-clip" }, media, renderDimensions(task.id),
       el("div", { className: "task-actions" }, renderEvaluationButton(task, redraw), el("a", { href: task.result_url, download: "", text: "下载" })));
@@ -415,7 +501,7 @@ async function startShotImages(shot, base) {
   const detail = material ? "使用项目素材图，估价已计入参考图费用。" : "根据已保存的画面描述生成。";
   if (!await confirmShot(shot, generation.imageModel, label, imageCost(), detail)) return;
   return storyboardCall(`${base}/candidates`, { method: "POST", body: formBody({
-    model: generation.imageModel, count: generation.count, use_material: material, request_id: crypto.randomUUID(),
+    model: generation.imageModel, count: generation.count, use_material: material, params: JSON.stringify(generation.imageParams), request_id: crypto.randomUUID(),
   }) });
 }
 
@@ -498,7 +584,7 @@ async function recutStep(action) {
 
 function renderRecut() {
   const title = el("h2", { text: "改一条现成片子中间的一段" });
-  const intro = el("p", { className: "hint", text: "传一条片子，按切镜头的位置切成几段。想改哪一段，就下载它的第一帧，到「任务」页用「图生图」改，再用「图生视频」重新出这一段，然后把新的那段传回来，接回去。切和接都在本机做，不调模型。" });
+  const intro = el("p", { className: "hint", text: "传一条片子，按切镜头的位置切成几段。想改哪一段，就下载它的第一帧，到创作台用「图生图」改，再用「图生视频」重新出这一段，然后把新的那段传回来，接回去。切和接都在本机做，不调模型。" });
   if (!recut) {
     const file = el("input", { id: "recut-file", type: "file", accept: RECUT_ACCEPT, required: true });
     const button = el("button", { className: "primary", type: "submit", text: "切开" });

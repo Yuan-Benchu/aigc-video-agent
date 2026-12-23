@@ -1,11 +1,28 @@
 [
   {"id": "ad-1", "text": "给这款保温杯做一条 15 秒的带货视频，要有开箱、特写和使用场景", "expected": "ad_video", "tags": ["直白"]},
   {"id": "ad-2", "text": "整个 30s 的 TVC，卖的是我们新出的气泡水", "expected": "ad_video", "tags": ["口语", "夹英文"]},
-  {"id": "ad-3", "text": "我想拍个小短片讲一只流浪猫被收养的故事，大概四五个镜头", "expected": "ad_video", "tags": ["不是广告但要多镜头"]},
+  {"id": "ad-3", "text": "我想拍个小短片讲一只流浪猫被收养的故事，大概四五个镜头", "expected": "short_drama", "tags": ["不是广告但要多镜头"]},
   {"id": "ad-4", "text": "双十一要上一条洗面奶的种草视频，帮我从脚本开始弄", "expected": "ad_video", "tags": ["直白"]},
   {"id": "ad-5", "text": "做条一分钟左右的品牌片，介绍我们茶园从采茶到装罐", "expected": "ad_video", "tags": ["没有广告两个字", "靠时长判断"]},
   {"id": "ad-6", "text": "这是我们耳机的产品图，照着它出一条完整的产品介绍视频，分三幕", "expected": "ad_video", "tags": ["带了图", "容易错成单段视频"]},
   {"id": "ad-7", "text": "帮我做个抖音上那种卖货的视频，卖的是手工皂", "expected": "ad_video", "tags": ["口语", "没有广告两个字"]},
+
+  {"id": "ad-8", "text": "小区门口新开的理发店，先拍门头，再拍剪发，最后拍剪完的效果，帮忙做一条", "expected": "ad_video", "tags": ["没说广告", "没说视频"]},
+
+  {"id": "drama-1", "text": "生成一个小猫的短剧视频", "expected": "short_drama", "tags": ["直白", "8 类时被判成广告的那一句"]},
+  {"id": "drama-2", "text": "外卖小哥暴雨天送错单，结果救了一个老人，帮我拍成一集", "expected": "short_drama", "tags": ["没说短剧", "带行业词"]},
+  {"id": "drama-3", "text": "霸总和实习生在电梯里被困，三个场景，要反转", "expected": "short_drama", "tags": ["没说视频"]},
+  {"id": "drama-4", "text": "做个古装小剧场，太子扮成书生去赶考被识破", "expected": "short_drama", "tags": ["说法不同"]},
+  {"id": "drama-5", "text": "一分钟，讲两个多年没见的老同学在火车站认出对方", "expected": "short_drama", "tags": ["靠时长和情节判断"]},
+  {"id": "drama-6", "text": "想拍狗狗离家出走又自己找回来的那种，四个镜头", "expected": "short_drama", "tags": ["角色是动物"]},
+
+  {"id": "film-1", "text": "做个两分钟的科普视频，讲月亮为什么会有圆缺", "expected": "film", "tags": ["直白"]},
+  {"id": "film-2", "text": "把我们周末去露营的经过做成一条 vlog，五六个镜头", "expected": "film", "tags": ["记录"]},
+  {"id": "film-3", "text": "教人怎么包粽子的视频，从泡米到下锅分几步拍", "expected": "film", "tags": ["教程"]},
+  {"id": "film-4", "text": "一分钟的城市风光片，从日出到夜景", "expected": "film", "tags": ["靠时长判断"]},
+  {"id": "film-5", "text": "给一段钢琴曲配个 MV，海边、森林、雪山几个画面轮着来", "expected": "film", "tags": ["说的是 MV"]},
+  {"id": "film-6", "text": "校运会回顾，开幕式、接力赛、颁奖各来一个镜头", "expected": "film", "tags": ["没说视频"]},
+  {"id": "film-7", "text": "讲解地震来了怎么躲的动画，三个场景", "expected": "film", "tags": ["讲解"]},
 
   {"id": "poster-1", "text": "做一张双十一促销图，上面要有「全场五折」四个大字", "expected": "poster_image", "uses_reference_image": false, "tags": ["没有海报两个字"]},
   {"id": "poster-2", "text": "搞张 banner，写 NEW ARRIVAL，下面小字 2026 秋冬新品", "expected": "poster_image", "uses_reference_image": false, "tags": ["口语", "夹英文"]},

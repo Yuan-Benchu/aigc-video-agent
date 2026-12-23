@@ -1,0 +1,47 @@
+{
+ "date": "2026-12-23",
+ "outlines": 24,
+ "asked_total": 113,
+ "pictures_total": 133,
+ "models": {
+  "qwen": "Qwen/Qwen3-VL-32B-Instruct",
+  "claude": "claude-opus-5-5"
+ },
+ "usd_per_split_claude": 0.0355,
+ "judges": {
+  "claude": {
+   "qwen": {
+    "asked": 94,
+    "pictures": 118,
+    "nothing_added": 21,
+    "good": 6
+   },
+   "claude": {
+    "asked": 101,
+    "pictures": 120,
+    "nothing_added": 24,
+    "good": 13
+   },
+   "better": 9,
+   "worse": 2,
+   "p": 0.065
+  },
+  "gpt": {
+   "qwen": {
+    "asked": 72,
+    "pictures": 96,
+    "nothing_added": 23,
+    "good": 4
+   },
+   "claude": {
+    "asked": 72,
+    "pictures": 93,
+    "nothing_added": 24,
+    "good": 2
+   },
+   "better": 0,
+   "worse": 2,
+   "p": 0.5
+  }
+ }
+}

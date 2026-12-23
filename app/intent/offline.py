@@ -2,12 +2,12 @@
 
 - 本机规则：一组按顺序查的正则。快、不要钱、每一步都说得清，但只认得写进规则里的说法。
   它对着老卷（cases.json、turns.json）的错题改过，所以是页面的兜底，不是对照组；
-  最早那张没改过的关键词表冻结在 baseline.py，比高低用那一份去考 holdout 新题。
+  最早那张没改过的关键词表冻结在 baseline.py，比高低用盲出的那份考卷（blind.json）。
 - 例句最近邻：和一小批标好答案的例句比「字面像不像」，最像的那句是哪一类就判成哪一类。
   这里比的是相邻两个字的组合重合多少，没有用向量模型，所以换个说法就可能认不出来。
 
 两种都返回和 Claude 那边一样的字段：intent、reason、brief、prompt、uses_reference_image、question、
-duration_seconds、aspect_ratio，以及分类标签 style、style_stated、use、needs（标签是按 tags.py 里的词找的）。
+duration_seconds、shot_count、aspect_ratio，以及分类标签 style、style_stated、use、needs（标签是按 tags.py 里的词找的）。
 它们不会润色提示词：prompt 就是去掉客套话的原话。
 """
 
@@ -20,9 +20,9 @@ from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 
-from app.intent.catalog import BY_ID, CLARIFY_FALLBACK
+from app.intent.catalog import BY_ID, CLARIFY_FALLBACK, GENERATING_IDS
 from app.intent.market import QUOTED, model_preferences
-from app.intent.tags import EMPTY_TAGS, NEEDS, STYLES, read_tags
+from app.intent.tags import EMPTY_TAGS, STYLES, read_tags, with_house_rules
 
 EXAMPLES_PATH = Path(__file__).resolve().parent / "examples.json"
 
@@ -32,6 +32,7 @@ VAGUE_WORDS = ("做", "弄", "搞", "来个", "来一", "生成", "设计", "宣
 POLITE_PREFIX = re.compile(r"^(请|麻烦|帮我|帮忙|给我(?!的)|我想要?|我要|能不能|可以)+")
 
 DURATION = re.compile(r"(\d+|[一二两三四五六七八九十半]{1,3})\s*(秒钟?|s(?![a-z])|分钟|min)", re.I)
+SHOTS = re.compile(r"(?<![第各\d一二两三四五六七八九十])(\d+|[一二两三四五六七八九十]{1,3})\s*个?(?:分镜|镜头|场景|画面|幕|镜(?=[，,。、\s]|$))")
 RATIO = re.compile(r"(?<!\d)(16[:：比]9|9[:：比]16|1[:：比]1|4[:：比]3|3[:：比]4)(?!\d)")
 RATIO_WORDS = (("竖屏", "9:16"), ("竖版", "9:16"), ("横屏", "16:9"), ("横版", "16:9"), ("方图", "1:1"), ("方形", "1:1"), ("正方形", "1:1"))
 ORIENTATION = re.compile("|".join(word for word, _ in RATIO_WORDS))
@@ -40,9 +41,23 @@ NO_TEXT = re.compile(r"(?:不需要|不要|别|不|去掉|去除|无)(?:加|写|
 POSTER = re.compile(r"海报|banner|横幅|封面|主图|写上|写着|上面写|标题|文案|广告语|标语|口号|价目表|[行大小]字", re.I)
 STILL = re.compile(r"图片|照片|静态图|插画|头像|壁纸|立绘|绘制|画|图|logo|(?:来|出|做|要|生成|设计|给我)一?[张幅]", re.I)
 MOTION = re.compile(r"动起来|动一下|动图|动态图|延时|慢动作|运镜|推镜|图生视频|(?:让|把).{0,30}(?:起来|飘动|眨眼|微笑|摇|转头|招手|跳舞)")
+ONE_PICTURE = re.compile(r"一个画面|一镜到底|长镜头|不切(?:镜头|画面)?|中间别切")
+# 「每个镜头一个画面」「第一个画面」「不要一镜到底」说的恰恰是好几个画面，查上面那条之前先去掉
+MANY_PICTURES = re.compile(
+    r"[每各][^，,。；]{0,6}?一个画面|[第另换下]一个画面|(?:不要|别|不是|不用|不想|不需要)(?:再|只|就|有|做成|做|拍成|拍|搞|用|是|要)*(?:一镜到底|长镜头|一个画面)")
 VIDEO = re.compile(r"视频|动画(?!风|版)|动态|动图|短片|短剧|宣传片|片子|一镜到底|拍摄|拍一段|镜头")
-FILM = re.compile(r"广告(?!语|图|牌)|带货|卖货|宣传片|品牌片|tvc|分镜|(?:多|几|[二两三四五六七八九十\d])个?镜头|剧情|短剧|成片|种草视频|预告片|产品介绍|脚本|[二两三四五六七八九十\d]幕", re.I)
+FILM = re.compile(
+    r"广告(?!语|图|牌)|带货|卖货|(?:宣传|推广|介绍)(?:短?视频|片)|品牌片|旅行片|风光片|tvc|分镜|(?:多|几|[二两三四五六七八九十\d])个?(?:镜头|场景)|剧情|短剧|小剧场|微电影"
+    r"|成片|种草视频|预告片|产品介绍|脚本|[二两三四五六七八九十\d]幕|vlog|科普|教程|纪录片|(?:教人|教大家|讲解|步骤).*(?:视频|动画)|mv(?![a-z])", re.I)
+# 成片再分三类：先看是不是推销，再看有没有情节，都没有才是「讲解和记录视频」。
+# 「店」「卖」放在情节后面查：「男女主在咖啡店相遇」里有「店」，但它是短剧
+SELLING = re.compile(r"广告|带货|卖货|宣传|品牌|tvc|种草|产品|促销|推广|买量|招新|招生|开业|上新", re.I)
+DRAMA = re.compile(
+    r"短剧|小剧场|剧情|故事|微电影|第[一二三四五六七八九十\d]+集|男女?主|女主|主角|相遇|重逢|分手|逆袭|复仇|穿越|误会|收养|离家出走")
+MAYBE_SELLING = re.compile(r"卖|新品|店|直播间")
 EDIT = re.compile(r"剪掉|剪辑|重剪|重新剪|剪好|切开|接回|替换|换掉|拆成|抽出|穿帮|只改|重做|中间那段|结尾|拼接")
+# 手里拍好的好几段要剪成一条：平台只会改一条现成的片子，这件事办不了
+JOIN_CLIPS = re.compile(r"[几两多二三四五六七八九十\d]+[段条个](?!镜头|地方).{0,12}(?:视频|素材|片段).{0,10}(?:剪|拼|接)(?:辑|接)?成")
 EVALUATE = re.compile(r"评测|评估|[评打]个?分|成绩|对比|比一比|比一下|比较|哪个(?:模型|型号)|质量怎么|检查|哪[条张个].{0,5}[更最]|谁.{0,8}更|有没有按|符合.{0,5}提示词")
 
 # 先移除明确否定的参数。“竖屏，不要横屏”不能取到最后那个横屏。
@@ -55,10 +70,21 @@ PICK_MEDIUM = re.compile(r"^(?:那就|那|我要|我想)?(?:先|只)?(?:做|要|
 SPLIT_TASKS = re.compile(r"还是|或者?|同时|以及|并且?|然后|再|和|还有|也要|还要|都要|[、+＋/]|[，,](?=做|要|画|生成)")
 IMAGE_GOAL = re.compile(r"海报|图片|插画|头像|壁纸|封面|主图|照片|(?<!动)画一?|一张|图(?!生)")
 
+# 「要一条多长、什么比例的视频」用到的字眼。整句去掉这些什么都不剩，就是没说拍什么
+EMPTY_WORDS = re.compile(
+    rf"(?:{POLITE_PREFIX.pattern[1:-1]}|{DURATION.pattern}|{SHOTS.pattern}|{RATIO.pattern}|{ORIENTATION.pattern}|来|做|拍|弄|搞|整|生成|要|想"
+    r"|分成?|拆成?|一?[条段个]|左右|大概|短?视频|短片|片子|的|[，,。；！!\s])", re.I)
+
+# 页面上选了「判得不对？」，对话里记的是这样一句。它说的是哪一类，不是要拍的内容
+CORRECTION = re.compile(rf"应该是({'|'.join(BY_ID[intent_id].label for intent_id in GENERATING_IDS)})")
+KIND_OF_LABEL = {BY_ID[intent_id].label: intent_id for intent_id in GENERATING_IDS}
+# 改正以后又点名要别的，改正就作废。只说「视频再短一点」这种，和改成的那一类不冲突，不算
+OTHER_KIND = re.compile(r"短剧|小剧场|宣传片|广告(?!语|牌)|带货|科普|教程|vlog|海报|单段", re.I)
+OTHER_MEDIUM = {True: re.compile(r"图片|插画|头像|壁纸|封面|一张|画一"), False: re.compile(r"视频|短片|片子|动图|动起来")}
+
 # 用户点了「生成」以后，页面在对话记录里补的那一句。对话不清空，靠它标出「上一个方案到这里已经提交」
 SUBMITTED_NOTE = "已按上面的方案提交生成。"
 
-NEED_ORDER = tuple(tag.id for tag in NEEDS)
 NEAREST_FLOOR = 0.1  # 和最像的例句都只有这么点像，就当办不了。这个数是拍的，没在考卷上调过
 
 
@@ -71,23 +97,36 @@ def _brief(text: str) -> str:
     return POLITE_PREFIX.sub("", text.strip()).strip(" ，,。")
 
 
+def _number(raw: str) -> float:
+    """「15」「半」「二十五」这类写法 → 数。认不出来是负数。"""
+    digits = "零一二三四五六七八九"
+    raw = raw.replace("两", "二")
+    if raw.isdigit():
+        return int(raw)
+    if raw == "半":
+        return 0.5
+    if "十" in raw:
+        tens, _, ones = raw.partition("十")
+        return digits.find(tens or "一") * 10 + digits.find(ones)
+    return digits.find(raw)
+
+
+def read_shot_count(text: str) -> int:
+    """要拆几个镜头，没说是 0。说的是范围取大的那个（「三四个镜头」是 4）；「一个镜头」不算在说镜头数。"""
+    counts = [
+        int(_number(raw if raw.isdigit() or "十" in raw else raw[-1]))
+        for raw in SHOTS.findall(QUOTED.sub("", text))
+    ]
+    return next((count for count in reversed(counts) if count > 1), 0)
+
+
 def read_slots(text: str) -> dict:
     """后说的数字或方向覆盖先说的，标题中的数字不影响生成参数。"""
     duration = 0
     text = DENIED_SLOT.sub("", QUOTED.sub("", text))
     for found in DURATION.finditer(text):
         raw, unit = found.groups()
-        digits = "零一二三四五六七八九"
-        raw = raw.replace("两", "二")
-        if raw.isdigit():
-            number = int(raw)
-        elif raw == "半":
-            number = 0.5
-        elif "十" in raw:
-            tens, _, ones = raw.partition("十")
-            number = digits.find(tens or "一") * 10 + digits.find(ones)
-        else:
-            number = digits.find(raw)
+        number = _number(raw)
         if number > 0:
             duration = int(number * (60 if unit.lower() in ("分钟", "min") else 1))
     matches = [(m.start(), dict(RATIO_WORDS)[m[0]]) for m in ORIENTATION.finditer(text)]
@@ -110,6 +149,8 @@ def join_turns(history: list[dict], text: str) -> str:
             previous.append(turn["text"])
     merged: list[str] = []
     for phrase in [*previous, text]:
+        if CORRECTION.fullmatch(phrase.strip()):
+            continue
         if NEW_TOPIC.match(phrase.strip()):
             merged.clear()
         # 两个产物分别有主体时，回答“先做图片”只留下图片那部分。保留共用的主题和要求。
@@ -137,6 +178,23 @@ def join_turns(history: list[dict], text: str) -> str:
                 continue
         merged.append(phrase)
     return "；".join(merged)
+
+
+def corrected_kind(history: list[dict], text: str) -> str:
+    """用户在页面上改正成了哪一类，到这句话还算不算数。没改过、已经提交、或者后来又点名要别的，回空。"""
+    kind = ""
+    for turn in [*history, {"role": "user", "text": text}]:
+        phrase = turn["text"].strip()
+        if turn["role"] == "assistant":
+            kind = "" if phrase == SUBMITTED_NOTE else kind
+        elif hit := CORRECTION.fullmatch(phrase):
+            kind = KIND_OF_LABEL[hit[1]]
+        elif kind:
+            wanted = _positive(QUOTED.sub("", phrase))
+            is_video = kind not in ("image", "poster_image")
+            if NEW_TOPIC.match(phrase) or OTHER_KIND.search(wanted) or OTHER_MEDIUM[is_video].search(wanted):
+                kind = ""
+    return kind
 
 
 def _merge_turns(text: str) -> str:
@@ -237,38 +295,49 @@ def _positive(text: str) -> str:
     )
 
 
+def film_kind(text: str) -> str:
+    """已经知道要的是一条成片，再定是三类里的哪一类。"""
+    for intent, words in (("ad_video", SELLING), ("short_drama", DRAMA), ("ad_video", MAYBE_SELLING)):
+        if words.search(text):
+            return intent
+    return "film"
+
+
 def _result(intent: str, reason: str, text: str) -> dict:
-    generates = intent in ("ad_video", "poster_image", "image", "video_clip")
+    generates = intent in GENERATING_IDS
     visible = _positive(QUOTED.sub("", text))
     slots = read_slots(visible) if generates else {"duration_seconds": 0, "aspect_ratio": ""}
     tags = read_tags(visible, slots["duration_seconds"]) if generates else dict(EMPTY_TAGS)
     reference = bool(generates and _mentions(visible, REFERENCE_WORDS))
     if generates:
-        # 和 Claude 那边同一套硬规矩：海报一定要字准，用了自己的图一定要一致，成片一定是多镜头而且长
-        forced = {"poster_image": {"text"}, "ad_video": {"multi_shot", "long"}}.get(intent, set())
-        wanted = set(tags["needs"]) | forced
-        if reference:
-            wanted.add("identity")
-        elif "产品图" in visible:
-            wanted.discard("identity")
+        unwanted = set()
+        if not reference and "产品图" in visible:
+            unwanted.add("identity")
         if intent == "image" and NO_TEXT.search(text):
-            wanted.discard("text")
-        if intent == "video_clip":
-            wanted.discard("multi_shot")
-        tags["needs"] = [need for need in NEED_ORDER if need in wanted]
+            unwanted.add("text")
+        tags["needs"] = [need for need in tags["needs"] if need not in unwanted]
+        tags = with_house_rules(intent, tags, reference, slots["duration_seconds"], visible)
     return {
         "intent": intent,
         "reason": reason,
         "brief": _brief(text) if generates else "",
         "prompt": _brief(text) if generates else "",
         **slots,
+        "shot_count": read_shot_count(visible) if generates else 0,
         **tags,
         "uses_reference_image": reference,
         "question": CLARIFY_FALLBACK if intent == "clarify" else "",
     }
 
 
-def classify_by_rules(text: str) -> dict:
+def slots_from(text: str) -> dict:
+    """话里说过的时长、比例、镜头数。判成反问、办不了时没有取，用户改正类别以后从原话里补。"""
+    visible = _positive(QUOTED.sub("", text))
+    return {**read_slots(visible), "shot_count": read_shot_count(visible)}
+
+
+def classify_by_rules(text: str, corrected: str = "") -> dict:
+    """corrected 是用户改正成的类别（corrected_kind）：前面的话里还留着当初判错的那个叫法，不能再照它判一遍。"""
     picked, blocked_models, content = model_preferences(text)
     if not content and (picked or blocked_models):
         return _result("clarify", "已收到型号偏好，还需要知道想做什么。", "")
@@ -290,24 +359,33 @@ def classify_by_rules(text: str) -> dict:
 
     if hit := EVALUATE.search(current):
         return decide("evaluate", hit[0])
+    if hit := JOIN_CLIPS.search(current):
+        return _result("out_of_scope", f"「{hit[0]}」是剪接手里的素材，这件事平台办不了。", text)
     if (hit := EDIT.search(current)) and re.search(r"视频|mp4|片子|成片|镜头|广告|那段", visible, re.I):
         return decide("recut", hit[0])
+    if corrected:
+        return _result(corrected, f"你改成了「{BY_ID[corrected].label}」，接着按它办。", text)
     # 最新明确的产物优先。只改比例、主体等细节时继续沿用上文。
     target = current if (VIDEO.search(current) or MOTION.search(current)
                          or POSTER.search(current) or re.search(r"图片|一张|画一|只要图|改成图|静态图", current)) else visible
     if NO_TEXT.search(text) and not VIDEO.search(target) and (STILL.search(target) or POSTER.search(target)):
         return decide("image", "不需要文字")
     if hit := MOTION.search(target):
-        if read_slots(visible)["duration_seconds"] <= 15 and not FILM.search(target):
+        if not FILM.search(target):  # 让图动起来、延时、慢动作都只有一个画面，要多长都是单段
             return decide("video_clip", hit[0])
     if hit := POSTER.search(target):
         if not re.search(r"(?:生成|做|要|拍|出|改成).{0,6}(?:视频|短片|动画)", target):
             return decide("poster_image", hit[0])
     seconds = read_slots(visible)["duration_seconds"]
+    if VIDEO.search(target) and not EMPTY_WORDS.sub("", visible):
+        return {**_result("clarify", "只说了要视频，没说拍什么。", text), "question": "想拍什么？说一句画面，或者讲个什么事。"}
+    # 说明了只有一个画面，要多长都是单段。报了几个镜头，或者叫法本身就是成片（带货、短剧、科普）的不算
+    if (hit := ONE_PICTURE.search(MANY_PICTURES.sub("", visible))) and not FILM.search(visible) and not read_shot_count(visible):
+        return decide("video_clip", hit[0])
     if seconds > 15:
-        return decide("ad_video", f"{seconds} 秒，需要分段")
+        return decide(film_kind(visible), f"{seconds} 秒，需要分段")
     if hit := FILM.search(target):
-        return decide("ad_video", hit[0])
+        return decide(film_kind(visible), hit[0])
     if hit := VIDEO.search(target):
         return decide("video_clip", hit[0])
     if seconds:
@@ -328,8 +406,13 @@ def _pairs(text: str) -> Counter:
     return Counter(cleaned[index : index + 2] for index in range(len(cleaned) - 1))
 
 
+def likeness(left: str, right: str) -> float:
+    """两段话的字面相似度，0 是完全不沾边，1 是一模一样。"""
+    return _likeness(_pairs(left), _pairs(right))
+
+
 def _likeness(left: Counter, right: Counter) -> float:
-    """两句话的字面相似度（余弦），0 是完全不沾边，1 是一模一样。"""
+    """按「相邻两个字的组合」算余弦。"""
     shared = sum(left[pair] * right[pair] for pair in left.keys() & right.keys())
     size = math.sqrt(sum(count * count for count in left.values())) * math.sqrt(sum(count * count for count in right.values()))
     return shared / size if size else 0.0

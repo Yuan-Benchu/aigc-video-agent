@@ -14,6 +14,7 @@ from PIL import Image
 
 from app.config import Settings
 from app.main import create_app
+from app.storyboard import planner
 from app.storyboard.planner import DEFAULT_MOTION, PlanError, image_prompt, parse_manual, plan_with_model
 
 API_KEY = "test-key-not-real"
@@ -80,6 +81,53 @@ def test_model_plan_reads_fenced_json_and_keeps_only_the_shots_asked_for():
 def test_model_plan_that_cannot_be_used_is_an_error(answer):
     with pytest.raises(PlanError):
         plan_with_model("x", 2, api_key=API_KEY, transport=planner_server(answer))
+
+
+def test_a_dropped_connection_is_tried_once_more_but_a_wrong_key_is_not():
+    good = planner_server(PLAN_ANSWER)
+    calls = []
+
+    def flaky(request):
+        calls.append(request)
+        if len(calls) == 1:
+            raise httpx.ReadTimeout("慢了", request=request)
+        return good.handle_request(request)
+
+    plan = plan_with_model("x", 2, api_key=API_KEY, transport=httpx.MockTransport(flaky))
+    assert len(calls) == 2 and len(plan["shots"]) == 2
+
+    def dead(request):
+        calls.append(request)
+        raise httpx.ConnectError("断网", request=request)
+
+    calls.clear()
+    with pytest.raises(PlanError, match="试了 2 次"):
+        plan_with_model("x", 2, api_key=API_KEY, transport=httpx.MockTransport(dead))
+    assert len(calls) == 2
+
+    def refused(request):
+        calls.append(request)
+        return httpx.Response(401, text="密钥不对")
+
+    calls.clear()
+    with pytest.raises(PlanError):
+        plan_with_model("x", 2, api_key=API_KEY, transport=httpx.MockTransport(refused))
+    assert len(calls) == 1  # 密钥不对，再试一次也没用
+
+
+def test_claude_steps_in_only_when_the_usual_model_is_down(monkeypatch):
+    monkeypatch.setattr(planner, "plan_with_claude", lambda brief, count, **options: {"shots": ["Claude 拆的"], "model": options["model"]})
+    options = {"api_key": API_KEY, "claude": object(), "claude_model": "claude-x"}
+
+    def dead(request):
+        raise httpx.ReadTimeout("慢了", request=request)
+
+    assert planner.plan("x", 2, transport=planner_server(PLAN_ANSWER), **options)["shots"][0]["scene"] == "武将站在船头"
+    assert planner.plan("x", 2, transport=httpx.MockTransport(dead), **options)["model"] == "claude-x"
+    with pytest.raises(PlanError, match="试了 2 次"):  # 没有 Claude 顶，就多等一次再说实话
+        planner.plan("x", 2, api_key=API_KEY, transport=httpx.MockTransport(dead))
+    with pytest.raises(PlanError, match="先在 .env 里填"):
+        planner.plan("x", 2, api_key="")
 
 
 def test_model_plan_error_never_leaks_the_key():

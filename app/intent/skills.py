@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from app.intent.catalog import FILM_IDS
+
 MAX_SKILLS = 5  # 一次最多用这么多张。再多，改写时顾不过来，互相打架
 
 REPLICATE_IMAGE = "Replicate 的生图提示词指南（prompt-images）"
@@ -35,13 +37,33 @@ class Skill:
 SKILLS: tuple[Skill, ...] = (
     # ---- 按「办哪件事」 ----
     Skill(
-        "ad-brief", "成片简介", "把一条广告片的要求压成一两句简介，交给分镜工作流去拆镜头。",
+        "outline-ad", "广告大纲", "把要卖的东西写成一份看得见的大纲。",
         (
-            "只写一两句：卖什么或讲什么、给谁看、什么调子。",
-            "不展开分镜，不写具体镜头。拆镜头是下一步的事。",
-            "用户点名要有的画面（开箱、特写、使用场景）原样列在后面。",
+            "开头三秒只放一个画面：要么是用的人正遇到的麻烦，要么是商品最抢眼的样子。",
+            "卖点用一件看得见的事演出来（「倒扣过来一滴不漏」），不写「品质卓越」这种评价。用户没给卖点，就拍外观、怎么用、在哪用。",
+            "结尾落在商品上，再写一句想让人做的事（到店、点开、下载）。",
+            "用户点名要有的画面（开箱、特写、使用场景）都要安排进去。",
         ),
-        "自己归纳", intents=("ad_video",),
+        "自己归纳；广告素材常看的「前三秒留不留得住、卖点清不清楚、有没有行动号召」", intents=("ad_video",),
+    ),
+    Skill(
+        "outline-drama", "短剧大纲", "把一句话写成有头有尾的一件事。",
+        (
+            "主角一出场就想做成一件具体的小事，看的人才知道该替他担心什么。",
+            "拦住他的是一件具体的事或一个具体的人，不是「遇到困难」。",
+            "转折要让前面埋下的东西派上用场，不靠突然冒出来的帮手。",
+            "结尾是一个画面，不讲道理。",
+        ),
+        "自己归纳；短剧常用的「目标、阻碍、反转、钩子」四步", intents=("short_drama",),
+    ),
+    Skill(
+        "outline-film", "讲解和记录大纲", "把要讲的东西排出先后。",
+        (
+            "从一个让人好奇的画面进，不从定义进。",
+            "中间每一段只讲一件事，几件事之间有先后或因果。",
+            "抽象的东西找一个拍得到的东西来代替。",
+        ),
+        "自己归纳", intents=("film",),
     ),
     Skill(
         "poster-text", "海报排字", "让图上的字写对、放对地方。",
@@ -245,8 +267,9 @@ def select_skills(intent_id: str, capability: str = "", style: str = "", needs: 
         chosen = [skill for skill in chosen if skill.id != "scene-description"]
     if capability == "i2v":
         chosen = [skill for skill in chosen if not skill.styles]  # 画风已经由那张图定了，不再另起
-    if intent_id == "ad_video":
-        chosen = [skill for skill in chosen if skill.id == "ad-brief" or skill.styles]
+    if intent_id in FILM_IDS:
+        # 这一步只写大纲。画风写进「调子」那一格就够了，构图、光线这些留到拆镜头和出图的时候
+        chosen = [skill for skill in chosen if skill.intents == (intent_id,)]
     # 超了就从需求那几张里往下减；型号那张留着，它说的是这次真正要用的型号
     for_model = [skill for skill in chosen if skill.models]
     others = [skill for skill in chosen if not skill.models]

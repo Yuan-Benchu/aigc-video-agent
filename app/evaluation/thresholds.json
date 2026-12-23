@@ -17,6 +17,7 @@
     {"metric": "consistency.first_frame_ssim", "label": "首帧和输入图的相似度", "keep": "at_least", "line": 0.5},
     {"metric": "consistency.rigid_inlier_ratio_min", "label": "形状保持（最差一帧）", "keep": "at_least", "line": 0.5, "only_when": "rigid_subject"},
     {"metric": "text.target.char_accuracy", "label": "字符准确率", "keep": "at_least", "line": 0.9},
+    {"metric": "text.target.number_rate", "label": "数字写对率（连小数点一起）", "keep": "at_least", "line": 0.9},
     {"metric": "text.target.missing_rate", "label": "丢字率", "keep": "at_most", "line": 0.1},
     {"metric": "text.target.stability", "label": "文字稳定度", "keep": "at_least", "line": 0.95},
     {"metric": "text.target.glyph_similarity_min", "label": "字形保持（最差一帧）", "keep": "at_least", "line": 0.6},

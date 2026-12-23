@@ -13,7 +13,12 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from app.agent.routes import router as agent_router
+from app.benchmark.routes import router as benchmark_router
+from app.benchmark.store import BenchmarkStore
 from app.config import Settings, load_settings
+from app.feedback.routes import router as feedback_router
+from app.feedback.store import FeedbackStore
 from app.local_access import LocalAccessMiddleware
 from app.evaluation.routes import router as evaluation_router
 from app.intent.claude import build_client
@@ -77,6 +82,9 @@ def create_app(
         app.state.storyboard_workflow = StoryboardWorkflow(
             StoryboardStore(settings.storyboards_dir), service, store, settings.files_dir
         )
+        app.state.feedback_store = FeedbackStore(settings.database_path)
+        app.state.benchmark_store = BenchmarkStore(settings.data_dir / "benchmark")
+        app.state.repairs_dir = settings.data_dir / "repairs"
         app.state.files_dir = settings.files_dir
         app.state.background_jobs = set()
         app.state.evaluations_dir = settings.evaluations_dir
@@ -112,6 +120,7 @@ def create_app(
                 await poller
             if app.state.gemini_client is not None:
                 app.state.gemini_client.close()
+            app.state.feedback_store.close()
             store.close()
 
     app = FastAPI(title="AIGC 生图生视频平台", lifespan=lifespan)
@@ -121,6 +130,9 @@ def create_app(
     app.include_router(storyboard_router)
     app.include_router(recut_router)
     app.include_router(intent_router)
+    app.include_router(feedback_router)
+    app.include_router(benchmark_router)
+    app.include_router(agent_router)
     settings.files_dir.mkdir(parents=True, exist_ok=True)
     app.mount("/files", StaticFiles(directory=settings.files_dir), name="files")
     app.mount("/", AlwaysFreshStaticFiles(directory=WEB_DIR, html=True), name="web")

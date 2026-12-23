@@ -6,10 +6,12 @@
 
 from __future__ import annotations
 
+import re
 import unicodedata
 
 # 标点、空白、控制符在比对前先去掉：模型多打一个空格不算写错字
 _DROPPED_CATEGORIES = ("P", "Z", "C")
+NUMBER = re.compile(r"\d+(?:[.:/~-]\d+)*%?")  # 价格、折扣、时间、日期：7.9、5%、10:00、12-24
 
 
 def normalize(text: str) -> str:
@@ -62,3 +64,20 @@ def string_similarity(first: str, second: str) -> float:
     if longest == 0:
         return 1.0
     return 1 - edit_distance(first, second) / longest
+
+
+def wrong_numbers(expected: str, heard: list[str]) -> list[str]:
+    """要写的数字里，图上没有原样写出来的。
+
+    上面几个数都不看标点，前后多出来的字也不算错。放在数字上就不行：7.9 元和 79 元、减 50 和减 500 不是一回事。
+    """
+    def plain(text: str) -> str:
+        return re.sub("[‐-―−]", "-", unicodedata.normalize("NFKC", text))  # 全角换半角，各种横线当一样
+
+    seen = re.sub(r"(?<=\d),(?=\d)", "", plain("\n".join(heard)))  # 1,299 就是 1299
+    wrong = []
+    for number in NUMBER.findall(plain(expected)):
+        spread = r"\s*".join(map(re.escape, number))  # 价格常常大小字分开排，会读成几截
+        if not re.search(rf"(?<!\d)(?<!\d\.){spread}(?!\.?\d|%)", seen):
+            wrong.append(number)
+    return wrong

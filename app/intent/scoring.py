@@ -31,7 +31,7 @@ PRICES_PER_MILLION = {
 CACHE_WRITE_TIMES = 1.25
 
 
-def _interval(correct: int, total: int) -> tuple[float, float]:
+def interval(correct: int, total: int) -> tuple[float, float]:
     """准确率的 95% 把握范围（Wilson 区间）。题目越少范围越宽：56 道题大约是上下十来个点。"""
     if not total:
         return 0.0, 0.0
@@ -51,7 +51,7 @@ def score(rows: list[dict]) -> dict:
     """rows 里每行至少有 id、expected、predicted。"""
     total = len(rows)
     correct = sum(row["predicted"] == row["expected"] for row in rows)
-    low, high = _interval(correct, total)
+    low, high = interval(correct, total)
 
     per_intent = {}
     for intent in INTENT_IDS:
@@ -93,14 +93,22 @@ def score(rows: list[dict]) -> dict:
     }
 
 
-def cost_usd(model: str, usage: dict) -> float | None:
-    """这一次调用花了多少美元。型号不在价目表里返回 None，不瞎估。"""
+def cost_usd(model: str, usage: dict, cold: bool = False) -> float | None:
+    """这一次调用花了多少美元。型号不在价目表里返回 None，不瞎估。
+
+    提示词有几千个 token，连着问的时候对方记着它（缓存），只按很低的读缓存价收；隔久了就忘了，要重新按全价收一遍。
+    cold 是 True 时按「隔很久才问这一句」算：读缓存的那部分改按重新收的价。
+    """
     # 接口回的型号名后面常带日期，所以按开头对；几个名字都对得上时取最长的（gpt-5.4-mini 不能算成 gpt-5.4）
     names = [name for name in PRICES_PER_MILLION if model.startswith(name)]
     if not names:
         return None
     price = PRICES_PER_MILLION[max(names, key=len)]
     input_price, output_price, cache_read_price = price
+    if cold:
+        # Claude 重新记一遍要按写缓存收，贵两成五；GPT 和 Gemini 就是普通输入价
+        moved = "cache_creation_input_tokens" if model.startswith("claude") else "input_tokens"
+        usage = {**usage, moved: usage.get(moved, 0) + usage.get("cache_read_input_tokens", 0), "cache_read_input_tokens": 0}
     return (
         usage.get("input_tokens", 0) * input_price
         + usage.get("output_tokens", 0) * output_price
@@ -121,6 +129,7 @@ def spend(rows: list[dict]) -> dict:
     timed = [row["seconds"] for row in rows if row.get("seconds") is not None]
     costs = [cost_usd(row["model"], row["usage"]) for row in rows if row.get("usage")]
     known = [cost for cost in costs if cost is not None]
+    cold = [cost for row in rows if row.get("usage") and (cost := cost_usd(row["model"], row["usage"], cold=True)) is not None]
     totals = Counter()
     for row in rows:
         totals.update(row.get("usage") or {})
@@ -128,7 +137,8 @@ def spend(rows: list[dict]) -> dict:
         "calls": len(costs),
         "tokens": dict(totals),
         "usd_total": round(sum(known), 4) if known else None,
-        "usd_per_call": round(sum(known) / len(known), 5) if known else None,
+        "usd_per_call": round(sum(known) / len(known), 5) if known else None,  # 连着问，平均一句
+        "usd_per_call_cold": round(sum(cold) / len(cold), 5) if cold else None,  # 隔很久才问一句
         "seconds_median": _percentile(timed, 0.5),
         "seconds_p90": _percentile(timed, 0.9),
     }

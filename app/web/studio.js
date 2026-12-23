@@ -33,7 +33,7 @@
     showInfo("本机模型", [
       ["意图识别", ["本地规则", ...askBrains.map((item) => item.name)].join(" · ")],
       ...choices.map((model) => [
-        model.id === "fake" ? "本机演示（模拟生成）" : model.label,
+        model.label,
         model.available
           ? [model.capabilities.map((item) => CAPABILITY_LABELS[item.value]).join("、"), model.cost_note].join(" · ")
           : "未配置 · " + model.missing_settings.join("、"),

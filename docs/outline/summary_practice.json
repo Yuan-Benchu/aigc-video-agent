@@ -1,0 +1,608 @@
+{
+ "requests": 30,
+ "current": "now",
+ "before": "before",
+ "check_labels": {
+  "faithful": "点名的都在",
+  "concrete": "画面够拆镜头",
+  "hook": "第一个画面留得住人",
+  "proof": "卖点是演出来的",
+  "honest": "没替商家编",
+  "goal": "主角在忙哪件事",
+  "trouble": "碰上什么麻烦",
+  "turn": "有一处没想到",
+  "order": "看得出先后",
+  "ending": "看得出停在哪"
+ },
+ "versions": {
+  "before": {
+   "label": "改之前（和单张图共用规矩）",
+   "good": 3,
+   "total": 30,
+   "range": [
+    0.035,
+    0.256
+   ],
+   "by_kind": {
+    "ad_video": [
+     2,
+     10
+    ],
+    "short_drama": [
+     0,
+     10
+    ],
+    "film": [
+     1,
+     10
+    ]
+   },
+   "by_check": {
+    "faithful": [
+     27,
+     30
+    ],
+    "concrete": [
+     5,
+     30
+    ],
+    "hook": [
+     3,
+     10
+    ],
+    "proof": [
+     2,
+     10
+    ],
+    "honest": [
+     10,
+     10
+    ],
+    "goal": [
+     4,
+     10
+    ],
+    "trouble": [
+     6,
+     10
+    ],
+    "turn": [
+     5,
+     10
+    ],
+    "order": [
+     4,
+     10
+    ],
+    "ending": [
+     4,
+     10
+    ]
+   },
+   "second_judge": [
+    0,
+    30
+   ],
+   "second_by_check": {
+    "faithful": [
+     26,
+     30
+    ],
+    "concrete": [
+     1,
+     30
+    ],
+    "hook": [
+     1,
+     10
+    ],
+    "proof": [
+     0,
+     10
+    ],
+    "honest": [
+     10,
+     10
+    ],
+    "goal": [
+     2,
+     10
+    ],
+    "trouble": [
+     3,
+     10
+    ],
+    "turn": [
+     3,
+     10
+    ],
+    "order": [
+     4,
+     10
+    ],
+    "ending": [
+     4,
+     10
+    ]
+   },
+   "asked": [
+    119,
+    125
+   ],
+   "pictures": 1.4,
+   "script": [
+    30,
+    30
+   ],
+   "script_uncovered": [
+    0,
+    30
+   ],
+   "script_repeats": 0,
+   "script_pairs": 120,
+   "shots": {
+    "asked": [
+     0,
+     0
+    ],
+    "pictures": [
+     0,
+     0
+    ],
+    "all_shown": [
+     0,
+     0
+    ],
+    "nothing_added": [
+     0,
+     0
+    ],
+    "good": 0,
+    "total": 0
+   }
+  },
+  "now": {
+   "label": "现在（大纲按格子写）",
+   "good": 24,
+   "total": 30,
+   "range": [
+    0.627,
+    0.905
+   ],
+   "by_kind": {
+    "ad_video": [
+     5,
+     10
+    ],
+    "short_drama": [
+     9,
+     10
+    ],
+    "film": [
+     10,
+     10
+    ]
+   },
+   "by_check": {
+    "faithful": [
+     28,
+     30
+    ],
+    "concrete": [
+     30,
+     30
+    ],
+    "hook": [
+     7,
+     10
+    ],
+    "proof": [
+     9,
+     10
+    ],
+    "honest": [
+     10,
+     10
+    ],
+    "goal": [
+     10,
+     10
+    ],
+    "trouble": [
+     9,
+     10
+    ],
+    "turn": [
+     10,
+     10
+    ],
+    "order": [
+     10,
+     10
+    ],
+    "ending": [
+     10,
+     10
+    ]
+   },
+   "second_judge": [
+    24,
+    30
+   ],
+   "second_by_check": {
+    "faithful": [
+     28,
+     30
+    ],
+    "concrete": [
+     30,
+     30
+    ],
+    "hook": [
+     9,
+     10
+    ],
+    "proof": [
+     6,
+     10
+    ],
+    "honest": [
+     10,
+     10
+    ],
+    "goal": [
+     10,
+     10
+    ],
+    "trouble": [
+     10,
+     10
+    ],
+    "turn": [
+     10,
+     10
+    ],
+    "order": [
+     10,
+     10
+    ],
+    "ending": [
+     10,
+     10
+    ]
+   },
+   "asked": [
+    123,
+    125
+   ],
+   "pictures": 5.2,
+   "script": [
+    0,
+    0
+   ],
+   "script_uncovered": [
+    0,
+    0
+   ],
+   "script_repeats": 0,
+   "script_pairs": 0,
+   "shots": {
+    "asked": [
+     0,
+     0
+    ],
+    "pictures": [
+     0,
+     0
+    ],
+    "all_shown": [
+     0,
+     0
+    ],
+    "nothing_added": [
+     0,
+     0
+    ],
+    "good": 0,
+    "total": 0
+   }
+  }
+ },
+ "duel": {
+  "only_now": 22,
+  "only_before": 1,
+  "p": 0.0
+ },
+ "script": {
+  "good": 0,
+  "total": 0
+ },
+ "judges": {
+  "main": "gpt-6.1-terra",
+  "second": "claude-sonnet-5-5",
+  "shots": "claude-sonnet-5-5",
+  "same": 254,
+  "answers": 280,
+  "kappa": 0.78,
+  "by_check": {
+   "faithful": {
+    "same": 59,
+    "answers": 60,
+    "kappa": 0.9
+   },
+   "concrete": {
+    "same": 56,
+    "answers": 60,
+    "kappa": 0.87
+   },
+   "hook": {
+    "same": 16,
+    "answers": 20,
+    "kappa": 0.6
+   },
+   "proof": {
+    "same": 15,
+    "answers": 20,
+    "kappa": 0.52
+   },
+   "honest": {
+    "same": 20,
+    "answers": 20,
+    "kappa": null
+   },
+   "goal": {
+    "same": 18,
+    "answers": 20,
+    "kappa": 0.78
+   },
+   "trouble": {
+    "same": 16,
+    "answers": 20,
+    "kappa": 0.53
+   },
+   "turn": {
+    "same": 18,
+    "answers": 20,
+    "kappa": 0.76
+   },
+   "order": {
+    "same": 18,
+    "answers": 20,
+    "kappa": 0.76
+   },
+   "ending": {
+    "same": 18,
+    "answers": 20,
+    "kappa": 0.76
+   }
+  }
+ },
+ "calibration": {
+  "gpt": {
+   "tune": {
+    "same": 95,
+    "answers": 96,
+    "kappa": 0.97
+   },
+   "held_out": {
+    "same": 96,
+    "answers": 102,
+    "kappa": 0.87
+   },
+   "planted": {
+    "same": 2,
+    "answers": 2,
+    "kappa": null
+   },
+   "by_check": {
+    "faithful": {
+     "same": 41,
+     "answers": 42,
+     "kappa": 0.93
+    },
+    "concrete": {
+     "same": 42,
+     "answers": 42,
+     "kappa": 1.0
+    },
+    "hook": {
+     "same": 12,
+     "answers": 12,
+     "kappa": 1.0
+    },
+    "proof": {
+     "same": 12,
+     "answers": 12,
+     "kappa": 1.0
+    },
+    "honest": {
+     "same": 12,
+     "answers": 12,
+     "kappa": 1.0
+    },
+    "goal": {
+     "same": 17,
+     "answers": 18,
+     "kappa": 0.85
+    },
+    "trouble": {
+     "same": 16,
+     "answers": 18,
+     "kappa": 0.44
+    },
+    "turn": {
+     "same": 17,
+     "answers": 18,
+     "kappa": 0.82
+    },
+    "order": {
+     "same": 11,
+     "answers": 12,
+     "kappa": 0.8
+    },
+    "ending": {
+     "same": 11,
+     "answers": 12,
+     "kappa": 0.8
+    }
+   },
+   "shots": {
+    "asked": {
+     "same": 23,
+     "answers": 37,
+     "kappa": 0.28
+    },
+    "pictures": {
+     "same": 29,
+     "answers": 38,
+     "kappa": 0.47
+    },
+    "nothing_added": {
+     "same": 11,
+     "answers": 12,
+     "kappa": 0.0
+    }
+   }
+  },
+  "claude": {
+   "tune": {
+    "same": 86,
+    "answers": 96,
+    "kappa": 0.75
+   },
+   "held_out": {
+    "same": 93,
+    "answers": 102,
+    "kappa": 0.81
+   },
+   "planted": {
+    "same": 2,
+    "answers": 2,
+    "kappa": null
+   },
+   "by_check": {
+    "faithful": {
+     "same": 40,
+     "answers": 42,
+     "kappa": 0.87
+    },
+    "concrete": {
+     "same": 40,
+     "answers": 42,
+     "kappa": 0.9
+    },
+    "hook": {
+     "same": 10,
+     "answers": 12,
+     "kappa": 0.66
+    },
+    "proof": {
+     "same": 10,
+     "answers": 12,
+     "kappa": 0.67
+    },
+    "honest": {
+     "same": 11,
+     "answers": 12,
+     "kappa": 0.0
+    },
+    "goal": {
+     "same": 15,
+     "answers": 18,
+     "kappa": 0.62
+    },
+    "trouble": {
+     "same": 15,
+     "answers": 18,
+     "kappa": 0.49
+    },
+    "turn": {
+     "same": 15,
+     "answers": 18,
+     "kappa": 0.57
+    },
+    "order": {
+     "same": 11,
+     "answers": 12,
+     "kappa": 0.8
+    },
+    "ending": {
+     "same": 12,
+     "answers": 12,
+     "kappa": 1.0
+    }
+   },
+   "shots": {
+    "asked": {
+     "same": 33,
+     "answers": 37,
+     "kappa": 0.69
+    },
+    "pictures": {
+     "same": 35,
+     "answers": 38,
+     "kappa": 0.77
+    },
+    "nothing_added": {
+     "same": 10,
+     "answers": 12,
+     "kappa": 0.43
+    }
+   }
+  }
+ },
+ "repeat_line": {
+  "line": 0.6,
+  "pairs": 120,
+  "middle": 0.1,
+  "top_5_percent": 0.23,
+  "highest": 0.27,
+  "made": {
+   "改几个词": [
+    0.79,
+    0.81,
+    0.87
+   ],
+   "换了顺序和细节": [
+    0.54,
+    0.61,
+    0.62,
+    0.68
+   ],
+   "整句换说法": [
+    0.07,
+    0.07,
+    0.12
+   ]
+  },
+  "lines": {
+   "0.4": {
+    "caught": 7,
+    "made": 10,
+    "wrong": 0
+   },
+   "0.5": {
+    "caught": 7,
+    "made": 10,
+    "wrong": 0
+   },
+   "0.6": {
+    "caught": 6,
+    "made": 10,
+    "wrong": 0
+   },
+   "0.7": {
+    "caught": 3,
+    "made": 10,
+    "wrong": 0
+   }
+  }
+ },
+ "usd": 2.93,
+ "usd_by_step": {
+  "write": 1.458,
+  "judge": 0.779,
+  "judge_shots": 0.124,
+  "calibrate": 0.569
+ }
+}

@@ -8,10 +8,10 @@
 
 from __future__ import annotations
 
-import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+from app.evaluation.records import write_json
 from app.tasks.models import Task
 
 SIDECAR_SUFFIX = ".meta.json"
@@ -32,13 +32,14 @@ def write_sidecar(result_path: Path, task: Task, finished_at: float) -> Path:
         "seed": task.seed,
         "seed_applied": task.seed_applied,
         "params": task.params,
+        "scene": task.scene,
         "input_image_file": Path(task.input_image_path).name if task.input_image_path else None,
         "provider_task_id": task.provider_task_id,
         "created_at": _iso(task.created_at),
         "finished_at": _iso(finished_at),
     }
     path = sidecar_path_for(result_path)
-    path.write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding="utf-8")
+    write_json(path, record)
     return path
 
 

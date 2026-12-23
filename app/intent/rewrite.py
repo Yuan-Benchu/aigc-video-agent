@@ -1,6 +1,7 @@
-"""第二步，改写提示词：型号和 skill 都定下来以后，让 Claude 照着选中的 skill 卡片把用户的原话写成提示词。
+"""第二步，改写：型号和 skill 都定下来以后，让大模型照着选中的 skill 卡片把用户的原话写成提示词；
+要的是一条成片时，写成大纲（outline.py）。
 
-这里的规矩（INSTRUCTIONS）、材料怎么拼（user_message）、回话格式，GPT 那边（gpt.py）用的是同一份。
+规矩、材料怎么拼（user_message）、回话格式都在 contract_for 里取，三家大模型用的是同一份。
 
 为什么和判断分成两步：怎么写取决于给谁写。同一句话，交给擅长运镜的视频型号和交给擅长排字的生图型号，
 写法不一样；这要等第一步认出是哪件事、选好型号以后才知道。
@@ -11,9 +12,12 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
+from dataclasses import dataclass
 
 import anthropic
 
+from app.intent import outline as outlining
 from app.intent.claude import IntentError, ask, usage_of
 from app.intent.skills import Skill
 
@@ -45,15 +49,16 @@ INSTRUCTIONS = """你是一个生图生视频平台的提示词改写员。平�
 
 
 def user_message(
-    brief: str, *, task: str, style_label: str, style_stated: bool, model_label: str, skills: list[Skill]
+    brief: str, *, task: str, style_label: str, style_stated: bool, model_label: str, skills: list[Skill], has_image: bool = False
 ) -> str:
     cards = "\n".join(
         f"<skill name=\"{skill.name}\">\n" + "\n".join(f"- {rule}" for rule in skill.rules) + "\n</skill>" for skill in skills
     )
     style = f"{style_label}（{'用户指定' if style_stated else '平台推荐'}）" if style_label else "没有"
+    image = "<reference_image>用户附了参考图</reference_image>\n" if has_image else ""
     return (
         f"<task>{task}</task>\n<model>{model_label or '还没定'}</model>\n<style>{style}</style>\n"
-        f"<skills>\n{cards}\n</skills>\n<brief>\n{brief}\n</brief>"
+        f"<skills>\n{cards}\n</skills>\n{image}<brief>\n{brief}\n</brief>"
     )
 
 
@@ -68,6 +73,36 @@ def read_prompt(answer: str, who: str) -> str:
     return prompt
 
 
+def _read_outline(kind: str, answer: str, who: str) -> dict:
+    try:
+        parsed = json.loads(answer)
+        outline = {name: str(parsed[name]).strip() for name, _, _ in outlining.FIELDS[kind]}
+        ask = str(parsed.get("ask") or "").strip()
+    except (json.JSONDecodeError, KeyError, TypeError, AttributeError) as error:
+        raise IntentError(f"{who} 回的不是约定的格式：{answer[:80]}") from error
+    if missing := outlining.empty_fields(kind, outline):
+        raise IntentError(f"{who} 写的大纲缺了「{'、'.join(missing)}」。")
+    return {"prompt": outlining.to_text(kind, outline), "outline": outline, "ask": ask}
+
+
+@dataclass(frozen=True)
+class Contract:
+    """这一步和大模型约好的三样东西：规矩、回话格式、怎么把回话读成平台用的结果。"""
+
+    instructions: str
+    schema: dict
+    read: Callable[[str, str], dict]  # （回话，是哪一家）→ {prompt, ...}
+
+
+def contract_for(kind: str = "", shots: int = 0) -> Contract:
+    """kind 是三类成片里的一类时写大纲，空着就是改写提示词。shots 是大纲要能在几个镜头里讲完，0 用默认的。"""
+    if kind in outlining.FIELDS:
+        return Contract(
+            outlining.instructions_for(kind, shots), outlining.schema_for(kind), lambda answer, who: _read_outline(kind, answer, who)
+        )
+    return Contract(INSTRUCTIONS, OUTPUT_SCHEMA, lambda answer, who: {"prompt": read_prompt(answer, who)})
+
+
 def rewrite_with_claude(
     brief: str,
     *,
@@ -78,19 +113,24 @@ def rewrite_with_claude(
     skills: list[Skill],
     client: anthropic.Anthropic,
     model: str,
+    kind: str = "",
+    shots: int = 0,
+    has_image: bool = False,
 ) -> dict:
-    """回 {prompt, usage, seconds}。没成抛 IntentError。"""
+    """回 {prompt, usage, seconds}，写大纲时多一个 outline（各格的内容）和 ask（要请用户补充的一句话，没有就是空的）。没成抛 IntentError。"""
+    contract = contract_for(kind, shots)
     request = {
         "model": model,
         "max_tokens": MAX_TOKENS,
-        "system": [{"type": "text", "text": INSTRUCTIONS, "cache_control": {"type": "ephemeral"}}],
+        "system": [{"type": "text", "text": contract.instructions, "cache_control": {"type": "ephemeral"}}],
         "messages": [{
             "role": "user",
             "content": user_message(
-                brief, task=task, style_label=style_label, style_stated=style_stated, model_label=model_label, skills=skills
+                brief, task=task, style_label=style_label, style_stated=style_stated, model_label=model_label, skills=skills,
+                has_image=has_image,
             ),
         }],
-        "output_config": {"effort": "low", "format": {"type": "json_schema", "schema": OUTPUT_SCHEMA}},
+        "output_config": {"effort": "low", "format": {"type": "json_schema", "schema": contract.schema}},
     }
     response, seconds = ask(client, model, request)
     if response.stop_reason == "refusal":
@@ -98,4 +138,4 @@ def rewrite_with_claude(
     if response.stop_reason == "max_tokens":
         raise IntentError("Claude 改写到一半被字数上限截断了。")
     answer = next((block.text for block in response.content if block.type == "text"), "")
-    return {"prompt": read_prompt(answer, "Claude"), "usage": usage_of(response.usage), "seconds": round(seconds, 2)}
+    return {**contract.read(answer, "Claude"), "usage": usage_of(response.usage), "seconds": round(seconds, 2)}

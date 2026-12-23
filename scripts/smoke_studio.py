@@ -118,6 +118,21 @@ def exercise(page, base: str) -> None:
     page.keyboard.press("Escape")
     assert not any("candidates" in path for path in posts)
     resize(320)
+
+    # 大纲还在写时不让拆镜头，不然拿去拆的是用户那句原话。本机规则不写大纲，这里在浏览器里装作要写
+    held = []
+
+    def ask_for_outline(route):
+        route.fulfill(json={**route.fetch().json(), "rewrite_request": {"kind": "short_drama", "skills": []}})
+
+    page.route(base + "/api/intent", ask_for_outline)
+    page.route(base + "/api/intent/rewrite", lambda route: held.append(route))
+    find("#ask-input").fill("生成一个小猫的短剧视频")
+    find("#ask-button").click()
+    find("#sb-split[disabled]").wait_for()
+    held.pop().fulfill(json={"prompt": "片名：够毛线球", "ask": "", "usage": None, "seconds": 0})
+    find("#sb-split:enabled").wait_for()
+    assert find("#sb-brief").input_value() == "片名：够毛线球"
     assert not errors, errors
 
 

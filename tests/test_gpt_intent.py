@@ -211,8 +211,9 @@ def test_with_only_the_openai_key_gpt_judges_and_rewrites_and_gpt_image_can_be_c
     assert meta["claude_available"] is False and meta["brains"] == [{"id": "gpt", "name": "GPT", "model": "gpt-6.1-terra"}]
     assert len(seen) == 2 and result["method"] == "gpt" and result["method_label"] == "GPT（清单加例句）"
     assert result["rewritten"] is True and result["route"]["prompt"] == "一张促销海报，上方写着“冬日暖心价”。"
-    # 写实、要写字、要商品质感：按优缺点表，GPT Image 2 最对口；三档里海报默认用中档
-    assert result["route"]["model"]["id"] == "openai-gpt-image-2-medium" and result["route"]["model"]["market_id"] == "gpt-image-2"
+    # 这个场景测过：GPT Image 2 低档和中档都是 6/6，选便宜的低档
+    model = result["route"]["model"]
+    assert model["id"] == "openai-gpt-image-2-low" and model["basis"] == "scene" and model["market_id"] == "gpt-image-2"
     assert "GPT Image 的写法" in [skill["name"] for skill in result["skills"]]
     assert insisted.status_code == 400 and "ANTHROPIC_API_KEY" in insisted.json()["detail"]
 

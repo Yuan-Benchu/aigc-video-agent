@@ -68,6 +68,7 @@ function renderTask(task) {
     renderMedia(task),
     renderBody(task),
     renderChecks(task.id),
+    renderRepair(task.id),
     openEvents.has(task.id) ? el("pre", { className: "events task-wide", text: openEvents.get(task.id) }) : null);
 }
 
@@ -123,10 +124,12 @@ function renderBody(task) {
 function renderActions(task) {
   const actions = el("div", { className: "task-actions" });
   if (task.result_url) {
-    actions.append(
+    actions.append(...[
       renderEvaluationButton(task, redrawTasks),
+      renderRepairButton(task), // 字没写对的图才有，没有时是空的
       renderVerdictButton(task, redrawTasks),
-      el("a", { href: task.result_url, download: "", text: "下载" }));
+      el("a", { href: task.result_url, download: "", text: "下载" }),
+    ].filter(Boolean));
     // 这条结果是怎么生成出来的：型号、提示词、seed、参数，照着它能再生成一次
     if (task.meta_url) actions.append(el("a", { href: task.meta_url, target: "_blank", text: "生成参数" }));
   }

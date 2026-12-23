@@ -40,7 +40,7 @@ function checkbox(labelText, options = {}) {
   return { box, label: el("label", { className: "check" }, box, el("span", { text: labelText })) };
 }
 
-// 右边的页签：任务、成绩表、分镜工作流。
+// 右边的页签：创作台、分镜工坊、评测中心。
 const tabs = [...document.querySelectorAll(".tab")];
 function selectTab(chosen) {
   for (const tab of tabs) {

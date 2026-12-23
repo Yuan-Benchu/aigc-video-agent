@@ -1,0 +1,50 @@
+{
+ "drama-2/siliconflow-kolors/20261223": {
+  "dimensions": {
+   "defects": true
+  },
+  "why": "题目要给狗撑一把伞，没写谁来撑，六张图里的伞都没人拿。裁判只扣了这四张，GPT 的两张没扣。放大看，伞柄都从狗身后穿过去，没有断开，不算画坏。"
+ },
+ "drama-2/siliconflow-z-image-turbo/20261223": {
+  "dimensions": {
+   "defects": true
+  },
+  "why": "题目要给狗撑一把伞，没写谁来撑，六张图里的伞都没人拿。裁判只扣了这四张，GPT 的两张没扣。放大看，伞柄都从狗身后穿过去，没有断开，不算画坏。"
+ },
+ "drama-2/bailian-qwen-image-2/20261223": {
+  "dimensions": {
+   "defects": true
+  },
+  "why": "题目要给狗撑一把伞，没写谁来撑，六张图里的伞都没人拿。裁判只扣了这四张，GPT 的两张没扣。放大看，伞柄都从狗身后穿过去，没有断开，不算画坏。"
+ },
+ "drama-2/bailian-wan27-image/20261223": {
+  "dimensions": {
+   "defects": true
+  },
+  "why": "题目要给狗撑一把伞，没写谁来撑，六张图里的伞都没人拿。裁判只扣了这四张，GPT 的两张没扣。放大看，伞柄都从狗身后穿过去，没有断开，不算画坏。"
+ },
+ "drama-1/openai-gpt-image-2-medium/20261223": {
+  "dimensions": {
+   "defects": false
+  },
+  "why": "放大看，右臂到手镯那里就断了，没有前臂和手。裁判看了三遍都没看出来。"
+ },
+ "poster-1/openai-gpt-image-2-medium/20261223": {
+  "dimensions": {
+   "text": true
+  },
+  "why": "「闸」字下半截被蟹壳盖住，这是题目要求的。露出来的上半截笔画是对的，本机认字也读成「大闸蟹」，裁判读成了「闻」。"
+ },
+ "poster-1/siliconflow-z-image-turbo/20261223": {
+  "dimensions": {
+   "adherence": true
+  },
+  "why": "放大看，「秋日大闸蟹」五个字都写对了，裁判自己抄下来的字也是对的，却在检查单里答「没写对」。四条里对上三条，算过。"
+ },
+ "drama-6/bailian-wan27-image/20261223": {
+  "dimensions": {
+   "defects": true
+  },
+  "why": "放大看，左手握着剑鞘，鞘身从袖子后面穿过去，前后在一条直线上，没有断开，不算画坏。"
+ }
+}

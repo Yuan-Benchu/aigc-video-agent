@@ -104,12 +104,15 @@ def classify_with_gemini(
 
 def rewrite_with_gemini(
     brief: str, *, task: str, style_label: str, style_stated: bool, model_label: str,
-    skills: list[Skill], client: GeminiClient, model: str = DEFAULT_MODEL,
+    skills: list[Skill], client: GeminiClient, model: str = DEFAULT_MODEL, kind: str = "",
+    shots: int = 0, has_image: bool = False,
 ) -> dict:
+    contract = rewriting.contract_for(kind, shots)
     message = rewriting.user_message(
         brief, task=task, style_label=style_label, style_stated=style_stated, model_label=model_label, skills=skills,
+        has_image=has_image,
     )
-    answer, extra = client.generate(model, rewriting.INSTRUCTIONS, message, rewriting.OUTPUT_SCHEMA)
+    answer, extra = client.generate(model, contract.instructions, message, contract.schema)
     if answer is None:
         raise IntentError("Gemini 因为安全规则没有改写这句话。")
-    return {"prompt": rewriting.read_prompt(answer, "Gemini"), "usage": extra["usage"], "seconds": extra["seconds"]}
+    return {**contract.read(answer, "Gemini"), "usage": extra["usage"], "seconds": extra["seconds"]}

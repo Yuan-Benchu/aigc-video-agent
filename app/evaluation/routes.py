@@ -15,7 +15,7 @@ from app.evaluation.adherence import DEFAULT_JUDGE_MODEL, AdherenceError, calls_
 from app.evaluation.diversity import PURPOSES, judge_diversity, measure_diversity
 from app.evaluation.human import InvalidVerdict, make_verdict, measure_agreement, suggest_lines
 from app.evaluation.media import MediaReadError, read_clip
-from app.evaluation.records import collect, evaluate_task_result, read_json, write_json
+from app.evaluation.records import collect, evaluate_task_result, read_folder, read_json, write_json
 from app.evaluation.summary import DIMENSIONS, summarize, with_dimensions
 from app.evaluation.text import build_rapidocr_engine
 from app.evaluation.thresholds import ThresholdsError
@@ -141,8 +141,7 @@ def _dimension_list() -> list[dict]:
 @router.get("/evaluations")
 def list_evaluations(request: Request) -> dict:
     """以前评过的全部结果。页面一打开就读它，刷新以后评测结果还在。"""
-    directory: Path = request.app.state.evaluations_dir
-    reports = {path.stem: with_dimensions(read_json(path)) for path in sorted(directory.glob("*.json"))}
+    reports = {task_id: with_dimensions(report) for task_id, report in read_folder(request.app.state.evaluations_dir).items()}
     return {"evaluations": reports, "dimensions": _dimension_list()}
 
 
@@ -174,9 +173,7 @@ def describe_model_judge(request: Request) -> dict:
 
 @router.get("/verdicts")
 def list_verdicts(request: Request) -> dict:
-    directory: Path = request.app.state.verdicts_dir
-    verdicts = {path.stem: read_json(path) for path in sorted(directory.glob("*.json"))}
-    return {"verdicts": verdicts, "dimensions": _dimension_list()}
+    return {"verdicts": read_folder(request.app.state.verdicts_dir), "dimensions": _dimension_list()}
 
 
 @router.get("/evaluations/summary")

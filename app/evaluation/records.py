@@ -6,6 +6,10 @@
 from __future__ import annotations
 
 import json
+import logging
+import os
+import time
+import uuid
 from collections.abc import Callable
 from pathlib import Path
 
@@ -14,14 +18,50 @@ from app.evaluation.summary import Entry
 from app.evaluation.text import OcrEngine
 from app.tasks.models import Task
 
+logger = logging.getLogger("aigc")
+FILE_BUSY_TRIES = 200
+FILE_BUSY_WAIT_SECONDS = 0.01
+
+
+def _when_free(action: Callable):
+    """Windows 上别人正开着这个文件时，换不掉也打不开，等几毫秒就好。"""
+    for _ in range(FILE_BUSY_TRIES - 1):
+        try:
+            return action()
+        except PermissionError:
+            time.sleep(FILE_BUSY_WAIT_SECONDS)
+    return action()
+
 
 def read_json(path: Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(_when_free(lambda: path.read_text(encoding="utf-8")))
+
+
+def read_folder(directory: Path) -> dict[str, dict]:
+    """一个文件夹里的全部 JSON：{文件名: 内容}。坏了的那个跳过并记进日志，不能让一个文件拖垮整个页面。"""
+    found = {}
+    for path in sorted(directory.glob("*.json")):
+        try:
+            found[path.stem] = read_json(path)
+        except ValueError:  # 老版本直接往文件里写，写到一半断电会留下半截
+            logger.warning("这个文件坏了，跳过：%s", path)
+    return found
 
 
 def write_json(path: Path, content: dict) -> None:
+    """先写临时文件再改名：写到一半断电，或者别处正好在读，都不会碰到半截文件。"""
+    text = json.dumps(content, ensure_ascii=False, indent=1)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(content, ensure_ascii=False, indent=1), encoding="utf-8")
+    temporary_path = path.with_name(f"{path.name}.{uuid.uuid4().hex}.part")  # 两处同时写，各写各的临时文件
+    try:
+        with temporary_path.open("w", encoding="utf-8") as file:
+            file.write(text)
+            file.flush()
+            os.fsync(file.fileno())  # 真的落到硬盘上再改名，不然断电后可能是个空文件
+        _when_free(lambda: os.replace(temporary_path, path))
+    except BaseException:
+        temporary_path.unlink(missing_ok=True)
+        raise
 
 
 JUDGED_GROUPS = ("adherence", "defects")  # 看图模型给的那几块结果
@@ -80,14 +120,12 @@ def collect(
     model_labels: dict[str, str],
 ) -> tuple[list[Entry], list[tuple[dict, dict]]]:
     """返回（成绩表要的每条结果，同时有评测和人工判定的那些配对）。"""
-    entries, pairs = [], []
-    for path in sorted(evaluations_dir.glob("*.json")):
-        task = get_task(path.stem)
+    entries, pairs, verdicts = [], [], read_folder(verdicts_dir)
+    for task_id, report in read_folder(evaluations_dir).items():
+        task = get_task(task_id)
         if task is None:
             continue  # 任务已经不在数据库里了，不知道是哪个型号的
-        report = read_json(path)
         entries.append(Entry(task.id, model_labels.get(task.provider, task.provider), report))
-        verdict_path = verdicts_dir / path.name
-        if verdict_path.is_file():
-            pairs.append((report, read_json(verdict_path)))
+        if task_id in verdicts:
+            pairs.append((report, verdicts[task_id]))
     return entries, pairs

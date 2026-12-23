@@ -131,12 +131,13 @@ fieldset { border: 0; min-width: 0; }
 .chip.static { cursor: default; border-color: var(--line); }
 .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 ul.plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.ask-plan details.checks { margin-top: var(--space-2); }
 table.compare { min-width: 640px; }
 table.compare td { vertical-align: top; white-space: normal; overflow-wrap: anywhere; }
 table.compare td:first-child { white-space: nowrap; }
 table.compare tr.picked td { background: var(--accent-soft); }
 .ask-actions button { padding: 7px 16px; }
+.draft-text { white-space: pre-line; overflow-wrap: anywhere; }
+.kind-fixer { width: auto; min-height: 0; padding: 1px 28px 1px 10px; border-radius: var(--radius-pill); font-size: var(--text-s); color: var(--muted); background-position: right 8px center; background-size: 14px; }
 
 .workspace { min-width: 0; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); padding: var(--space-5); }
@@ -277,6 +278,23 @@ td.none { color: var(--muted); }
 .checks table { margin-top: var(--space-2); max-width: 640px; }
 #summary th, #summary td { white-space: nowrap; }
 #summary .agreement { margin-top: var(--space-5); }
+.scores { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); } /* 不写这一列，宽表格会把整页撑宽 */
+.scores .hint { display: block; }
+table.pipeline { min-width: 760px; }
+table.pipeline td:first-child { white-space: nowrap; }
+.scene + .scene { margin-top: var(--space-5); }
+.scene td:first-child, .scene th { white-space: nowrap; }
+.scene td .hint { min-width: 120px; } /* 窄屏上不写会被挤成一字一行 */
+
+/* ---- 盲评：两张图并排，按钮在下面 ---- */
+dialog.dialog.vote-dialog { width: min(960px, calc(100vw - 32px)); }
+.vote { display: grid; gap: var(--space-3); }
+dialog.vote-dialog .vote :is(h2, .hint) { margin: 0; }
+.vote .task-error:empty { display: none; }
+.vote-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.vote-sides img { display: block; width: 100%; height: min(56vh, 520px); object-fit: contain; border-radius: var(--radius-s); background: var(--surface-soft); }
+.vote-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: var(--space-2); }
+.vote-actions button { padding: 9px 12px; font-size: var(--text-m); }
 #summary .agreement p { margin-bottom: var(--space-2); }
 
 pre.events {
@@ -307,6 +325,7 @@ dialog.dialog .check + .field { margin-top: var(--space-4); }
 @media (max-width: 560px) {
   .task { grid-template-columns: minmax(0, 1fr); }
   .task-media img, .task-media video, .task-placeholder { aspect-ratio: 4 / 3; }
+  .vote-sides img { height: auto; max-height: 56vh; }
   textarea, select, input[type="number"], input[type="text"] { font-size: 16px; } /* 小于 16px 的输入框，手机浏览器会自己放大页面 */
 }
 
@@ -318,9 +337,14 @@ dialog.dialog .check + .field { margin-top: var(--space-4); }
 .segments.two { grid-template-columns: repeat(2, 1fr); }
 .sb-look { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4); align-items: start; }
 .sb-look h2 { overflow-wrap: anywhere; }
+.outline { margin: var(--space-2) 0; font-size: var(--text-s); }
+.outline summary { cursor: pointer; color: var(--ink-soft); font-weight: 600; }
+.outline p { margin-top: var(--space-2); }
 .sb-look-fields { margin-top: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .sb-look-fields .field, .storyboard .field-row .field { margin-bottom: 0; }
 .storyboard .field-row { gap: var(--space-3); }
+.sb-settings .field-row { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } /* 再窄型号名就看不全了 */
+.storyboard .chip.static { min-height: 0; margin-top: var(--space-1); }
 .storyboard .check { margin-top: var(--space-3); }
 .sb-material { display: grid; gap: var(--space-1); justify-items: center; font-size: var(--text-s); color: var(--muted); text-decoration: none; }
 .sb-material img { width: 96px; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-s); border: 1px solid var(--line); }
@@ -370,3 +394,12 @@ dialog.dialog .check + .field { margin-top: var(--space-4); }
 @media (max-width: 560px) {
   .film-result, .recut-part { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---- 让它自己改到对：一步一组，想、做、看三个字对齐成一列 ---- */
+.repair dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-3); margin: var(--space-3) 0 0; }
+.repair dt { color: var(--muted); }
+.repair dd { margin: 0; overflow-wrap: anywhere; }
+.repair dd a { margin-left: var(--space-2); white-space: nowrap; }
+.repair-end { margin-top: var(--space-3); font-weight: 600; overflow-wrap: anywhere; }
+.repair-end.ok { color: var(--ok); }
+.repair-end.bad { color: var(--bad); }

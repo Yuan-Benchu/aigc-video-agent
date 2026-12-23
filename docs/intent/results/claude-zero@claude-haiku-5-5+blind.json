@@ -1,0 +1,117 @@
+{
+  "method": "claude-zero",
+  "method_label": "Claude（只给清单）",
+  "model": "claude-haiku-5-5",
+  "paper": "blind",
+  "asked_now": 100,
+  "errors": 0,
+  "cases": 100,
+  "correct": 95,
+  "accuracy": 0.95,
+  "accuracy_range": [
+    0.888,
+    0.978
+  ],
+  "per_intent": {
+    "ad_video": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "short_drama": {
+      "cases": 10,
+      "recall": 0.9,
+      "precision": 1.0
+    },
+    "film": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 0.909
+    },
+    "poster_image": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 0.909
+    },
+    "image": {
+      "cases": 10,
+      "recall": 0.8,
+      "precision": 0.8
+    },
+    "video_clip": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "recut": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "evaluate": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "clarify": {
+      "cases": 10,
+      "recall": 0.8,
+      "precision": 1.0
+    },
+    "out_of_scope": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 0.909
+    }
+  },
+  "confusions": [
+    {
+      "expected": "clarify",
+      "predicted": "image",
+      "count": 2
+    },
+    {
+      "expected": "short_drama",
+      "predicted": "film",
+      "count": 1
+    },
+    {
+      "expected": "image",
+      "predicted": "out_of_scope",
+      "count": 1
+    },
+    {
+      "expected": "image",
+      "predicted": "poster_image",
+      "count": 1
+    }
+  ],
+  "wrongly_refused": 0.013,
+  "wrongly_asked": 0.0,
+  "reference": {
+    "cases": 0,
+    "accuracy": null
+  },
+  "wrong_ids": [
+    "b-drama-6",
+    "b-image-6",
+    "b-image-8",
+    "b-ask-8",
+    "b-ask-10"
+  ],
+  "spend": {
+    "calls": 100,
+    "tokens": {
+      "input_tokens": 5530,
+      "output_tokens": 17293,
+      "cache_read_input_tokens": 468801,
+      "cache_creation_input_tokens": 14499
+    },
+    "usd_total": 0.0157,
+    "usd_per_call": 0.00016,
+    "usd_per_call_cold": 0.0007,
+    "seconds_median": 1.58,
+    "seconds_p90": 1.96
+  },
+  "answered_by_other_model": 0
+}

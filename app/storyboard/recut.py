@@ -12,7 +12,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import re
 import time
 import uuid
@@ -20,6 +19,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request, UploadFile
 
+from app.evaluation.records import read_json, write_json
 from app.storyboard import film as film_tools
 from app.storyboard.film import FilmError, assemble, check_joins, read_ends, split_at_cuts
 
@@ -42,11 +42,11 @@ def _folder(request: Request, recut_id: str) -> Path:
 
 
 def _load(folder: Path) -> dict:
-    return json.loads((folder / STATE_FILE).read_text(encoding="utf-8"))
+    return read_json(folder / STATE_FILE)
 
 
 def _save(folder: Path, state: dict) -> None:
-    (folder / STATE_FILE).write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(folder / STATE_FILE, state)
 
 
 async def _save_upload(video: UploadFile, folder: Path, stem: str) -> Path:

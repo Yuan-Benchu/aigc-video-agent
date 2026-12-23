@@ -61,7 +61,7 @@ def _draw_frame(prompt: str, seed: int, label: str, frame_index: int = 0) -> Ima
         shift = frame_index * 6
         draw.rectangle([left + shift, top, left + shift + 90, top + 90], fill=color)
     draw.rectangle([0, 400, IMAGE_SIZE[0], IMAGE_SIZE[1]], fill=(0, 0, 0))
-    draw.text((12, 408), f"[假接口] {label}  seed={seed}", fill="white", font=_load_font(18))
+    draw.text((12, 408), f"[本机演示] {label}  seed={seed}", fill="white", font=_load_font(18))
     draw.text((12, 440), prompt[:24], fill="white", font=_load_font(22))
     return image
 
@@ -87,7 +87,7 @@ def _gif_bytes(frames: list[Image.Image]) -> bytes:
 
 class FakeProvider:
     name = "fake"
-    label = "假接口（本机画图）"
+    label = "本机演示（模拟生成）"  # 页面上看到的名字
     capabilities = frozenset(Capability)
     cost_note = "免费，不联网"
     yuan_per_second: dict[str, float] = {}
@@ -108,7 +108,7 @@ class FakeProvider:
         }
         if MODERATION_MARK in request.prompt:
             raise ProviderError(
-                ErrorKind.PROMPT, "提示词没有通过内容审核（假接口模拟）", retryable=False
+                ErrorKind.PROMPT, "提示词没有通过内容审核（本机演示模拟的）", retryable=False
             )
 
         if request.capability in (Capability.TEXT_TO_IMAGE, Capability.IMAGE_TO_IMAGE):
@@ -149,7 +149,7 @@ class FakeProvider:
                 RemoteState.FAILED,
                 {"status": "failed"},
                 error_kind=ErrorKind.MODEL_LIMIT,
-                error_message="模型生成失败（假接口模拟）",
+                error_message="模型生成失败（本机演示模拟的）",
             )
         frames = [
             _draw_frame(ticket["prompt"], ticket["seed"], ticket["capability"], index)

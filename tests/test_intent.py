@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 
 from app.config import PROJECT_ROOT, Settings
 from app.intent import scoring
-from app.intent.catalog import INTENT_IDS, route_for
+from app.intent.catalog import FILM_IDS, INTENT_IDS, route_for
 from app.intent.choose import choose_model, fit_params
 from app.intent.claude import FALLBACK_BETA, IntentError, build_client, classify_with_claude, system_prompt
 from app.intent.market import load_market, market_id_of, rank, why
@@ -70,7 +70,8 @@ def test_every_intent_leads_somewhere():
         assert route_for(intent, "一只猫")["say"]
     assert route_for("image", "一只猫", uses_reference_image=True)["capability"] == "i2i"
     assert route_for("video_clip", "一只猫")["capability"] == "t2v"
-    assert route_for("ad_video", "卖杯子")["brief"] == "卖杯子"
+    for film in FILM_IDS:  # 三类成片都去分镜工坊，并说清是哪一类
+        assert route_for(film, "卖杯子")["brief"] == "卖杯子" and route_for(film)["kind"] == film
     assert route_for("clarify", question="要图还是视频？")["say"] == "要图还是视频？"
 
 
@@ -113,9 +114,9 @@ def test_scoring_gives_full_marks_to_the_answer_key_and_little_to_a_constant():
     assert perfect["accuracy"] == 1.0 and perfect["confusions"] == [] and perfect["wrongly_refused"] == 0.0
 
     lazy = scoring.score(rows_from(lambda case: "out_of_scope"))  # 什么都说办不了
-    assert lazy["correct"] == 7 and lazy["accuracy"] == 0.125
+    assert lazy["correct"] == 7 and lazy["accuracy"] == 0.1
     assert lazy["wrongly_refused"] == 1.0  # 准确率还有一成多，但这一项把它揭穿了
-    assert lazy["per_intent"]["out_of_scope"] == {"cases": 7, "recall": 1.0, "precision": 0.125}
+    assert lazy["per_intent"]["out_of_scope"] == {"cases": 7, "recall": 1.0, "precision": 0.1}
 
 
 def test_scoring_counts_reference_only_where_the_intent_was_right():
@@ -268,11 +269,12 @@ def test_the_exam_never_asks_a_paid_question_twice_and_keeps_errors_out_of_the_s
     first = evaluate_intent.examine("claude", "claude-opus-5-5", limit=0, fresh=False)
     second = evaluate_intent.examine("claude", "claude-opus-5-5", limit=0, fresh=False)
 
-    assert first["errors"] == 1 and first["cases"] == 55 and first["accuracy"] == 1.0  # 出错的那题不算答错
-    assert second["asked_now"] == 1 and second["errors"] == 0 and second["cases"] == 56  # 只补问出错的那一题
-    assert len(asked) == 57
-    assert second["spend"]["calls"] == 56 and second["spend"]["usd_per_call"] == pytest.approx(0.005)
-    assert json.loads((tmp_path / "claude@claude-opus-5-5.json").read_text(encoding="utf-8"))["correct"] == 56
+    total = len(CASES)
+    assert first["errors"] == 1 and first["cases"] == total - 1 and first["accuracy"] == 1.0  # 出错的那题不算答错
+    assert second["asked_now"] == 1 and second["errors"] == 0 and second["cases"] == total  # 只补问出错的那一题
+    assert len(asked) == total + 1
+    assert second["spend"]["calls"] == total and second["spend"]["usd_per_call"] == pytest.approx(0.005)
+    assert json.loads((tmp_path / "claude@claude-opus-5-5.json").read_text(encoding="utf-8"))["correct"] == total
 
 
 # ---- 多轮、传图、改写提示词 ----
@@ -485,17 +487,20 @@ def test_skills_are_picked_by_task_style_need_and_model():
     ]
     assert names("video_clip", "i2v", "realistic", ["identity"], "wan3") == ["让图动起来", "万相 wan3.0 的写法"]
     assert names("poster_image", "t2i", "cartoon", ["text"], "") == ["海报排字", "画面描述", "美式卡通起手"]
-    assert names("ad_video", "", "cinematic", ["long"], "") == ["成片简介", "电影起手"]
+    # 成片这一步只写大纲，三类各有一张卡片；画风、构图留到拆镜头和出图时
+    assert names("ad_video", "", "cinematic", ["long"], "") == ["广告大纲"]
+    assert names("short_drama", "", "cinematic", ["long"], "") == ["短剧大纲"]
+    assert names("film") == ["讲解和记录大纲"]
     assert names("evaluate") == []
     assert {skill.styles[0] for skill in SKILLS if skill.styles} == set(STYLE_IDS)  # 七个画风各有一张起手卡片
     assert all(skill.rules and skill.source and skill.does for skill in SKILLS)
 
 
-def staged(judged: dict, rewritten) -> callable:
-    """假服务器：第一步（判断）回 judged，第二步（改写）回 rewritten。靠提示词分辨是哪一步。"""
+def staged(judged: dict, rewritten, writer: str = "改写员") -> callable:
+    """假服务器：第一步（判断）回 judged，第二步（改写或写大纲）回 rewritten。靠提示词分辨是哪一步。"""
     def reply(request: httpx2.Request) -> httpx2.Response:
         system = json.loads(request.content)["system"][0]["text"]
-        if "改写员" not in system:
+        if writer not in system:
             return claude_reply(judged)
         return rewritten if isinstance(rewritten, httpx2.Response) else claude_reply(rewritten)
     return reply
@@ -541,9 +546,13 @@ def test_the_plan_for_an_ad_carries_tags_skills_and_advice_for_the_video_step(tm
     assert [style["label"] for style in meta["styles"]] == ["写实", "动漫", "日式动漫", "3D 动漫", "毛茸茸", "美式卡通", "电影"]
     assert result["intent"] == "ad_video" and result["route"]["tab"] == "storyboard"
     assert result["tag_labels"] == {"style": "写实", "use": "电商带货", "needs": ["多镜头", "时长长", "商品质感"]}
-    assert [skill["name"] for skill in result["skills"]] == ["成片简介", "写实起手"]
-    assert result["rewritten"] is False  # 没填密钥：标签、skill、型号建议都有，只是不改写
-    assert result["route"]["model_advice"]["comparison"]
+    assert result["scene"] == "ecommerce_ad" and result["scene_label"] == "电商广告视频"
+    assert [skill["name"] for skill in result["skills"]] == ["广告大纲"]
+    assert result["rewritten"] is False  # 没填密钥：标签、skill、型号建议都有，只是不写大纲
+    # 成片要两个型号：出分镜图的和出视频的，都带着理由
+    assert set(result["route"]["model_advice"]) == {"image", "video"}
+    assert all(advice["id"] and "comparison" in advice for advice in result["route"]["model_advice"].values())
+    assert result["route"]["shot_count"] == 3
 
 
 def test_the_page_gets_the_plan_first_and_asks_for_the_rewrite_afterwards(tmp_path):
@@ -594,8 +603,8 @@ def test_the_reason_says_why_this_model_and_why_not_each_of_the_others():
     assert chosen["id"] == "siliconflow-kolors" and chosen["basis"] == "scoreboard"
     assert chosen["headline"].startswith("平台里能用的型号中，它实测过关") and "25 条过了 14 条" in chosen["reason"]
     told = "\n".join(chosen["why_not"])
-    assert "BAILIAN-QWEN-IMAGE-2：「按提示词来」这一项评过的还不到 3 条" in told  # 没测够的：说没测够
-    assert "BAILIAN-WAN27-IMAGE：「按提示词来」这一项实测 6 条只过了 1 条，没过关。" in told  # 没过关的：带上成绩
+    assert "BAILIAN-QWEN-IMAGE-2：「照提示词做」这一项评过的还不到 3 条" in told  # 没测够的：说没测够
+    assert "BAILIAN-WAN27-IMAGE：「照提示词做」这一项实测 6 条只过了 1 条，没过关。" in told  # 没过关的：带上成绩
     assert "OPENAI-GPT-IMAGE-2-LOW：接进平台了，但密钥还没填" in told
     assert "Seedream 5.0 Pro：资料上比它更对口" in told and told.rstrip().endswith("但平台还没接。")
     assert "FAKE" not in told and "SILICONFLOW-KOLORS：" not in told  # 演示型号和选中的那个不在「没选」里

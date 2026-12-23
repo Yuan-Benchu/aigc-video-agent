@@ -117,7 +117,7 @@ def write_record(spec: dict, results: list[dict], ask_model: bool, path: Path) -
         "",
         f"型号 `{spec['model']}`，能力 `{spec['capability']}`，每版提示词用同样的 seed：{spec['seeds']}。",
         "这张表由 `scripts/compare_prompts.py` 生成，数字都来自平台的任务记录和评测结果，没有手改。",
-        "每张图没过的是哪几项，在平台的「任务」页里按任务号展开看。",
+        "每张图没过的是哪几项，在创作台的生成记录里按任务号展开看。",
         "「差别程度」量的是同一版提示词的几张图彼此像不像：0 是全都一个样，1 是个个不同（缩略图比的，只看得出构图和明暗）。",
         "",
         *overview(results, ask_model),

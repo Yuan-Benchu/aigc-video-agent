@@ -69,17 +69,20 @@ async function refreshSummary() {
       return;
     }
     summaryBox.replaceChildren(renderModelTable(summary), renderAgreement(summary));
-  } catch (error) {
-    summaryBox.replaceChildren(el("p", { className: "task-error", text: `成绩表读不出来：${error.message}` }));
+  } catch {
+    summaryBox.replaceChildren(el("p", { className: "task-error", text: "成绩表读不出来，点「刷新」再试。" }));
   }
 }
 
+// 评测中心三张卡片一起更新
+const refreshScores = () => Promise.all([refreshSummary(), refreshPipeline(), refreshBenchmark()]);
+document.getElementById("tab-summary").addEventListener("click", refreshScores); // 打开就是新的，不用再点刷新
 document.getElementById("summary-refresh").addEventListener("click", async ({ currentTarget: button }) => {
   button.disabled = true;
   button.setAttribute("aria-busy", "true");
   try {
-    await refreshSummary();
-    button.textContent = summaryBox.querySelector(".task-error") ? "重试" : "已更新";
+    await refreshScores();
+    button.textContent = document.querySelector("#panel-summary .task-error") ? "重试" : "已更新";
   } finally {
     button.disabled = false;
     button.removeAttribute("aria-busy");

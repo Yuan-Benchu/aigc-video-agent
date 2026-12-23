@@ -9,12 +9,13 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from app.intent.claude import classify_with_claude
+from app.intent.claude import IntentError, ask, classify_with_claude
 from app.intent.gemini import classify_with_gemini, rewrite_with_gemini
-from app.intent.gpt import classify_with_gpt, rewrite_with_gpt
+from app.intent.gpt import answer_of, ask_gpt, classify_with_gpt, rewrite_with_gpt
 from app.intent.rewrite import rewrite_with_claude
 
 
@@ -52,3 +53,22 @@ def auto_brains(state) -> list[Brain]:
 def brain_for(state, method: str) -> Brain | None:
     """一种识别做法（比如 gpt-zero）归哪一家。规则、比字面这些本机算的做法返回 None。"""
     return next((brain for brain in all_brains(state) if method.split("-")[0] == brain.id), None)
+
+
+def ask_json(brain: Brain, instructions: str, message: str, schema: dict) -> dict:
+    """问一句，要一个固定格式的回话。哪一家都行。没成抛 IntentError。"""
+    if brain.id == "claude":
+        response, _ = ask(brain.client, brain.model, {
+            "model": brain.model, "max_tokens": 2048, "system": instructions, "messages": [{"role": "user", "content": message}],
+            "output_config": {"effort": "low", "format": {"type": "json_schema", "schema": schema}},
+        })
+        answer = next((block.text for block in response.content if block.type == "text"), "")
+    elif brain.id == "gpt":
+        payload, _ = ask_gpt(brain.client, brain.model, instructions, message, "answer", schema)
+        answer, _ = answer_of(payload, "回答")
+    else:
+        answer, _ = brain.client.generate(brain.model, instructions, message, schema)
+    try:
+        return json.loads(answer or "")
+    except json.JSONDecodeError as error:
+        raise IntentError(f"{brain.name} 回的不是约定的格式。") from error

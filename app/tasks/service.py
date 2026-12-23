@@ -25,7 +25,7 @@ from app.providers.base import (
     RemoteState,
     SubmitUncertainError,
 )
-from app.tasks.sidecar import write_sidecar
+from app.tasks.sidecar import SIDECAR_SUFFIX, write_sidecar
 from app.tasks.models import (
     POLLABLE_STATUSES,
     Capability,
@@ -123,6 +123,8 @@ class TaskService:
         params: dict,
         input_image: tuple[bytes, str] | None,
         request_id: str,
+        scene: str = "",
+        plan_id: str = "",
     ) -> tuple[Task, bool]:
         """返回（任务，是不是这次新建的）。"""
         existing = self._store.get_by_request_id(request_id)
@@ -173,6 +175,8 @@ class TaskService:
             created_at=now,
             updated_at=now,
             finished_at=None,
+            scene=scene,
+            plan_id=plan_id,
         )
         self._store.insert(task)
         self._store.add_event(task.id, now, TaskStatus.CREATED, {})
@@ -265,10 +269,14 @@ class TaskService:
         """后端重启后调用。返回需要重新提交的任务编号。
 
         - 已创建：还没发出去过，可以放心提交。
+        - 结果文件已经在硬盘上：只差没记进数据库，补记上就行。
         - 提交中：重启前发没发出去不知道，按「提交结果不明」处理，不重发。
         - 下载中：对方已经做完，退回「生成中」，下一轮轮询会重新取结果。
         - 排队、生成中：什么都不用做，轮询器凭任务号接着查。
         """
+        for task in self._store.list_by_statuses((TaskStatus.SUBMITTING, TaskStatus.DOWNLOADING)):
+            if saved := self._saved_result(task.id):
+                self._record_result(task.id, saved)
         for task in self._store.list_by_statuses((TaskStatus.SUBMITTING,)):
             self._finish(
                 task.id,
@@ -318,11 +326,19 @@ class TaskService:
                 error_message="对方说成功了，但没有给出结果文件",
             )
             return
-        self._move(task_id, TaskStatus.DOWNLOADING, detail)
+        # 先存文件再记数据库：数据库正好被别的程序占着时，花了钱的结果还在，重启后能认回来
         result_path = self._save_file(f"{task_id}.{extension or 'bin'}", result_bytes)
+        self._move(task_id, TaskStatus.DOWNLOADING, detail)
+        self._record_result(task_id, result_path)
+
+    def _record_result(self, task_id: str, result_path: Path) -> None:
         self._store.update(task_id, result_path=str(result_path))
         sidecar = write_sidecar(result_path, self._require(task_id), self._clock())
         self._finish(task_id, TaskStatus.SUCCEEDED, {"result_file": result_path.name, "meta_file": sidecar.name})
+
+    def _saved_result(self, task_id: str) -> Path | None:
+        found = self._files_dir.glob(f"{task_id}.*")
+        return next((path for path in found if path.suffix != ".part" and not path.name.endswith(SIDECAR_SUFFIX)), None)
 
     def _save_file(self, file_name: str, content: bytes) -> Path:
         """先写临时文件再改名：写到一半断电，不会留下一个打不开的半截文件。"""

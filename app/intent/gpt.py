@@ -127,7 +127,7 @@ def ask_gpt(client: GPTClient, model: str, instructions: str, message: str, sche
     return payload, time.perf_counter() - started
 
 
-def _usage(usage: dict | None) -> dict:
+def usage_of(usage: dict | None) -> dict:
     """换成和 Claude 那边一样的四个数，页面和算钱的代码不用分两套。
 
     OpenAI 的 input_tokens 把读缓存的也算在里面，Claude 的不算，所以这里减掉；它写缓存不另外加价，记 0。
@@ -142,7 +142,7 @@ def _usage(usage: dict | None) -> dict:
     }
 
 
-def _answer_of(payload: dict, doing: str) -> tuple[str, bool]:
+def answer_of(payload: dict, doing: str) -> tuple[str, bool]:
     """从回话里取出（那段 JSON 文字，是不是因为安全规则不肯回）。被字数上限截断的算出错。"""
     if payload.get("status") == "incomplete":
         raise IntentError(f"{NAME} {doing}到一半被字数上限截断了，没拿到完整结果。")
@@ -170,8 +170,8 @@ def classify_with_gpt(
     payload, seconds = ask_gpt(
         client, model, system_prompt(few_shot), user_message(text, history or [], attachments), "intent", OUTPUT_SCHEMA
     )
-    extra = {"model": str(payload.get("model") or model), "usage": _usage(payload.get("usage")), "seconds": round(seconds, 2)}
-    answer, refused = _answer_of(payload, "判断")
+    extra = {"model": str(payload.get("model") or model), "usage": usage_of(payload.get("usage")), "seconds": round(seconds, 2)}
+    answer, refused = answer_of(payload, "判断")
     if refused:
         return refused_result(NAME, extra)
     return read_judgement(answer, NAME, extra)
@@ -187,17 +187,22 @@ def rewrite_with_gpt(
     skills: list[Skill],
     client: GPTClient,
     model: str,
+    kind: str = "",
+    shots: int = 0,
+    has_image: bool = False,
 ) -> dict:
-    """照着选中的 skill 卡片改写。回 {prompt, usage, seconds}，和 rewrite_with_claude 一样。没成抛 IntentError。"""
+    """照着选中的 skill 卡片改写或写大纲。参数和回的东西都和 rewrite_with_claude 一样。没成抛 IntentError。"""
+    contract = rewriting.contract_for(kind, shots)
     message = rewriting.user_message(
-        brief, task=task, style_label=style_label, style_stated=style_stated, model_label=model_label, skills=skills
+        brief, task=task, style_label=style_label, style_stated=style_stated, model_label=model_label, skills=skills,
+        has_image=has_image,
     )
-    payload, seconds = ask_gpt(client, model, rewriting.INSTRUCTIONS, message, "rewrite", rewriting.OUTPUT_SCHEMA)
-    answer, refused = _answer_of(payload, "改写")
+    payload, seconds = ask_gpt(client, model, contract.instructions, message, "rewrite", contract.schema)
+    answer, refused = answer_of(payload, "改写")
     if refused:
         raise IntentError(f"{NAME} 因为安全规则没有改写这句话。")
     return {
-        "prompt": rewriting.read_prompt(answer, NAME),
-        "usage": _usage(payload.get("usage")),
+        **contract.read(answer, NAME),
+        "usage": usage_of(payload.get("usage")),
         "seconds": round(seconds, 2),
     }

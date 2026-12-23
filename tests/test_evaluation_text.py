@@ -81,6 +81,14 @@ def test_text_swapped_halfway_lowers_accuracy_and_reports_when():
     assert target["missing_rate"] == 0.0
 
 
+def test_a_price_without_its_point_is_not_the_same_price():
+    """比字时不看标点，7.9 元写成 79 元看着全对，所以数字单独查。"""
+    target = measure([[box("7.9元")]] * 3 + [[box("79元")]] * 3, ["7.9元"])["targets"][0]
+    assert (target["char_accuracy"], target["exact_rate"], target["number_rate"]) == (1.0, 0.5, 0.5)
+    assert target["first_wrong_time"] == round(3 / 24, 2)
+    assert measure([[box("江东周瑜")]], ["江东周瑜"])["targets"][0]["number_rate"] is None  # 没有数字，这一项不查
+
+
 def test_stably_wrong_text_is_stable_but_inaccurate():
     """稳定度满分不代表写对了：这就是两个数必须一起看的原因。"""
     target = measure([[box("江乐周愉")]] * 5, ["江东周瑜"])["targets"][0]

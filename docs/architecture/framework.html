@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>泡泡片场 · 系统框架图</title>
+<style>
+  :root {
+    --ink: #231a3f; --soft: #4f4769; --muted: #6b6482; --line: #d9d2ea; --accent: #6a3fd6; --tint: #f1ecff; --page: #ffffff;
+    --user: #fdf3e2; --agent: #f1ecff; --ability: #e9f4ee; --model: #eef1f7; --part: #faf9fd; --ok: #19794a; --next: #8a5a00;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1920px; background: var(--page); color: var(--ink); font: 16px/1.5 "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  section { padding: 40px 48px; }
+  h1 { font-size: 30px; line-height: 1.3; }
+  .sub { margin: 4px 0 22px; color: var(--muted); font-size: 17px; }
+  .map { display: grid; grid-template-columns: 1fr 292px; gap: 18px; }
+  .layers { display: grid; }
+  .flow { display: flex; justify-content: space-between; padding: 5px 40px 5px 118px; font-size: 15px; font-weight: 700; color: var(--accent); }
+  .flow span:last-child { color: var(--ok); }
+  .steps .card { position: relative; } .steps .card + .card::before { content: "→"; position: absolute; left: -22px; top: 14px; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 16px; line-height: 27px; text-align: center; z-index: 1; }
+  .card.wide { grid-column: 1 / -1; display: grid; grid-template-columns: 172px 1.7fr 1.15fr 1.25fr .8fr; gap: 0 20px; align-items: start; border: 2px solid var(--accent); }
+  .card.wide::before { content: none !important; } .card.wide h3 { margin: 0; flex-wrap: wrap; } .card.wide h3 em { flex-basis: 100%; font-style: normal; font-weight: 400; font-size: 14px; line-height: 1.45; color: var(--muted); } .card.wide p + p { margin-top: 0; }
+  .layer { display: grid; grid-template-columns: 96px 1fr; border-radius: 18px; overflow: hidden; }
+  .layer > .name { display: grid; place-content: center; text-align: center; font-weight: 700; font-size: 19px; padding: 0 10px; }
+  .layer > .body { padding: 16px 16px 16px 4px; }
+  .user { background: var(--user); } .agent { background: var(--agent); } .ability { background: var(--ability); } .model { background: var(--model); }
+  .row { display: grid; gap: 14px; align-items: stretch; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px 14px; }
+  .card h3 { font-size: 18px; margin-bottom: 7px; display: flex; gap: 8px; align-items: center; }
+  .card h3 i { font-style: normal; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 14px; flex: none; }
+  .card p { font-size: 15px; line-height: 1.48; color: var(--soft); }
+  .card p + p { margin-top: 4px; }
+  .card b { font-weight: 700; margin-right: 6px; color: var(--ink); }
+  .card .now b, .card .now { color: var(--ok); } .card .next b, .card .next { color: var(--next); }
+  .plain { font-size: 16px; } .plain strong { font-size: 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px 13px; font-size: 15px; }
+  .chip.todo, .card.todo { border-style: dashed; border-color: #b9a26a; color: var(--next); }
+  .parts { background: var(--part); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 11px; align-content: start; }
+  .parts h2 { font-size: 19px; } .parts .card { padding: 11px 13px; } .parts .card h3 { font-size: 16px; margin-bottom: 3px; } .parts .card p { font-size: 14px; }
+  .loops { margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .loop { border: 2px solid var(--accent); border-radius: 14px; padding: 11px 16px; font-size: 16px; } .loop.todo { border: 2px dashed #b9a26a; color: var(--next); }
+  .loop strong { display: block; font-size: 17px; }
+  .legend { margin-top: 14px; color: var(--muted); font-size: 15px; }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 16px; }
+  th { text-align: left; font-size: 16px; color: var(--muted); padding: 8px 14px; } td { border-top: 1px solid var(--line); padding: 12px 14px; vertical-align: top; }
+  td:first-child { font-weight: 700; font-size: 18px; white-space: nowrap; } tr.focus td { background: var(--tint); } tr.focus td:first-child { border-radius: 12px 0 0 12px; } tr.focus td:last-child { border-radius: 0 12px 12px 0; }
+</style>
+</head>
+<body>
+<section id="framework">
+  <h1>泡泡片场 · 系统框架图</h1>
+  <p class="sub">从用户的一句话到一条成片。每个能力写四样：怎么做、看什么指标、现在多少、下一步改哪里。</p>
+  <div class="map">
+    <div>
+      <div class="layers">
+        <div class="layer user"><div class="name">用户层</div><div class="body"><div class="row" style="grid-template-columns: 1.15fr 1fr 1.3fr">
+          <div class="card plain"><strong>用户的一句话</strong><br>「生成一个小猫的短剧视频」</div>
+          <div class="card plain"><strong>对话框</strong><br>打字，传一张图，接着聊</div>
+          <div class="card plain"><strong>人说了算的地方</strong><br>改正类别，改大纲，改镜头，挑图，盲评</div>
+        </div></div></div>
+        <div class="flow"><span>↓ 一句话进来</span><span>↑ 方案和理由、分镜图、成片，交回给人看</span></div>
+        <div class="layer agent"><div class="name">Agent<br>层</div><div class="body"><div class="row steps" id="agent" style="grid-template-columns: repeat(3, 1fr); gap: 14px 18px"></div>
+          <div class="row" style="grid-template-columns: 1fr; margin-top: 14px"><div class="card"><p><b>应用层：能办的事，数得清</b>广告视频，短剧视频，讲解和记录视频，海报，图片，单段视频，改现成的片子，评测。兜底两类：先问一句，办不了。意图识别就是把用户的话对到这张表上。</p></div></div></div></div>
+        <div class="flow"><span>↓ 命中哪条流程，就按它的步骤一个个调用</span><span>↑ 每一步的结果</span></div>
+        <div class="layer ability"><div class="name">能力层</div><div class="body"><div class="row steps" id="ability" style="grid-template-columns: repeat(5, 1fr); gap: 18px"></div></div></div>
+        <div class="flow"><span>↓ 只通过统一接口调用，换型号主要动下面这一层</span><span>↑ 图、视频、文字、分数</span></div>
+        <div class="layer model"><div class="name">模型和<br>工具层</div><div class="body"><div class="row" id="model" style="grid-template-columns: repeat(5, 1fr)"></div></div></div>
+      </div>
+      <div class="loops">
+        <div class="loop"><strong>回路一：评测 → 选型号</strong>同一套题各型号都跑，成绩存成表，下次选型号先看它。</div>
+        <div class="loop"><strong>回路二：用户的动作 → 指标</strong>改没改、挑没挑、重出几次，都记下来算采纳率。</div>
+        <div class="loop todo"><strong>回路三：改过的稿 → 例句（下一步）</strong>用户改过的大纲攒够了，挑好的放回提示词当例子。</div>
+      </div>
+      <p class="legend">层和层之间只通过接口打交道：换一个生图型号，主要动最下面一层。实线是做好的，虚线是下一步。</p>
+    </div>
+    <div class="parts" id="parts"><h2>组件：几层共用的零件</h2></div>
+  </div>
+</section>
+<section id="scenes">
+  <h1>业务场景和指标</h1>
+  <p class="sub">通用指标看东西有没有坏，业务指标看在这个场景好不好用，上线以后看用户买不买账。场景＝要办的事＋拿去干什么。</p>
+  <table><thead><tr><th>场景</th><th>最在意什么</th><th>通用指标：有没有坏</th><th>业务指标：好不好用</th><th>上线后看什么</th></tr></thead><tbody id="scene-rows"></tbody></table>
+</section>
+<script src="content.js"></script>
+<script>
+  const make = (tag, className, html) => { const node = document.createElement(tag); if (className) node.className = className; node.innerHTML = html; return node; };
+  const line = (kind, label, text) => text ? `<p class="${kind}"><b>${label}</b>${text}</p>` : "";
+  const card = (item) => make("div", "card" + (item.todo ? " todo" : "") + (item.wide ? " wide" : ""), `<h3>${item.number ? `<i>${item.number}</i>` : ""}${item.name}${item.wide ? `<em>${item.wide}</em>` : ""}</h3>`
+    + line("", "做法", item.how) + line("", "指标", item.metric) + line("now", "现在", item.now) + line("next", "下一步", item.next));
+  for (const layer of ["agent", "ability"]) document.getElementById(layer).append(...CONTENT[layer].map(card));
+  document.getElementById("model").append(...CONTENT.model.map((group) => make("div", "card", `<h3>${group.name}</h3><div class="chips">`
+    + group.items.map((name) => `<span class="chip${name.startsWith("*") ? " todo" : ""}">${name.replace("*", "")}</span>`).join("") + "</div>")));
+  document.getElementById("parts").append(...CONTENT.parts.map((part) => make("div", "card" + (part.todo ? " todo" : ""), `<h3>${part.name}</h3><p>${part.text}</p>`)));
+  document.getElementById("scene-rows").append(...CONTENT.scenes.map((row) => make("tr", row.focus ? "focus" : "", [row.name, row.cares, row.common, row.business, row.online].map((text) => `<td>${text}</td>`).join(""))));
+</script>
+</body>
+</html>

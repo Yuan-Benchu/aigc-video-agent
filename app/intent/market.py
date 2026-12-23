@@ -120,14 +120,22 @@ def _arena_bonus(entry: dict, capability: str) -> float:
     return next((bonus for limit, bonus in ARENA_TIERS if place["rank"] <= limit), 0.0)
 
 
-def _row(entry: dict, capability: str, style: str, needs: list[str]) -> dict:
+def _long_level(entry: dict, longest: dict[str, int]) -> str | None:
+    """「时长长」这一项：平台里能选的，按平台真能选到几秒来定，不按厂商说的。没接进来的才看资料。"""
+    seconds = max((longest.get(provider_id, 0) for provider_id in entry.get("provider_ids", [])), default=0)
+    if not seconds:
+        return (entry.get("needs") or {}).get("long")
+    return STRONG if seconds > 10 else WEAK
+
+
+def _row(entry: dict, capability: str, style: str, needs: list[str], longest: dict[str, int]) -> dict:
     """一个型号对这句话的标签：哪几项强、哪几项弱、哪几项没依据，合起来多少分。"""
     good, fair, bad, unknown, measured = [], [], [], [], []
     score = 0.0
     checks = [("style", style, STYLE_BY_ID, STYLE_WEIGHT)] if style else []
     checks += [("need", need, NEED_BY_ID, 1) for need in needs]
     for group, tag_id, names, weight in checks:
-        level = (entry.get("styles" if group == "style" else "needs") or {}).get(tag_id)
+        level = _long_level(entry, longest) if tag_id == "long" else (entry.get("styles" if group == "style" else "needs") or {}).get(tag_id)
         label = names[tag_id].label
         if level not in POINTS:
             unknown.append(label)
@@ -152,10 +160,10 @@ def _row(entry: dict, capability: str, style: str, needs: list[str]) -> dict:
     }
 
 
-def rank(capability: str, style: str = "", needs: list[str] | None = None) -> list[dict]:
-    """能做这个能力的型号，按合适程度从高到低排。分数一样的，保持表里的先后。"""
+def rank(capability: str, style: str = "", needs: list[str] | None = None, longest: dict[str, int] | None = None) -> list[dict]:
+    """能做这个能力的型号，按合适程度从高到低排。分数一样的，保持表里的先后。longest 是平台里每个型号一次最多能选几秒。"""
     rows = [
-        _row(entry, capability, style, needs or [])
+        _row(entry, capability, style, needs or [], longest or {})
         for entry in load_market()
         if capability in entry["capabilities"]
     ]

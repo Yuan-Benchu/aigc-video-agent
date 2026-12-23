@@ -7,12 +7,13 @@
     python scripts/evaluate_intent.py --method claude                Claude，清单加例句，全卷（收费）
     python scripts/evaluate_intent.py --method claude-zero           Claude，只给清单，全卷（收费）
     python scripts/evaluate_intent.py --method claude --model claude-haiku-5-5   换个型号再考
+    python scripts/evaluate_intent.py --method claude --paper blind   换成盲出的那份卷，比高低看它
     python scripts/evaluate_intent.py --method claude --paper turns   换成多轮和传图的那份小考卷
-    python scripts/evaluate_intent.py --method claude --paper holdout  换成没参与过调规则的新题（holdout-turns 是它的多轮卷）
     python scripts/evaluate_intent.py --method gpt                   GPT，清单加例句，全卷（收费）
     python scripts/evaluate_intent.py --method gpt --model gpt-6-luna   GPT 换个型号再考
     python scripts/evaluate_intent.py --method gemini --limit 1   Gemini，先试一题（可能收费）
     python scripts/evaluate_intent.py --table                 把存下来的成绩排成一张对比表
+    python scripts/evaluate_intent.py --compare               同一份盲出的卷：加例句、换贵的型号、两级接力各有没有用（不调接口）
 
 Claude 的两种做法要在 .env 里填 ANTHROPIC_API_KEY，GPT 要填 OPENAI_API_KEY，Gemini 要填 GEMINI_API_KEY。三家用的是同一份提示词，
 成绩可以直接比。答过的题存在 .jsonl 里，中途断了再跑不会重问、
@@ -31,6 +32,7 @@ from pathlib import Path
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from app.benchmark.score import luck
 from app.config import PROJECT_ROOT, load_settings
 from app.intent import baseline
 from app.intent.catalog import BY_ID, REFERENCE_IDS
@@ -38,18 +40,19 @@ from app.intent.claude import IntentError, build_client
 from app.intent.gpt import GPTClient
 from app.intent.gemini import GeminiClient
 from app.intent.routes import METHOD_LABELS, recognize
-from app.intent.scoring import score, spend
+from app.intent.scoring import cost_usd, score, spend
 
 CASES_PATH = PROJECT_ROOT / "docs" / "intent" / "cases.json"
-# 四份考卷。single（56 题）和 turns（12 题，多轮和传图）是开发时一直在看的，本机规则对着它们改过；
-# holdout 和 holdout-turns 是 2026-12-16 另出的新题，出完以后规则和提示词都没有再动。
+# 五份考卷。blind（100 题）是 2026-12-23 类别加到 10 类以后盲出的：出题的一方只拿到类别定义，没看过提示词、规则、例句和旧题。
+# 比高低只看它，出完以后不照着它改任何东西。另外四份开发时都看过，只用来查有没有改坏。
 PAPERS = {
+    "blind": PROJECT_ROOT / "docs" / "intent" / "blind.json",
     "single": CASES_PATH,
     "turns": PROJECT_ROOT / "docs" / "intent" / "turns.json",
     "holdout": PROJECT_ROOT / "docs" / "intent" / "holdout.json",
     "holdout-turns": PROJECT_ROOT / "docs" / "intent" / "holdout_turns.json",
 }
-PAPER_LABELS = {"single": "老卷 56 题", "turns": "老卷多轮 12 题", "holdout": "新题", "holdout-turns": "新题多轮"}
+PAPER_LABELS = {"blind": "盲出的 100 题", "single": "练习卷 70 题", "turns": "练习卷多轮 12 题", "holdout": "练习卷二 56 题", "holdout-turns": "练习卷二多轮 12 题"}
 # 冻结的对照组只在这里考，页面上没有这个选项
 LABELS = {**METHOD_LABELS, "rules": "现在的本机规则", "keywords": "最早的关键词表（对照组）"}
 RESULTS_DIR = PROJECT_ROOT / "docs" / "intent" / "results"
@@ -166,6 +169,48 @@ def examine(method: str, model: str, limit: int, fresh: bool, paper: str = "sing
     return summary
 
 
+def answers_of(name: str) -> dict[str, dict]:
+    return {row["id"]: row for row in read_rows(RESULTS_DIR / f"{name}+blind.jsonl")}
+
+
+def head_to_head(label: str, before: dict[str, dict], after: dict[str, dict]) -> str:
+    """同一份卷两种做法，只看答得不一样的题：哪边多对几道，像不像运气。"""
+    right = lambda row: row["predicted"] == row["expected"]  # noqa: E731
+    gained = sum(right(after[key]) and not right(row) for key, row in before.items())
+    lost = sum(right(row) and not right(after[key]) for key, row in before.items())
+    chance = luck(gained, lost)
+    verdict = "没有差别" if chance is None else "差别不像运气" if chance < 0.05 else "差别可能是运气"
+    return f"{label}：{sum(map(right, before.values()))} → {sum(map(right, after.values()))}，多对 {gained} 道、少对 {lost} 道，{verdict}（p = {chance if chance is not None else 1}）"
+
+
+def relay(first: dict[str, dict], second: dict[str, dict], senior: dict[str, dict]) -> dict:
+    """两级接力：两个便宜的型号先各判一遍，说法一样就用；不一样才去问贵的。"""
+    asked = [key for key in first if first[key]["predicted"] != second[key]["predicted"]]
+    final = {key: (senior if key in asked else first)[key]["predicted"] for key in first}
+    result = {"correct": sum(final[key] == first[key]["expected"] for key in first), "cases": len(first), "asked": len(asked)}
+    # 两种价都算。考卷是连着问的，提示词一直在缓存里；页面上隔很久才问一句，缓存早没了，要贵好几倍
+    for ending, cold in (("", False), ("_cold", True)):
+        each = [sum(cost_usd(row["model"], row["usage"], cold) or 0 for row in rows.values()) / len(rows) for rows in (first, second, senior)]
+        result[f"usd_per_call{ending}"] = each[0] + each[1] + each[2] * len(asked) / len(first)
+        result[f"senior_usd{ending}"] = each[2]
+    return result
+
+
+def compare() -> str:
+    haiku, luna, opus, terra = (answers_of(name) for name in (
+        "claude@claude-haiku-5-5", "gpt@gpt-6-luna", "claude@claude-opus-5-5", "gpt@gpt-6.1-terra"))
+    team = relay(haiku, luna, opus)
+    return "\n".join([
+        head_to_head("加例句（claude-haiku-5-5）", answers_of("claude-zero@claude-haiku-5-5"), haiku),
+        head_to_head("加例句（gpt-6-luna）", answers_of("gpt-zero@gpt-6-luna"), luna),
+        head_to_head("换贵的（haiku → opus）", haiku, opus),
+        head_to_head("换贵的（luna → terra）", luna, terra),
+        f"两级接力（haiku 和 luna 先判，不一样再问 opus）：{team['correct']} / {team['cases']}，要请贵的 {team['asked']} 句",
+        f"  连着问（提示词还在缓存里）：每句 {money(team['usd_per_call'])} 美元，只用 opus 是 {money(team['senior_usd'])} 美元",
+        f"  隔很久才问一句（缓存没了，页面上多半是这种）：每句 {money(team['usd_per_call_cold'])} 美元，只用 opus 是 {money(team['senior_usd_cold'])} 美元",
+    ])
+
+
 def percent(value: float | None) -> str:
     return "—" if value is None else f"{value * 100:.0f}%"
 
@@ -196,7 +241,8 @@ def report(summary: dict) -> str:
     if summary.get("spend"):
         cost = summary["spend"]
         lines.append(
-            f"调了 {cost['calls']} 次，共 {money(cost['usd_total'])} 美元，每句 {money(cost['usd_per_call'])} 美元；"
+            f"调了 {cost['calls']} 次，共 {money(cost['usd_total'])} 美元；连着问每句 {money(cost['usd_per_call'])} 美元，"
+            f"隔很久才问一句是 {money(cost['usd_per_call_cold'])} 美元；"
             f"每句等 {cost['seconds_median']} 秒（慢的一成要 {cost['seconds_p90']} 秒）"
         )
         lines.append(f"token：{cost['tokens']}")
@@ -210,16 +256,18 @@ def table() -> str:
     order = list(PAPERS)
     summaries.sort(key=lambda item: (order.index(item.get("paper", "single")), item["accuracy"] or 0))
     lines = [
-        "| 考卷 | 做法 | 型号 | 答对 | 准确率 | 误说办不了 | 多余反问 | 每句花费（美元） | 每句等（秒） |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| 考卷 | 做法 | 型号 | 答对 | 准确率 | 误说办不了 | 多余反问 | 连着问，每句（美元） | 隔很久问一句（美元） | 每句等（秒） |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for item in summaries:
-        cost = item.get("spend") or {}
+        # 花费从答卷现算：早先存的成绩里只有「连着问」一种价
+        rows = read_rows(RESULTS_DIR / f"{run_name(item['method'], item['model'], item.get('paper', 'single'))}.jsonl")
+        cost = spend(rows) if item.get("spend") else {}
         lines.append(
             f"| {PAPER_LABELS[item.get('paper', 'single')]} | {item['method_label']} | {item['model'] or '本机'} "
             f"| {item['correct']} / {item['cases']} | {percent(item['accuracy'])} "
             f"| {percent(item['wrongly_refused'])} | {percent(item['wrongly_asked'])} "
-            f"| {money(cost.get('usd_per_call', 0))} | {cost.get('seconds_median', '不到 0.01') or '不到 0.01'} |"
+            f"| {money(cost.get('usd_per_call', 0))} | {money(cost.get('usd_per_call_cold', 0))} | {cost.get('seconds_median', '不到 0.01') or '不到 0.01'} |"
         )
     return "\n".join(lines)
 
@@ -228,15 +276,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="考一种意图识别的做法")
     parser.add_argument("--method", choices=list(LABELS), help="考哪种做法")
     parser.add_argument("--model", default="", help="型号。默认用 .env 里的 INTENT_MODEL、OPENAI_INTENT_MODEL 或 GEMINI_INTENT_MODEL")
-    parser.add_argument("--paper", choices=list(PAPERS), default="single", help="考哪份卷：single、turns 是老卷，holdout、holdout-turns 是没参与过调规则的新题")
+    parser.add_argument("--paper", choices=list(PAPERS), default="single", help="考哪份卷：blind 是盲出的，比高低看它；其余四份是练习卷")
     parser.add_argument("--limit", type=int, default=0, help="只试几句（每一类都抽到），成绩不存成正式的")
     parser.add_argument("--fresh", action="store_true", help="丢掉以前答过的，从头再考")
     parser.add_argument("--table", action="store_true", help="把存下来的成绩排成一张对比表")
+    parser.add_argument("--compare", action="store_true", help="同一份盲出的卷上，几种提升办法各有没有用")
     args = parser.parse_args()
     for stream in (sys.stdout, sys.stderr):  # Windows 的终端默认不是 UTF-8，不改会打出乱码
         stream.reconfigure(encoding="utf-8")
     if args.table:
         print(table())
+        return
+    if args.compare:
+        print(compare())
         return
     if not args.method:
         parser.error("要写 --method，或者用 --table 看对比表")

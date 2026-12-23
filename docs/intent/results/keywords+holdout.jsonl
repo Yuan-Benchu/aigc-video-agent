@@ -1,10 +1,10 @@
 {"id": "h-ad-1", "text": "帮我们奶茶店做条开业宣传视频，从门头拍到店里再到出杯，三四个画面连起来", "expected": "ad_video", "predicted": "video_clip", "reason": "句子里有「视频」，按「单段视频生成」办。"}
 {"id": "h-ad-2", "text": "想要一条 40 秒左右的新品介绍片，讲我们这款降噪耳机", "expected": "ad_video", "predicted": "out_of_scope", "reason": "没找到和生图、生视频有关的词。"}
-{"id": "h-ad-3", "text": "写个脚本然后拍出来：一个程序员加班到深夜，窗外天亮了，分三幕", "expected": "ad_video", "predicted": "out_of_scope", "reason": "没找到和生图、生视频有关的词。"}
+{"id": "h-ad-3", "text": "写个脚本然后拍出来：一个程序员加班到深夜，窗外天亮了，分三幕", "expected": "short_drama", "predicted": "out_of_scope", "reason": "没找到和生图、生视频有关的词。"}
 {"id": "h-ad-4", "text": "给健身房做一条招新广告，要有器械区、团课和教练三个场景", "expected": "ad_video", "predicted": "ad_video", "reason": "句子里有「广告」，按「广告视频生成」办。"}
 {"id": "h-ad-5", "text": "一分钟的品牌故事，讲我爷爷那辈开始做酱油，到我这代", "expected": "ad_video", "predicted": "clarify", "reason": "听得出想做点什么，但没说要图还是要视频。"}
 {"id": "h-ad-6", "text": "直播间要用的带货短视频，先展示包装，再拆开，最后上脸试色", "expected": "ad_video", "predicted": "ad_video", "reason": "句子里有「带货」，按「广告视频生成」办。"}
-{"id": "h-ad-7", "text": "想做个系列小剧场的第一集，男女主在咖啡店相遇，大概四个场景", "expected": "ad_video", "predicted": "clarify", "reason": "听得出想做点什么，但没说要图还是要视频。"}
+{"id": "h-ad-7", "text": "想做个系列小剧场的第一集，男女主在咖啡店相遇，大概四个场景", "expected": "short_drama", "predicted": "clarify", "reason": "听得出想做点什么，但没说要图还是要视频。"}
 {"id": "h-poster-1", "text": "社团招新要一张图，上面得有「吉他社招新」和报名时间 9 月 10 日", "expected": "poster_image", "predicted": "image", "reason": "句子里有「图」，按「图片生成」办。", "expected_reference": false, "predicted_reference": false}
 {"id": "h-poster-2", "text": "做个朋友圈发的促销图，写「全场五折，仅限周末」", "expected": "poster_image", "predicted": "image", "reason": "句子里有「图」，按「图片生成」办。"}
 {"id": "h-poster-3", "text": "给我的播客做个封面，名字叫《夜聊》", "expected": "poster_image", "predicted": "poster_image", "reason": "句子里有「封面」，按「海报图片生成」办。"}

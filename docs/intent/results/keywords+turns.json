@@ -18,6 +18,16 @@
       "recall": 1.0,
       "precision": 1.0
     },
+    "short_drama": {
+      "cases": 0,
+      "recall": null,
+      "precision": null
+    },
+    "film": {
+      "cases": 0,
+      "recall": null,
+      "precision": null
+    },
     "poster_image": {
       "cases": 1,
       "recall": 1.0,

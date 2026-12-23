@@ -1,35 +1,39 @@
 """识别出要办哪件事以后，替用户把型号和参数定下来。
 
 用户不用自己在十几个型号里挑；他要是在话里点了名（「用 GPT 画」「拿万相出」），就在点名的型号里挑。
-挑的依据有两层，硬的压软的：
+挑的依据有三层，越贴近「这件事」的越算数：
 
-1. 本平台的成绩表（实测）。每一类事只看它最在意的那一项（海报看文字，普通图片看有没有按提示词来，
+1. 场景评测（benchmark/）。同一个业务场景的一套题，几个型号都跑过，看各自有几成能直接用。
+   这个场景测过，就只在测过的里面选；没测过的不靠名声进来。第 3 层这时只用来定起点。
+2. 本平台的成绩表。不分场景，每一类事只看它最在意的那一项（海报看文字，普通图片看有没有按提示词来，
    视频看画面稳不稳）。评够了条数、通过不到一半的，直接排除；评够了、通过过半的，加分。
-2. 型号优缺点表（market.py，资料上的说法加公开盲测榜）。拿这句话的画风和需求标签去对每个型号的长处短处，
-   排出谁更对口。
+3. 型号优缺点表（market.py，资料上的说法加公开盲测榜）。拿这句话的画风和需求标签去对每个型号的长处短处。
+   「一次能出 30 秒」「多镜头是长处」这类说法，说明不了它做这个场景就好，所以排在最后。
 
-两层都没话说时，才用一张写明「暂定」的默认顺序。每一步凭什么都写进 reason，给用户看。
+三层都没话说时，才用一张写明「暂定」的默认顺序。每一步凭什么都写进 reason，给用户看。
 """
 
 from __future__ import annotations
 
+from app.benchmark.score import estimate, own_weight, starting_points
+from app.evaluation.summary import DIMENSION_LABELS
 from app.intent.market import rank, why
+from app.intent.tags import NEED_BY_ID
 
 FAKE_MODEL = "fake"
 MIN_CHECKED = 3  # 一个型号在这一项上评过的条数少于这个数，就不拿它的成绩说事
 PASS_LINE = 0.5  # 评够了条数、通过的比例还不到一半：排除
 MEASURED_BONUS = 1.0  # 实测过关的型号，在优缺点表的分数上再加这么多：亲眼看过的比资料上写的可信
 COMPARISON_ROWS = 6  # 页面上的对比表最多列这么多个型号
+CLOSE_ENOUGH = 0.05  # 估计可用率相差不到 5 个百分点，就当一样好，选便宜的
+RATIO_GAP = 0.03  # 比例差不到 3% 看不出来，不用提醒
+VIDEO_CAPABILITIES = ("t2v", "i2v")
 
-# 每一类事最在意成绩表里的哪一项：（项的名字，给人看的说法）
-KEY_DIMENSION: dict[str, tuple[str, str]] = {
-    "poster_image": ("text", "文字"),
-    "image": ("adherence", "按提示词来"),
-    "video_clip": ("stability", "画面稳定"),
-}
+# 每一类事最在意成绩表里的哪一项。给人看的叫法在 evaluation/summary.py，几张表用同一套
+KEY_DIMENSION: dict[str, str] = {"poster_image": "text", "image": "adherence", "video_clip": "stability"}
 
-# 两层依据都分不出先后时的默认顺序。这是暂定的：等「同一句提示词、不同型号」的对比表做出来，要按结果重排。
-# GPT Image 2 的三档画质在优缺点表里是同一条、分数一样，靠这里定用哪一档：海报要写字，用中档；普通图片先用最便宜的低档
+# 几层依据都分不出先后时的默认顺序。这是暂定的：等「同一句提示词、不同型号」的对比表做出来，要按结果重排。
+# GPT Image 2 的三档画质在优缺点表里是同一条、分数一样，这个场景又没测过时，靠这里定用哪一档：海报要写字，用中档；普通图片用最便宜的低档
 DEFAULT_ORDER: dict[tuple[str, str], tuple[str, ...]] = {
     ("poster_image", "t2i"): ("bailian-qwen-image-2", "siliconflow-qwen-image", "bailian-wan27-image", "siliconflow-kolors", "openai-gpt-image-2-medium"),
     ("poster_image", "i2i"): ("bailian-wan27-image", "siliconflow-qwen-image-edit", "siliconflow-kolors", "openai-gpt-image-2-medium"),
@@ -83,6 +87,56 @@ def _comparison(rows: list[dict], models: list[dict], picked_id: str) -> list[di
     return table
 
 
+def _price(model: dict, capability: str) -> float:
+    """比贵贱用的单价：图按张（改图加上原图另收的钱），视频按秒。没写价钱的排在最后。"""
+    if capability not in VIDEO_CAPABILITIES:
+        price = model.get("yuan_per_image")
+        extra = model.get("yuan_per_input_image") or 0.0 if capability == "i2i" else 0.0
+        return float("inf") if price is None else price + extra
+    # 视频按清晰度分档收费，拿页面默认的那一档比；没有默认的就比最便宜的一档
+    prices = model.get("yuan_per_second") or {}
+    fields = _capability(model, capability)["params"]
+    default = next((field["default"] for field in fields if field["name"] == "resolution"), None)
+    return prices.get(default, min(prices.values(), default=float("inf")))
+
+
+def _longest(model: dict, capability: str) -> int:
+    """这个型号在平台里一次最多能选几秒。没有时长可选的是 0。"""
+    fields = (_capability(model, capability) or {}).get("params", [])
+    return max((option for field in fields if field["name"] == "duration" for option in field["options"]), default=0)
+
+
+def _same_tags(one: dict | None, other: dict | None) -> bool:
+    """两个型号对这句话的画风和需求，强弱是不是一模一样。一样的话，分数的差别只来自盲测榜的名次。"""
+    return bool(one and other) and all(one[key] == other[key] for key in ("good", "fair", "bad"))
+
+
+def _pick_by_scene(candidates: list[dict], fits: dict[str, float], scores: dict[str, dict], capability: str) -> tuple[dict, dict[str, float], set[str]]:
+    """测过的几个里，按「估计可用率」选：公开资料定起点，场景里自己测出来的往上叠。差不多好的里面选最便宜的。
+
+    差不多好有两种：估计可用率相差不到 5 个点；或者自己测的和最高的那个一模一样，不能只因为公开资料差一点就去选贵的。
+    回（选中的，各自的估计可用率，差不多好的有哪些）。
+    """
+    starts = starting_points({model["id"]: fits.get(model["id"], 0.0) for model in candidates})
+    rates = {model_id: estimate(start, scores[model_id]["usable"], scores[model_id]["samples"]) for model_id, start in starts.items()}
+    top = max(rates, key=rates.get)
+    record = {model_id: (scores[model_id]["usable"], scores[model_id]["samples"]) for model_id in rates}
+    close = [model for model in candidates if rates[top] - rates[model["id"]] < CLOSE_ENOUGH or record[model["id"]] == record[top]]
+    picked = min(close, key=lambda model: (_price(model, capability), -rates[model["id"]]))
+    return picked, rates, {model["id"] for model in close}
+
+
+def _percent(value: float) -> str:
+    return f"{round(value * 100)}%"
+
+
+def _shares(samples: int) -> str:
+    """估计可用率里，自己测的和公开资料各占几成。"""
+    own = min(9, round(own_weight(samples) * 10))
+    words = "零一两三四五六七八九"
+    return f"{words[own]}成看自己测的，{words[10 - own]}成看公开资料"
+
+
 def choose_model(
     intent_id: str,
     capability: str,
@@ -92,20 +146,29 @@ def choose_model(
     needs: list[str] | None = None,
     named: list[str] | None = None,
     excluded_models: list[str] | None = None,
+    scene_scores: dict[str, dict] | None = None,
+    scene_label: str = "",
+    duration_seconds: int = 0,
 ) -> dict | None:
     """返回 {id, label, basis, headline, reason, why_not, market_id, comparison, market_best}。
 
-    headline 是一句话的结论，reason 是选它的细节，why_not 是别的型号各自为什么没选（一类一句）。
+    headline 是一句话的结论，reason 是选它的细节（页面把两段接着显示），why_not 是别的型号各自为什么没选（一类一句）。
 
     named 是用户在话里点了名的型号（优缺点表里的 id，market.named_in 找出来的）。点了名、平台里又能用的，
     就只在点名的里面挑；点了名但用不了的，照常挑，并在 reason 里说明为什么没用他点的。
 
-    basis 是 named（用户点名的）、scoreboard（实测过关的）、market（按优缺点表选的）、default（暂定顺序）或 only（没得挑）。
+    scene_scores 是这个业务场景的评测成绩（benchmark/store.py），{型号: {samples, usable, ...}}，没测过就是空的。
+
+    duration_seconds 是要一次出多长的一段，没说是 0。一次出不了这么长的先排除，都不够长就都留着。
+
+    basis 是 named（用户点名的）、scene（按这个场景的评测选的）、scoreboard（实测过关的）、market（按优缺点表选的）、
+    default（暂定顺序）或 only（没得挑）。
     comparison 是市面上几个型号的对比，market_best 是按资料更对口、但这次没选的那个（没有就是 None），
     里面写明为什么没选它：平台没接、密钥没填，或者它还没有够数的实测。
     """
     # 禁用是硬约束，不能在按成绩筛选失败后又把这些型号补回来。
-    rows = rank(capability, style, needs)
+    longest = {model["id"]: _longest(model, capability) for model in models}
+    rows = rank(capability, style, needs, longest)
     banned = {pid for row in rows if row["id"] in (excluded_models or []) for pid in row["provider_ids"]}
     rows = [row for row in rows if row["id"] not in (excluded_models or [])]
     usable = [model for model in models if model["available"] and _capability(model, capability)]
@@ -120,12 +183,21 @@ def choose_model(
         if fake is None:
             return None
         return {
-            "id": fake["id"], "label": "本机演示（模拟生成）", "basis": "only", "market_id": "",
+            "id": fake["id"], "label": fake["label"], "basis": "only", "market_id": "",
             "headline": "", "reason": "当前没有可用的真实模型，这次仅模拟生成。", "why_not": [],
             "comparison": _comparison(rows, models, ""), "market_best": None,
         }
 
-    dimension, dimension_label = KEY_DIMENSION[intent_id]
+    # 用户点了名：只在点名的里面挑，成绩不好也听他的（下面会提醒）。点的型号做不了这件事的不算
+    wanted = [row for row in rows if row["id"] in (named or [])]
+    by_name = [model for model in real if any(model["id"] in row["provider_ids"] for row in wanted)]
+    long_enough = [model for model in real if longest[model["id"]] >= duration_seconds]
+    too_short = [model for model in real if model not in long_enough] if long_enough and not by_name else []
+    real = [model for model in real if model not in too_short]
+
+    dimension = KEY_DIMENSION[intent_id]
+    dimension_label = DIMENSION_LABELS[dimension]
+    unit = "条" if capability in VIDEO_CAPABILITIES else "张"
     passed_marks, ruled_out = {}, []
     for model in real:
         checked, passed = _record(scoreboard, model["label"], dimension)
@@ -138,9 +210,6 @@ def choose_model(
 
     excluded = {item[2]["id"] for item in ruled_out}
     candidates = [model for model in real if model["id"] not in excluded] or real  # 全被排除了也得给一个
-    # 用户点了名：只在点名的里面挑，成绩不好也听他的（下面会提醒）。点的型号做不了这件事的不算
-    wanted = [row for row in rows if row["id"] in (named or [])]
-    by_name = [model for model in real if any(model["id"] in row["provider_ids"] for row in wanted)]
     if by_name:
         candidates = by_name
     order = DEFAULT_ORDER.get((intent_id, capability), ())
@@ -154,7 +223,16 @@ def choose_model(
         place = order.index(model["id"]) if model["id"] in order else len(order)
         return (-(fit + (MEASURED_BONUS if model["id"] in passed_marks else 0.0)), -fit, place)
 
-    picked = min(candidates, key=standing)
+    tested = {model["id"]: scene_scores[model["id"]] for model in real if model["id"] in (scene_scores or {})}
+    rates: dict[str, float] = {}
+    close: set[str] = set()
+    if tested and not by_name:
+        # 这个场景自己测过：只在测过的里面选。没测过的起点再高也只是名声，不能拿来赢过真成绩
+        candidates = [model for model in real if model["id"] in tested]
+        fits = {provider_id: item["score"] for provider_id, item in row_of.items()}
+        picked, rates, close = _pick_by_scene(candidates, fits, tested, capability)
+    else:
+        picked = min(candidates, key=standing)
     row = row_of.get(picked["id"])
     told_apart = len({standing(model)[:2] for model in candidates}) > 1  # 分数有没有把候选的型号分出先后
 
@@ -170,24 +248,57 @@ def choose_model(
         for wanted_row in wanted:
             connected = any(model["id"] in wanted_row["provider_ids"] for model in models)
             parts.append(f"你点名的{wanted_row['name']}{'密钥还没填' if connected else '平台还没接'}，这次换一个。")
-        parts += [f"{item[2]['label']}的「{dimension_label}」这一项 {item[0]} 条只过了 {item[1]} 条，排除。" for item in ruled_out]
+        if not rates:
+            parts += [f"{item[2]['label']}的「{dimension_label}」这一项 {item[0]} 条只过了 {item[1]} 条，排除。" for item in ruled_out]
     if by_name:
         basis = "named"
+    elif rates:
+        basis = "scene"
+    elif too_short and len(candidates) == 1:
+        basis = "only"
     elif picked["id"] in passed_marks:
         basis = "scoreboard"
     elif told_apart and row:
         basis = "market"
     else:
         basis = "default"
-    if picked["id"] in passed_marks:
+    # 一句话的结论放在最前面，细节跟在后面
+    headline = {
+        "only": f"平台里能用的型号中，只有它一次能出 {duration_seconds} 秒。",
+        "scoreboard": "平台里能用的型号中，它实测过关，综合下来排在最前面。",
+        "market": "平台里能用的型号中，它对这句话的画风和需求最对口。",
+    }.get(basis, "")
+    if basis == "market" and not row["good"] and not row["fair"] and row["arena"]:
+        headline = "画风和需求没有资料能比，按公开盲测榜的名次选的。"
+    elif basis == "market" and any(
+        _same_tags(row, row_of.get(model["id"])) and row_of[model["id"]]["score"] < row["score"] for model in candidates
+    ):
+        headline = "画风和需求上不止它一个对得上，再按公开盲测榜的名次选的。"
+    if basis == "scene":
+        score = tested[picked["id"]]
+        result = f"同一套 {score['samples']} 道题它有 {score['usable']} {unit}能直接用，"
+        if all(item["usable"] * 2 < item["samples"] for item in tested.values()):
+            headline = f"「{scene_label}」这个场景，测过的几个都不理想，先用里面最好的。"
+            parts.append(result)
+        else:
+            headline = f"在「{scene_label}」这个场景，{result}"
+        parts.append(f"估计可用率 {_percent(rates[picked['id']])}（{_shares(score['samples'])}）。")
+        level = [
+            _short(model["label"]) for model in candidates
+            if model["id"] != picked["id"] and model["id"] in close and _price(model, capability) > _price(picked, capability)
+        ]
+        if level:
+            parts.append(f"{'、'.join(level)}也差不多，但更贵。")
+    elif picked["id"] in passed_marks:
         checked, passed = passed_marks[picked["id"]]
         parts.append(f"成绩表里它的「{dimension_label}」这一项 {checked} 条过了 {passed} 条。")
-    if row and why(row):
+    if row and why(row) and basis != "scene":
         parts.append(f"对着这句话的标签看：{why(row)}")
     if basis == "default":
         parts.append("平台里能用的几个型号在这几项上分不出先后，先按暂定的默认顺序用这一个。")
-    if row:
-        from_docs = [label for label in row["good"] + row["fair"] + row["bad"] if label not in row["measured"]]
+    if row and basis != "scene":
+        # 「时长长」是照平台能选到的秒数说的，不是资料上的说法
+        from_docs = [label for label in row["good"] + row["fair"] + row["bad"] if label not in (*row["measured"], NEED_BY_ID["long"].label)]
         if row["measured"]:
             parts.append(f"{'、'.join(row['measured'])}是本平台自己试出来的，样本很少。")
         if from_docs:
@@ -196,8 +307,20 @@ def choose_model(
     best = rows[0] if rows else None
     market_best = None
     if best and picked["id"] not in best["provider_ids"] and (not row or best["score"] > row["score"]):
-        if any(model["id"] in best["provider_ids"] for model in real):
-            status = "平台里能用，但实测还不够，这次先用有实测的"
+        ours = [model for model in real if model["id"] in best["provider_ids"]]
+        even = [model for model in ours if model["id"] in close]
+        if ours and by_name:
+            status = "平台里能用，这次听你点名的"
+        elif even:
+            dearer = all(_price(model, capability) > _price(picked, capability) for model in even)
+            status = f"平台里能用，成绩差不多，{'这次选了更便宜的' if dearer else '排在它后面'}"
+        elif ours:
+            status = (
+                "平台里能用，但同一套题的成绩排在后面" if any(model["id"] in tested for model in ours)
+                else "平台里能用，但实测还不够，这次先用有实测的"
+            )
+        elif any(model["id"] in best["provider_ids"] for model in too_short):
+            status = "平台里能用，但一次出不了这么长"
         elif any(model["id"] in best["provider_ids"] for model in models):
             status = "接了，密钥没填"
         else:
@@ -213,6 +336,8 @@ def choose_model(
     for model in usable:
         if model["id"] in banned and model["id"] != FAKE_MODEL:
             skip(model, "你说了不用。")
+    for model in too_short:
+        skip(model, f"一次最多出 {longest[model['id']]} 秒，不够你要的 {duration_seconds} 秒。")
     mine = standing(picked)
     for model in real:
         if model["id"] == picked["id"]:
@@ -220,14 +345,32 @@ def choose_model(
         if model not in candidates:
             if by_name:
                 skip(model, "你点了名，这次只在点名的型号里挑。")
+            elif basis == "scene" and model["id"] not in excluded:
+                skip(model, "这个场景还没测过它，先用测过的。")
             else:
                 checked, passed = next(item[:2] for item in ruled_out if item[2]["id"] == model["id"])
                 skip(model, f"「{dimension_label}」这一项实测 {checked} 条只过了 {passed} 条，没过关。")
+            continue
+        if basis == "scene":
+            score = tested[model["id"]]
+            record = f"同一套题 {score['samples']} {unit}里 {score['usable']} {unit}能用"
+            mine_score = tested[picked["id"]]
+            if model["id"] in close:
+                dearer = _price(model, capability) > _price(picked, capability)
+                skip(model, f"{record}，和它差不多{'，但更贵' if dearer else ''}。")
+            elif score["usable"] * mine_score["samples"] >= mine_score["usable"] * score["samples"]:
+                skip(model, f"{record}，不比它差，但公开资料上不如它，估计可用率 {_percent(rates[model['id']])}。")
+            else:
+                skip(model, f"{record}，估计可用率 {_percent(rates[model['id']])}。")
             continue
         theirs, their_row = standing(model), row_of.get(model["id"])
         if theirs[0] > mine[0]:  # standing 里的分数取了负号：数大的是分低的
             if picked["id"] in passed_marks and model["id"] not in passed_marks and theirs[1] <= mine[1]:
                 skip(model, f"「{dimension_label}」这一项评过的还不到 {MIN_CHECKED} 条，没法拿成绩说话，这次先用实测过关的。")
+            elif _same_tags(row, their_row):
+                skip(model, f"画风和需求上和它分不出高低，{their_row['arena'] or '没有盲测榜名次'}，排在它后面。")
+            elif their_row and not (their_row["good"] or their_row["fair"] or their_row["bad"]):
+                skip(model, "这句话的画风和需求，没查到有依据的说法，排在后面。")
             elif their_row and why(their_row):
                 skip(model, f"对这句话不如它对口：{why(their_row)}")
             else:
@@ -246,11 +389,6 @@ def choose_model(
     if market_best and market_best["status"] == "平台还没接":
         why_not.append(f"{market_best['name']}：资料上比它更对口（{market_best['why'].rstrip('。')}），但平台还没接。")
 
-    # 一句话的结论放在最前面，细节跟在后面
-    headline = {
-        "scoreboard": "平台里能用的型号中，它实测过关，综合下来排在最前面。",
-        "market": "平台里能用的型号中，它对这句话的画风和需求最对口。",
-    }.get(basis, "")
     return {
         "id": picked["id"], "label": picked["label"], "basis": basis, "market_id": row["id"] if row else "",
         "headline": headline, "reason": "".join(parts), "why_not": why_not,
@@ -298,6 +436,6 @@ def parameter_adjustments(params: dict, seconds: int, aspect: str) -> list[str]:
         actual_ratio = _ratio_of(size)
         if not actual_ratio:
             warnings.append(f"要求 {aspect}，该模型不能指定这个比例。")
-        elif abs(actual_ratio - wanted) > 0.001:
+        elif abs(actual_ratio / wanted - 1) >= RATIO_GAP:
             warnings.append(f"要求 {aspect}，最接近的可选尺寸为 {size}。")
     return warnings

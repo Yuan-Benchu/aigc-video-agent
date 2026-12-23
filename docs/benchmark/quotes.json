@@ -1,0 +1,159 @@
+{
+ "model": "bailian-qwen-image-2",
+ "seed": 20261223,
+ "summary": {
+  "corner": {
+   "images": 6,
+   "marks_drawn": 3,
+   "text_right": 6
+  },
+  "double": {
+   "images": 6,
+   "marks_drawn": 0,
+   "text_right": 6
+  }
+ },
+ "rows": [
+  {
+   "prompt_id": "poster-1",
+   "version": "corner",
+   "marks_drawn": false,
+   "text_right": true,
+   "texts": [
+    "低至6折",
+    "秋日",
+    "大闸蟹"
+   ]
+  },
+  {
+   "prompt_id": "poster-1",
+   "version": "double",
+   "marks_drawn": false,
+   "text_right": true,
+   "texts": [
+    "秋",
+    "低至6折",
+    "日",
+    "大闸蟹"
+   ]
+  },
+  {
+   "prompt_id": "poster-2",
+   "version": "corner",
+   "marks_drawn": true,
+   "text_right": true,
+   "texts": [
+    "「新色",
+    "上市」",
+    "全场5折"
+   ]
+  },
+  {
+   "prompt_id": "poster-2",
+   "version": "double",
+   "marks_drawn": false,
+   "text_right": true,
+   "texts": [
+    "新色",
+    "上市",
+    "全场5折"
+   ]
+  },
+  {
+   "prompt_id": "poster-3",
+   "version": "corner",
+   "marks_drawn": false,
+   "text_right": true,
+   "texts": [
+    "冬天的",
+    "第一碗面",
+    "阿禾海鲜面",
+    "单人套餐28元"
+   ]
+  },
+  {
+   "prompt_id": "poster-3",
+   "version": "double",
+   "marks_drawn": false,
+   "text_right": true,
+   "texts": [
+    "冬天的",
+    "第一碗面",
+    "阿禾海鲜面",
+    "单人套餐28元"
+   ]
+  },
+  {
+   "prompt_id": "poster-4",
+   "version": "corner",
+   "marks_drawn": true,
+   "text_right": true,
+   "texts": [
+    "「听见安静」",
+    "岚声头戴式耳机",
+    "限时价",
+    "299元"
+   ]
+  },
+  {
+   "prompt_id": "poster-4",
+   "version": "double",
+   "marks_drawn": false,
+   "text_right": true,
+   "texts": [
+    "听见安静",
+    "岚声头戴式耳机",
+    "限时价",
+    "299元"
+   ]
+  },
+  {
+   "prompt_id": "poster-5",
+   "version": "corner",
+   "marks_drawn": true,
+   "text_right": true,
+   "texts": [
+    "「初冬焕新季」",
+    "大衣专区6折起",
+    "12.1-12.12",
+    "满199元减20"
+   ]
+  },
+  {
+   "prompt_id": "poster-5",
+   "version": "double",
+   "marks_drawn": false,
+   "text_right": true,
+   "texts": [
+    "初冬焕新季",
+    "大衣专区6折起",
+    "12.1-12.12",
+    "满199元减20"
+   ]
+  },
+  {
+   "prompt_id": "poster-6",
+   "version": "corner",
+   "marks_drawn": false,
+   "text_right": true,
+   "texts": [
+    "双12囤货节",
+    "每满200减30",
+    "抽纸24包39.9元",
+    "今晚8点，开抢!"
+   ]
+  },
+  {
+   "prompt_id": "poster-6",
+   "version": "double",
+   "marks_drawn": false,
+   "text_right": true,
+   "texts": [
+    "双12囤货节",
+    "每满200减30",
+    "抽纸24包39.9元",
+    "今晚8点，开抢!"
+   ]
+  }
+ ]
+}

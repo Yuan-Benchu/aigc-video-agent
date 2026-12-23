@@ -3,17 +3,27 @@
   "method_label": "Claude（清单加例句）",
   "model": "claude-haiku-5-5",
   "paper": "single",
-  "asked_now": 56,
+  "asked_now": 70,
   "errors": 0,
-  "cases": 56,
-  "correct": 56,
+  "cases": 70,
+  "correct": 70,
   "accuracy": 1.0,
   "accuracy_range": [
-    0.936,
+    0.948,
     1.0
   ],
   "per_intent": {
     "ad_video": {
+      "cases": 7,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "short_drama": {
+      "cases": 7,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "film": {
       "cases": 7,
       "recall": 1.0,
       "precision": 1.0
@@ -63,17 +73,18 @@
   },
   "wrong_ids": [],
   "spend": {
-    "calls": 56,
+    "calls": 70,
     "tokens": {
-      "input_tokens": 2120,
-      "output_tokens": 7680,
-      "cache_read_input_tokens": 262864,
+      "input_tokens": 2732,
+      "output_tokens": 10444,
+      "cache_read_input_tokens": 439320,
       "cache_creation_input_tokens": 0
     },
-    "usd_total": 0.0067,
-    "usd_per_call": 0.00012,
-    "seconds_median": 1.19,
-    "seconds_p90": 1.54
+    "usd_total": 0.0099,
+    "usd_per_call": 0.00014,
+    "usd_per_call_cold": 0.00086,
+    "seconds_median": 1.54,
+    "seconds_p90": 1.9
   },
   "answered_by_other_model": 0
 }

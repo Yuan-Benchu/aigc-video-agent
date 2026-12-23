@@ -18,6 +18,16 @@
       "recall": 1.0,
       "precision": 1.0
     },
+    "short_drama": {
+      "cases": 0,
+      "recall": null,
+      "precision": null
+    },
+    "film": {
+      "cases": 0,
+      "recall": null,
+      "precision": null
+    },
     "poster_image": {
       "cases": 1,
       "recall": 1.0,
@@ -74,14 +84,15 @@
     "calls": 12,
     "tokens": {
       "input_tokens": 1046,
-      "output_tokens": 1963,
-      "cache_read_input_tokens": 56328,
+      "output_tokens": 1827,
+      "cache_read_input_tokens": 75312,
       "cache_creation_input_tokens": 0
     },
-    "usd_total": 0.0016,
-    "usd_per_call": 0.00014,
-    "seconds_median": 1.89,
-    "seconds_p90": 2.97
+    "usd_total": 0.0018,
+    "usd_per_call": 0.00015,
+    "usd_per_call_cold": 0.00087,
+    "seconds_median": 1.72,
+    "seconds_p90": 3.94
   },
   "answered_by_other_model": 0
 }

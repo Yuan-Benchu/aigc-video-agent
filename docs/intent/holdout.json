@@ -1,11 +1,11 @@
 [
   {"id": "h-ad-1", "text": "帮我们奶茶店做条开业宣传视频，从门头拍到店里再到出杯，三四个画面连起来", "expected": "ad_video", "tags": ["多个画面"]},
   {"id": "h-ad-2", "text": "想要一条 40 秒左右的新品介绍片，讲我们这款降噪耳机", "expected": "ad_video", "tags": ["超过 15 秒"]},
-  {"id": "h-ad-3", "text": "写个脚本然后拍出来：一个程序员加班到深夜，窗外天亮了，分三幕", "expected": "ad_video", "tags": ["不是广告但有脚本"]},
+  {"id": "h-ad-3", "text": "写个脚本然后拍出来：一个程序员加班到深夜，窗外天亮了，分三幕", "expected": "short_drama", "tags": ["不是广告但有脚本"]},
   {"id": "h-ad-4", "text": "给健身房做一条招新广告，要有器械区、团课和教练三个场景", "expected": "ad_video", "tags": ["直白"]},
   {"id": "h-ad-5", "text": "一分钟的品牌故事，讲我爷爷那辈开始做酱油，到我这代", "expected": "ad_video", "tags": ["没说视频，只给了时长"]},
   {"id": "h-ad-6", "text": "直播间要用的带货短视频，先展示包装，再拆开，最后上脸试色", "expected": "ad_video", "tags": ["直白"]},
-  {"id": "h-ad-7", "text": "想做个系列小剧场的第一集，男女主在咖啡店相遇，大概四个场景", "expected": "ad_video", "tags": ["不是广告但要多场景"]},
+  {"id": "h-ad-7", "text": "想做个系列小剧场的第一集，男女主在咖啡店相遇，大概四个场景", "expected": "short_drama", "tags": ["不是广告但要多场景"]},
 
   {"id": "h-poster-1", "text": "社团招新要一张图，上面得有「吉他社招新」和报名时间 9 月 10 日", "expected": "poster_image", "uses_reference_image": false, "tags": ["没说海报"]},
   {"id": "h-poster-2", "text": "做个朋友圈发的促销图，写「全场五折，仅限周末」", "expected": "poster_image", "tags": ["没说海报"]},

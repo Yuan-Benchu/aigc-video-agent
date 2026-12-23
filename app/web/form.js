@@ -43,7 +43,10 @@ async function loadMeta() {
 
   const options = document.getElementById("capability-options");
   capabilities.forEach((capability, index) => {
-    const radio = el("input", { type: "radio", name: "capability", value: capability.value, checked: index === 0, onchange: applyCapability });
+    const radio = el("input", { type: "radio", name: "capability", value: capability.value, checked: index === 0, onchange: () => {
+      planSources.tasks = null; // 人自己换了创作类型，写的就不是方案里那件事了
+      applyCapability();
+    } });
     options.append(el("label", {}, radio, CAPABILITY_LABELS[capability.value]));
   });
   modelSelect.addEventListener("change", applyModel);
@@ -75,7 +78,7 @@ function applyCapability() {
   modelSelect.replaceChildren(...candidates.map((model) => el("option", {
     value: model.id,
     disabled: !model.available,
-    text: model.id === "fake" ? "本机演示（模拟生成）" : model.available ? model.label : `${model.label}（.env 里还没填 ${model.missing_settings.join("、")}）`,
+    text: model.available ? model.label : `${model.label}（.env 里还没填 ${model.missing_settings.join("、")}）`,
   })));
   modelSelect.value = candidates.find((model) => model.available)?.id || "";
   applyModel();
@@ -202,6 +205,8 @@ async function submitTask(auto = false) {
     if (draft.image) body.append("image", draft.image);
     requestId = retryId || crypto.randomUUID();
     body.append("request_id", requestId);
+    const source = planSources.tasks;
+    if (source) for (const name of ["plan_id", "scene"]) body.append(name, source[name]);
     reportTask("正在提交…", "busy");
     const response = await fetch("/api/tasks", { method: "POST", body });
     const payload = await response.json();
@@ -211,6 +216,7 @@ async function submitTask(auto = false) {
     if (!response.ok || !payload.task?.id) throw new Error("未收到任务编号");
 
     accepted = true;
+    if (source === planSources.tasks) planSources.tasks = null; // 这个方案已经用掉了，同一张表单再点一次不算它的
     uncertainTasks.delete(draft.key);
     lastAcceptedDraft = draft.key;
     const message = payload.created === false ? "已找到原任务，没有重复生成。" : "已提交，请在任务列表查看进度。";
