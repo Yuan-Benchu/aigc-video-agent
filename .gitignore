@@ -6,6 +6,8 @@
 .secrets/
 secrets.json
 credentials.json
+libtv.json
+libtv.tmp
 *.pem
 *.key
 *.p12

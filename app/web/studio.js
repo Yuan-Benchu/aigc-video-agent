@@ -10,35 +10,51 @@
     timeout = setTimeout(() => { toast.hidden = true; }, 2400);
   }
 
-  function showInfo(title, entries) {
+  const infoRows = (entries) => entries.map(([name, detail]) =>
+    el("section", {}, el("strong", { text: name }), el("p", { text: detail })));
+
+  // content 是一列元素，长了能滚。里面有更要紧的按钮时，把 closeStyle 留空，「知道了」就不抢眼
+  function showInfo(title, content, closeStyle = "primary") {
     const dialog = el("dialog", { className: "dialog", "aria-label": title },
       el("h2", { text: title }),
-      el("div", { className: "info-list" }, ...entries.map(([name, detail]) =>
-        el("section", {}, el("strong", { text: name }), el("p", { text: detail })))),
+      el("div", { className: "info-list" }, ...content),
       el("div", { className: "dialog-actions" },
-        el("button", { className: "primary", text: "知道了", onclick: () => dialog.close() })));
+        el("button", { className: closeStyle, text: "知道了", onclick: () => dialog.close() })));
     dialog.addEventListener("close", () => dialog.remove(), { once: true });
     document.body.append(dialog);
     dialog.showModal();
+    return dialog;
   }
 
-  byId("help").addEventListener("click", () => showInfo("从想法到作品", [
+  byId("help").addEventListener("click", () => showInfo("从想法到作品", infoRows([
     ["先说想法", "写下主体、画风和用途，也可以点灵感卡改一改。回车发送，Shift + 回车换行。继续聊天就能改需求，换个主题时点「重新开始」。"],
-    ["选识别方式", "本地识别免费，保留你的原文。选云端识别会发送文字和对话，识别与润色可能分别计费。识别只传参考图数量，不传图片内容。"],
-    ["确认生成", "检查型号、画幅和费用。开启自动生成只适用于标明免费的单个任务。生成或保存分镜项目时才会上传所选图片。"],
+    ["它先听懂你", "你要什么由大模型来揣摩，会把文字和对话发给它，可能计费。图只告诉它有几张，不发图片内容。听错了，在「判得不对？」里选对的那一类。"],
+    ["确认生成", "检查型号、画幅和费用。开启自动生成只适用于标明免费的单个任务。点了生成、拆镜头，图片才会发给模型。"],
+    ["关掉再来", "说过的话、写好的大纲、改过的表单和传的图都存在这台电脑上，刷新、断网、平台重启以后接着来。不想留，就点「删掉这次对话」。"],
     ["查看和评测", "在生成记录里查看进度、下载原件和打分。评测中心汇总不同型号的表现。"],
-  ]));
-  byId("model-list").addEventListener("click", () => {
+  ])));
+
+  function modelRows() {
     const choices = models.slice().sort((a, b) => Number(b.available) - Number(a.available));
-    showInfo("本机模型", [
-      ["意图识别", ["本地规则", ...askBrains.map((item) => item.name)].join(" · ")],
+    return infoRows([
+      ["意图识别", askBrains.map((item) => item.name).join(" · ") || "还没接大模型，先按关键词猜"],
       ...choices.map((model) => [
         model.label,
         model.available
           ? [model.capabilities.map((item) => CAPABILITY_LABELS[item.value]).join("、"), model.cost_note].join(" · ")
-          : "未配置 · " + model.missing_settings.join("、"),
+          : model.not_ready || "未配置 · " + model.missing_settings.join("、"),
       ]),
     ]);
+  }
+
+  // 最上面是连接 LibTV（connect.js），下面是每个型号一条。窗口开着的时候连上或断开了，下面那些跟着变
+  byId("model-list").addEventListener("click", () => {
+    const rows = el("div", { className: "info-rows" }, ...modelRows());
+    const redraw = () => rows.replaceChildren(...modelRows());
+    const dialog = showInfo("本机模型", [libtvCard, rows], "");
+    document.addEventListener("modelschange", redraw);
+    dialog.addEventListener("close", () => document.removeEventListener("modelschange", redraw), { once: true });
+    checkLibTV();
   });
 
   // 快捷入口只定位，不覆盖草稿，也不发起识别。

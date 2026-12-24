@@ -32,8 +32,8 @@ CASES = json.loads((PROJECT_ROOT / "docs" / "intent" / "cases.json").read_text(e
 def answer(intent: str, **fields) -> dict:
     return {
         "intent": intent, "reason": "测试", "brief": "", "uses_reference_image": False,
-        "question": "", "duration_seconds": 0, "aspect_ratio": "",
-        "style": "", "style_stated": False, "use": "", "needs": [], **fields,
+        "hold": False, "question": "", "choices": [], "duration_seconds": 0, "shot_count": 0, "shots_said": False, "aspect_ratio": "",
+        "style": "", "style_stated": False, "use": "", "needs": [], "models_wanted": [], "models_refused": [], **fields,
     }
 
 
@@ -184,9 +184,11 @@ def test_claude_failures_become_messages_a_person_can_act_on():
         classify_with_claude("画只猫", client=client)
     assert API_KEY not in str(caught.value)  # 出错说明里不能带出密钥
 
-    client, _ = fake_claude(claude_reply("我觉得是图片"))
-    with pytest.raises(IntentError, match="不是约定的格式"):
-        classify_with_claude("画只猫", client=client)
+    web_page = httpx2.Response(200, text="<html>请先登录</html>", headers={"content-type": "text/html"})  # 网络中间有东西拦着
+    for odd in (claude_reply("我觉得是图片"), web_page):
+        client, _ = fake_claude(odd)
+        with pytest.raises(IntentError, match="不是约定的格式"):
+            classify_with_claude("画只猫", client=client)
 
 
 # ---- 对话框的接口 ----
@@ -236,7 +238,8 @@ def test_when_claude_fails_the_box_still_answers_and_tells_why(tmp_path):
         insisted = client.post("/api/intent", data={"text": "看看成绩表", "method": "claude"})
 
     assert fallen_back["method"] == "rules" and fallen_back["intent"] == "evaluate"
-    assert "密钥" in fallen_back["note"] and "关键词规则" in fallen_back["note"]
+    assert "密钥" in fallen_back["note"] and "按关键词猜的" in fallen_back["note"]
+    assert fallen_back["needs_confirmation"] is True  # 不是大模型判的，不会自己开始生成
     assert insisted.status_code == 502
 
 
@@ -254,7 +257,7 @@ def test_the_exam_never_asks_a_paid_question_twice_and_keeps_errors_out_of_the_s
 
     asked: list[str] = []
 
-    def fake_recognize(text, method, client, model, history=None, attachments=0):
+    def fake_recognize(text, method, client, model, history=None, attachments=0, corrected=""):
         asked.append(text)
         if text == CASES[0]["text"] and asked.count(text) == 1:
             raise IntentError("没连上")  # 第一题头一回出错
@@ -487,6 +490,10 @@ def test_skills_are_picked_by_task_style_need_and_model():
     ]
     assert names("video_clip", "i2v", "realistic", ["identity"], "wan3") == ["让图动起来", "万相 wan3.0 的写法"]
     assert names("poster_image", "t2i", "cartoon", ["text"], "") == ["海报排字", "画面描述", "美式卡通起手"]
+    # GPT Image 2 自己会排版：画海报只给它一张卡片。改海报、画没有字的图，照旧
+    assert names("poster_image", "t2i", "realistic", ["text", "product"], "gpt-image-2") == ["GPT Image 的海报写法"]
+    assert names("poster_image", "i2i", "realistic", ["text"], "gpt-image-2") == ["海报排字", "照着图改", "写实起手", "GPT Image 的写法"]
+    assert names("image", "t2i", "fluffy", [], "gpt-image-2") == ["画面描述", "毛茸茸起手", "GPT Image 的写法"]
     # 成片这一步只写大纲，三类各有一张卡片；画风、构图留到拆镜头和出图时
     assert names("ad_video", "", "cinematic", ["long"], "") == ["广告大纲"]
     assert names("short_drama", "", "cinematic", ["long"], "") == ["短剧大纲"]
@@ -586,9 +593,8 @@ def test_without_a_key_there_is_nothing_to_rewrite_later(tmp_path):
 
 
 def test_a_stated_style_beats_the_name_of_the_genre():
-    # 「动漫插画」是体裁的叫法，「欧式写实风格」才是用户点的画风：规矩里写明以后者为准
-    prompt = system_prompt(few_shot=False)
-    assert "体裁的叫法" in prompt and "「做一张动漫插画，要欧式写实风格」填 realistic" in prompt
+    # 「动漫插画」是作品的叫法，「欧式写实风格」才是用户点的画风：说明里写着以后者为准
+    assert "作品的叫法" in system_prompt(few_shot=False)
     by_rules = classify_by_rules("给我做一个动漫插画，要求是欧式写实风格的")
     assert (by_rules["style"], by_rules["style_stated"]) == ("realistic", True)
     assert classify_by_rules("画一张动漫插画")["style"] == "anime"  # 只有体裁的叫法时照旧
@@ -643,7 +649,7 @@ def test_the_conversation_is_remembered_after_a_plan_and_after_it_was_submitted(
     content = json.loads(seen[-1].content)["messages"][0]["content"]
     assert "<user>给我做一个动漫插画，要求是欧式写实风格的</user>" in content  # 提交过的那一段还在
     assert "画风：写实（用户指定）" in content and f"<assistant>{SUBMITTED_NOTE}</assistant>" in content
-    assert "已经提交生成了也一样" in json.loads(seen[-1].content)["system"][0]["text"]
+    assert "提交生成以后也一样" in json.loads(seen[-1].content)["system"][0]["text"]
     # 本机规则分不清「接着改」和「另做一件」，提交过的那一段不往后带
     turns = [{"role": "user", "text": "画一只白猫"}, {"role": "assistant", "text": SUBMITTED_NOTE}]
     assert join_turns(turns, "做一段狗的视频") == "做一段狗的视频"

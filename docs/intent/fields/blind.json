@@ -1,0 +1,247 @@
+{
+  "sentences": 58,
+  "right": {
+    "uses_reference_image": {
+      "claude-haiku-5-5": 58,
+      "gpt-6-luna": 58,
+      "claude-opus-5-5": 58,
+      "relay": 58
+    },
+    "duration_seconds": {
+      "claude-haiku-5-5": 58,
+      "gpt-6-luna": 58,
+      "claude-opus-5-5": 58,
+      "relay": 58
+    },
+    "shot_count": {
+      "claude-haiku-5-5": 56,
+      "gpt-6-luna": 58,
+      "claude-opus-5-5": 57,
+      "relay": 58
+    },
+    "aspect_ratio": {
+      "claude-haiku-5-5": 58,
+      "gpt-6-luna": 58,
+      "claude-opus-5-5": 58,
+      "relay": 58
+    },
+    "style": {
+      "claude-haiku-5-5": 52,
+      "gpt-6-luna": 57,
+      "claude-opus-5-5": 57,
+      "relay": 57
+    },
+    "style_stated": {
+      "claude-haiku-5-5": 58,
+      "gpt-6-luna": 58,
+      "claude-opus-5-5": 58,
+      "relay": 58
+    },
+    "use": {
+      "claude-haiku-5-5": 47,
+      "gpt-6-luna": 57,
+      "claude-opus-5-5": 57,
+      "relay": 57
+    },
+    "needs": {
+      "claude-haiku-5-5": 49,
+      "gpt-6-luna": 55,
+      "claude-opus-5-5": 58,
+      "relay": 55
+    },
+    "brief": {
+      "claude-haiku-5-5": 56,
+      "gpt-6-luna": 58,
+      "claude-opus-5-5": 57,
+      "relay": 56
+    },
+    "whole": {
+      "claude-haiku-5-5": 37,
+      "gpt-6-luna": 53,
+      "claude-opus-5-5": 54,
+      "relay": 52
+    }
+  },
+  "versus": {
+    "before": "claude-opus-5-5",
+    "after": "relay",
+    "uses_reference_image": {
+      "gained": 0,
+      "lost": 0,
+      "luck": null
+    },
+    "duration_seconds": {
+      "gained": 0,
+      "lost": 0,
+      "luck": null
+    },
+    "shot_count": {
+      "gained": 1,
+      "lost": 0,
+      "luck": 1.0
+    },
+    "aspect_ratio": {
+      "gained": 0,
+      "lost": 0,
+      "luck": null
+    },
+    "style": {
+      "gained": 0,
+      "lost": 0,
+      "luck": null
+    },
+    "style_stated": {
+      "gained": 0,
+      "lost": 0,
+      "luck": null
+    },
+    "use": {
+      "gained": 1,
+      "lost": 1,
+      "luck": 1.0
+    },
+    "needs": {
+      "gained": 0,
+      "lost": 3,
+      "luck": 0.25
+    },
+    "brief": {
+      "gained": 1,
+      "lost": 2,
+      "luck": 1.0
+    },
+    "whole": {
+      "gained": 2,
+      "lost": 4,
+      "luck": 0.688
+    }
+  },
+  "wrong": {
+    "claude-haiku-5-5": {
+      "b-ad-4": [
+        "use"
+      ],
+      "b-ad-2": [
+        "style",
+        "needs"
+      ],
+      "b-ad-1": [
+        "shot_count"
+      ],
+      "b-ad-8": [
+        "needs"
+      ],
+      "b-ad-9": [
+        "shot_count",
+        "needs"
+      ],
+      "b-film-3": [
+        "use"
+      ],
+      "b-film-4": [
+        "needs"
+      ],
+      "b-poster-3": [
+        "style"
+      ],
+      "b-poster-4": [
+        "style",
+        "use"
+      ],
+      "b-poster-5": [
+        "style",
+        "brief"
+      ],
+      "b-poster-7": [
+        "use"
+      ],
+      "b-image-9": [
+        "needs",
+        "brief"
+      ],
+      "b-image-10": [
+        "use"
+      ],
+      "b-clip-1": [
+        "use",
+        "needs"
+      ],
+      "b-clip-2": [
+        "use"
+      ],
+      "b-clip-3": [
+        "use"
+      ],
+      "b-clip-4": [
+        "use",
+        "needs"
+      ],
+      "b-clip-5": [
+        "needs"
+      ],
+      "b-clip-6": [
+        "needs"
+      ],
+      "b-clip-7": [
+        "style",
+        "use"
+      ],
+      "b-clip-10": [
+        "style",
+        "use"
+      ]
+    },
+    "gpt-6-luna": {
+      "b-ad-7": [
+        "needs"
+      ],
+      "b-drama-6": [
+        "needs"
+      ],
+      "b-film-4": [
+        "use"
+      ],
+      "b-film-9": [
+        "needs"
+      ],
+      "b-poster-5": [
+        "style"
+      ]
+    },
+    "claude-opus-5-5": {
+      "b-ad-9": [
+        "shot_count"
+      ],
+      "b-poster-5": [
+        "style"
+      ],
+      "b-image-9": [
+        "use"
+      ],
+      "b-clip-7": [
+        "brief"
+      ]
+    },
+    "relay": {
+      "b-ad-7": [
+        "needs"
+      ],
+      "b-drama-6": [
+        "needs"
+      ],
+      "b-film-4": [
+        "use"
+      ],
+      "b-film-9": [
+        "needs"
+      ],
+      "b-poster-5": [
+        "style",
+        "brief"
+      ],
+      "b-image-9": [
+        "brief"
+      ]
+    }
+  }
+}

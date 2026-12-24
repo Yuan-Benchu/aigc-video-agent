@@ -1,0 +1,290 @@
+[
+ {
+  "id": "poster-1/again",
+  "task_id": "8749dd1208834413af9d1c26dc2f5aa9",
+  "model": "openai-gpt-image-2-low",
+  "expected": [
+   "秋日大闸蟹",
+   "低至6折"
+  ],
+  "right": true,
+  "why": "「闸」下半截被蟹壳挡住，露出来的笔画都对"
+ },
+ {
+  "id": "poster-1/once",
+  "task_id": "751672abf00343ac9fa2866aa0b31f81",
+  "model": "openai-gpt-image-2-low",
+  "expected": [
+   "秋日大闸蟹",
+   "低至6折"
+  ],
+  "right": true,
+  "why": "「闸」下半截被蟹壳挡住，露出来的笔画都对"
+ },
+ {
+  "id": "poster-1/quotes",
+  "task_id": "f249bbeed9754777a5e0f9d96c3f7198",
+  "model": "bailian-qwen-image-2",
+  "expected": [
+   "秋日大闸蟹",
+   "低至6折"
+  ],
+  "right": true,
+  "why": "逐处放大看，都写对了"
+ },
+ {
+  "id": "poster-1/twice",
+  "task_id": "12ddfae2b48b4a389abf1b66de8517e9",
+  "model": "openai-gpt-image-2-low",
+  "expected": [
+   "秋日大闸蟹",
+   "低至6折"
+  ],
+  "right": true,
+  "why": "「闸」下半截被蟹壳挡住，露出来的笔画都对"
+ },
+ {
+  "id": "poster-2/again",
+  "task_id": "22c91e5594694294ad4907d119e3e092",
+  "model": "openai-gpt-image-2-low",
+  "expected": [
+   "新色上市",
+   "全场5折"
+  ],
+  "right": true,
+  "why": "逐处放大看，都写对了"
+ },
+ {
+  "id": "poster-2/once",
+  "task_id": "00ebbd85fc144e9db78a7ad4d6fc4b94",
+  "model": "openai-gpt-image-2-low",
+  "expected": [
+   "新色上市",
+   "全场5折"
+  ],
+  "right": true,
+  "why": "逐处放大看，都写对了"
+ },
+ {
+  "id": "poster-2/quotes",
+  "task_id": "c40a9b5268624c7aace557307246a972",
+  "model": "bailian-qwen-image-2",
+  "expected": [
+   "新色上市",
+   "全场5折"
+  ],
+  "right": true,
+  "why": "逐处放大看，都写对了"
+ },
+ {
+  "id": "poster-2/twice",
+  "task_id": "b6c4264de93640ee901daece7dbcdc46",
+  "model": "openai-gpt-image-2-low",
+  "expected": [
+   "新色上市",
+   "全场5折"
+  ],
+  "right": true,
+  "why": "逐处放大看，都写对了"
+ },
+ {
+  "id": "poster-3/again",
+  "task_id": "9f1f638d5a004c1f8dd01a5ac2b58152",
+  "model": "openai-gpt-image-2-low",
+  "expected": [
+   "冬天的第一碗面",
+   "阿禾海鲜面",
+   "单人套餐28元"
+  ],
+  "right": true,
+  "why": "逐处放大看，都写对了"
+ },
+ {
+  "id": "poster-3/once",
+  "task_id": "8bc3911213cc491d83b5b2df7e2556ea",
+  "model": "openai-gpt-image-2-low",
+  "expected": [
+   "冬天的第一碗面",
+   "阿禾海鲜面",
+   "单人套餐28元"
+  ],
+  "right": true,
+  "why": "逐处放大看，都写对了"
+ },
+ {
+  "id": "poster-3/quotes",
+  "task_id": "6ef900e203f74d40a906598800fef787",
+  "model": "bailian-qwen-image-2",
+  "expected": [
+   "冬天的第一碗面",
+   "阿禾海鲜面",
+   "单人套餐28元"
+  ],
+  "right": true,
+  "why": "逐处放大看，都写对了"
+ },
+ {
+  "id": "poster-3/twice",
+  "task_id": "b6e3e408d153494980afc095bd111905",
+  "model": "openai-gpt-image-2-low",
+  "expected": [
+   "冬天的第一碗面",
+   "阿禾海鲜面",
+   "单人套餐28元"
+  ],
+  "right": true,
+  "why": "逐处放大看，都写对了"
+ },
+ {
+  "id": "poster-4/again",
+  "task_id": "71a085baf9eb42859ca7c72245c49ef7",
+  "model": "openai-gpt-image-2-low",
+  "expected": [
+   "听见安静",
+   "岚声头戴式耳机",
+   "限时价299元"
+  ],
+  "right": true,
+  "why": "逐处放大看，都写对了"
+ },
+ {
+  "id": "poster-4/once",
+  "task_id": "c10bbe39d4f64d91b9b857788acf992a",
+  "model": "openai-gpt-image-2-low",
+  "expected": [
+   "听见安静",
+   "岚声头戴式耳机",
+   "限时价299元"
+  ],
+  "right": true,
+  "why": "逐处放大看，都写对了"
+ },
+ {
+  "id": "poster-4/quotes",
+  "task_id": "ea4cf16be11441d1aa131c9e27abfcd5",
+  "model": "bailian-qwen-image-2",
+  "expected": [
+   "听见安静",
+   "岚声头戴式耳机",
+   "限时价299元"
+  ],
+  "right": true,
+  "why": "逐处放大看，都写对了"
+ },
+ {
+  "id": "poster-4/twice",
+  "task_id": "05f313156de14e5893060c2fabbcd1e0",
+  "model": "openai-gpt-image-2-low",
+  "expected": [
+   "听见安静",
+   "岚声头戴式耳机",
+   "限时价299元"
+  ],
+  "right": true,
+  "why": "逐处放大看，都写对了"
+ },
+ {
+  "id": "poster-5/again",
+  "task_id": "1e2b03233681457bb2941d5c5a20305b",
+  "model": "openai-gpt-image-2-low",
+  "expected": [
+   "初冬焕新季",
+   "大衣专区6折起",
+   "12.1-12.12",
+   "满199元减20"
+  ],
+  "right": false,
+  "why": "「焕」右边多写了一横：该是上下通的两格，写成了四格"
+ },
+ {
+  "id": "poster-5/once",
+  "task_id": "958c493e4200471d87c882c0018f7960",
+  "model": "openai-gpt-image-2-low",
+  "expected": [
+   "初冬焕新季",
+   "大衣专区6折起",
+   "12.1-12.12",
+   "满199元减20"
+  ],
+  "right": true,
+  "why": "逐处放大看，都写对了"
+ },
+ {
+  "id": "poster-5/quotes",
+  "task_id": "384c0103421340edabc66a3bbff7afcb",
+  "model": "bailian-qwen-image-2",
+  "expected": [
+   "初冬焕新季",
+   "大衣专区6折起",
+   "12.1-12.12",
+   "满199元减20"
+  ],
+  "right": true,
+  "why": "逐处放大看，都写对了"
+ },
+ {
+  "id": "poster-5/twice",
+  "task_id": "acd6c66956524ea199a9098980c95401",
+  "model": "openai-gpt-image-2-low",
+  "expected": [
+   "初冬焕新季",
+   "大衣专区6折起",
+   "12.1-12.12",
+   "满199元减20"
+  ],
+  "right": true,
+  "why": "「焕」中间一笔有一小块糊掉了，笔画齐，不多也不少，算写对"
+ },
+ {
+  "id": "poster-6/again",
+  "task_id": "df29db9db9cb45e39adfbfa6f7147607",
+  "model": "openai-gpt-image-2-low",
+  "expected": [
+   "双12囤货节",
+   "每满200减30",
+   "抽纸24包39.9元",
+   "今晚8点，开抢！"
+  ],
+  "right": true,
+  "why": "逐处放大看，都写对了"
+ },
+ {
+  "id": "poster-6/once",
+  "task_id": "8f8d43cf7c01443f98721e7ace54763e",
+  "model": "openai-gpt-image-2-low",
+  "expected": [
+   "双12囤货节",
+   "每满200减30",
+   "抽纸24包39.9元",
+   "今晚8点，开抢！"
+  ],
+  "right": false,
+  "why": "「囤」写成了「国」：里面是三横一竖加一点"
+ },
+ {
+  "id": "poster-6/quotes",
+  "task_id": "b67a8786344549d893196bbf1668ce49",
+  "model": "bailian-qwen-image-2",
+  "expected": [
+   "双12囤货节",
+   "每满200减30",
+   "抽纸24包39.9元",
+   "今晚8点，开抢！"
+  ],
+  "right": true,
+  "why": "逐处放大看，都写对了"
+ },
+ {
+  "id": "poster-6/twice",
+  "task_id": "560d23cf23b24688886138c3b6bcde2e",
+  "model": "openai-gpt-image-2-low",
+  "expected": [
+   "双12囤货节",
+   "每满200减30",
+   "抽纸24包39.9元",
+   "今晚8点，开抢！"
+  ],
+  "right": false,
+  "why": "「囤」写成了「国」：里面是三横一竖加一点"
+ }
+]

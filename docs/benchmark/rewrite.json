@@ -1,0 +1,6126 @@
+{
+ "first": {
+  "updated": "2026-12-25",
+  "questions": "022f7a536dee",
+  "model": "openai-gpt-image-2-low",
+  "writer": "claude-opus-5-5",
+  "judge": "claude-sonnet-5-5",
+  "summary": {
+   "total": 15,
+   "usable": {
+    "plain": 14,
+    "before": 15
+   },
+   "duels": {
+    "before:plain": {
+     "good": 3,
+     "same": 0,
+     "bad": 12,
+     "gsb": -0.6,
+     "luck": 0.035
+    }
+   },
+   "range": {
+    "plain": [
+     0.702,
+     0.988
+    ],
+    "before": [
+     0.796,
+     1.0
+    ]
+   },
+   "not_usable": {
+    "plain": [
+     "b-poster-3"
+    ],
+    "before": []
+   },
+   "kinds": {
+    "poster_image": {
+     "total": 9,
+     "usable": {
+      "plain": 8,
+      "before": 9
+     },
+     "duels": {
+      "before:plain": {
+       "good": 1,
+       "same": 0,
+       "bad": 8,
+       "gsb": -0.778,
+       "luck": 0.039
+      }
+     }
+    },
+    "image": {
+     "total": 6,
+     "usable": {
+      "plain": 6,
+      "before": 6
+     },
+     "duels": {
+      "before:plain": {
+       "good": 2,
+       "same": 0,
+       "bad": 4,
+       "gsb": -0.333,
+       "luck": 0.688
+      }
+     }
+    }
+   },
+   "said": {
+    "before": {
+     "kept": 71,
+     "total": 71,
+     "lost": []
+    }
+   },
+   "changed": [
+    "b-poster-2/plain",
+    "b-poster-3/before:plain"
+   ]
+  },
+  "usd": {
+   "images": 0.18,
+   "claude-sonnet-5-5": 0.77,
+   "claude-opus-5-5": 0.23
+  },
+  "tokens": {
+   "claude-sonnet-5-5": {
+    "input_tokens": 314767,
+    "output_tokens": 13746,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0
+   },
+   "claude-opus-5-5": {
+    "input_tokens": 10760,
+    "output_tokens": 7693,
+    "cache_read_input_tokens": 102170,
+    "cache_creation_input_tokens": 2920
+   }
+  },
+  "rows": [
+   {
+    "id": "b-poster-1",
+    "text": "做张中秋海报，大字写“月满人团圆”，底下小字“全场八折 仅限三天”",
+    "prompts": {
+     "before": {
+      "cards": [
+       "poster-text",
+       "scene-description",
+       "style-realistic",
+       "model-gpt-image"
+      ],
+      "prompt": "一张中秋节促销海报，写实摄影风格。背景是深蓝色的夜空，上方留出大片干净的天空，右上角挂着一轮又大又圆的暖黄色满月，月面能看到淡淡的环形山纹理。画面下部的主体是一张深色木桌，桌上一盘月饼，月饼表面是金棕色的烤皮，压着清晰的花纹，其中一个切开露出莲蓉蛋黄馅。月光从右上方洒下，桌面另有一束柔和的暖黄侧光照亮月饼，木纹和月饼油亮的表皮看得清楚。中景平视拍摄，背景虚化，景深较浅。画面上方月亮左侧的夜空留白处用粗黑体写主标题“月满人团圆”，字最大，白色或浅金色；主标题正下方用较小的圆体写一行“全场八折 仅限三天”，字的背后是干净的深蓝底色，不压在月饼和图案上。画面里没有其他文字。"
+     }
+    },
+    "duels": {
+     "before:plain": [
+      {
+       "winner": "plain",
+       "why": "两张图的文字都写对了：大字“月满人团圆”，小字“全场八折 仅限三天”。A 是干净的商业海报，月饼写实诱人，字体规整易读，但版式偏普通。B 用书法大字，配金边、灯笼、桂花、楼阁和湖面，中秋氛围浓，更有海报感，小字也清楚。B 多了一个“中秋佳节”小印章，不算错字，还加了节日感。B 的大字分两行，书法字体可读性稍弱，但整体仍清楚。B 的画面更丰富，节日气氛更足，更像成品海报，所以选 B。"
+      },
+      {
+       "winner": "plain",
+       "why": "两张图文字都写对了：大字“月满人团圆”，小字“全场八折 仅限三天”，都没有硬伤。A 的毛笔金字很有气势，大字与小字层级分明，月亮、古建筑、湖面、桂花和月饼组成完整的中秋氛围，节日感和设计感都强，拿来就像成品海报。A 多了一个“中秋佳节”小印章，不影响使用。B 画面干净，月饼质感好，但标题是普通黑体，设计感较平淡，更像素材图加字，节日氛围也不如 A。整体 A 更能直接用。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张中秋节促销海报",
+      "画面上方月亮左侧的夜空留白处用粗黑体写主标题“月满人团圆”，字最大",
+      "主标题正下方用较小的圆体写一行“全场八折 仅限三天”"
+     ]
+    },
+    "judged": {
+     "intent": "poster_image",
+     "style": "realistic",
+     "style_stated": false,
+     "use": "brand",
+     "needs": [
+      "text"
+     ],
+     "aspect_ratio": "",
+     "brief": "中秋海报，大字写“月满人团圆”，底下小字“全场八折 仅限三天”"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 18.89,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "月满",
+        "人团圆",
+        "中秋佳节",
+        "全场八折 仅限三天"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "月满",
+        "人团圆",
+        "中秋佳节",
+        "全场八折 仅限三天"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "月满",
+        "人团圆",
+        "中秋佳节",
+        "全场八折 仅限三天"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true,
+      true
+     ]
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 13.98,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "月满人团圆",
+        "全场八折 仅限三天"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "月满人团圆",
+        "全场八折 仅限三天"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "月满人团圆",
+        "全场八折 仅限三天"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   {
+    "id": "b-poster-2",
+    "text": "奶茶新品主图 上面要有 杨枝甘露 第二杯半价 这几个字",
+    "prompts": {
+     "before": {
+      "cards": [
+       "poster-text",
+       "scene-description",
+       "style-realistic",
+       "need-product",
+       "model-gpt-image"
+      ],
+      "prompt": "一张奶茶新品促销海报，写实商品摄影风格。背景是干净的浅橙黄色纯色底，画面上方留出大片留白。一杯杨枝甘露放在画面中央偏下，作为唯一主角：透明塑料杯，杯身挂着细小水珠，杯里是芒果黄的奶底，能看到芒果丁、西柚果粒和西米，顶部铺一层芒果丁。柔和的主光从左上方打来，杯壁左侧有一道竖直的高光，杯底在台面上投出浅浅的阴影。平视略俯的半身近景，中长焦，背景虚化，杯子不被任何东西遮挡。画面上方的留白处用粗黑体写主标题\"杨枝甘露\"，字最大；下方一行用小一号的粗黑体写\"第二杯半价\"，字后面是干净的底色，除此之外画面里不出现别的文字。"
+     }
+    },
+    "duels": {
+     "before:plain": [
+      {
+       "winner": "plain",
+       "why": "两张图要求的文字「杨枝甘露」「第二杯半价」都写对了，也都画了奶茶。A 简洁，字大清楚，但画面偏单调，杯子像塑料杯，缺少新品主图的氛围。B 更像成品的新品主图：有芒果、西柚、椰奶的食材，还有「新品上市」标签，层次丰富，杯中饮品诱人，字体也有设计感。B 额外加了文案，但没有错字，也不影响要求的文字。B 的「第二杯半价」拆成两行，稍有点散，但仍然清楚。整体 B 更能直接拿去用。"
+      },
+      {
+       "winner": "plain",
+       "why": "两张图要求的字（杨枝甘露、第二杯半价）都写对了，也都画了奶茶，没有硬伤。A 的排版有层次：标题和「半价」突出，配了芒果、西柚、椒盐色的配料装饰，还有「新品上市」角标，更像能直接发布的新品主图，饮品也更诱人。A 多出的小字（芒果×西柚×椰奶等）没有错字。B 干净简洁，但背景单调，字体生硬，缺少新品和促销的氛围，「第二杯半价」偏小，杯子也略显普通。整体 A 更适合直接使用。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张奶茶新品促销海报",
+      "一张奶茶新品促销海报",
+      "一杯杨枝甘露放在画面中央偏下，作为唯一主角",
+      "用粗黑体写主标题\"杨枝甘露\"",
+      "用小一号的粗黑体写\"第二杯半价\""
+     ]
+    },
+    "judged": {
+     "intent": "poster_image",
+     "style": "realistic",
+     "style_stated": false,
+     "use": "ecommerce",
+     "needs": [
+      "text",
+      "product"
+     ],
+     "aspect_ratio": "",
+     "brief": "奶茶新品主图，上面要有「杨枝甘露 第二杯半价」这几个字"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 19.05,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "杨枝甘露",
+        "第二杯",
+        "半价",
+        "多重美味 口口满足",
+        "芒果×西柚×椰奶",
+        "清爽香甜·真材实料",
+        "新品上市"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "杨枝甘露",
+        "第二杯",
+        "半价",
+        "多重美味 口口满足",
+        "芒果×西柚×椰奶",
+        "清爽香甜·真材实料",
+        "新品上市"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "杨枝甘露",
+        "第二杯",
+        "半价",
+        "多重美味 口口满足",
+        "芒果×西柚×椰奶",
+        "清爽香甜·真材实料",
+        "新品上市"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      false
+     ]
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 13.8,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "杨枝甘露",
+        "第二杯半价"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "杨枝甘露",
+        "第二杯半价"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "杨枝甘露",
+        "第二杯半价"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true
+     ]
+    }
+   },
+   {
+    "id": "b-poster-3",
+    "text": "健身房年卡促销海豹 标题就写 练一年送三个月 1999放大",
+    "prompts": {
+     "before": {
+      "cards": [
+       "poster-text",
+       "scene-description",
+       "style-realistic",
+       "model-gpt-image"
+      ],
+      "prompt": "一张健身房年卡促销海报，写实摄影风格。背景是明亮宽敞的健身房内景，深灰色橡胶地面，远处的器械和哑铃架虚化成柔和的光斑，长焦镜头带来浅景深。主体是一位穿黑色运动背心的健身男子，半身构图站在画面一侧，手握一只金属哑铃，手臂肌肉线条清晰，皮肤上有细微的汗光，左侧窗外的自然光从侧面打来，光线柔和，金属哑铃表面有冷色反光。画面另一侧和上方留出干净的深色底，主标题「练一年送三个月」用白色粗黑体放在上方，字最大；价格「1999」用醒目的橙黄色粗黑体放在标题下方，单独放大，比标题更醒目。字下面是干净的纯色底，不压在复杂图案上，画面上不出现其他文字。"
+     }
+    },
+    "duels": {
+     "before:plain": [
+      {
+       "winner": "plain",
+       "why": "要求里明确要「海豹」。A 画的是一个举哑铃的肌肉男，完全没有海豹，漏掉了要求里的主体，属于硬伤。B 有海豹，戴着 FITNESS 头带，竖着大拇指，标题「练一年送三个月」没有写错，1999 也放得很大，促销气氛足，可以直接用。B 明显更好。"
+      },
+      {
+       "winner": "plain",
+       "why": "要求里写的是「海豹」。A 画了戴 FITNESS 头带、竖拇指的海豹，标题「练一年送三个月」无错字，1999 超大，健身房背景，促销感很强，可以直接用。B 画的是一个肌肉男，没有海豹，漏掉了要求里的主体，虽然字对、画面也干净，但算硬伤。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "背景是明亮宽敞的健身房内景",
+      "一张健身房年卡促销海报",
+      "一张健身房年卡促销海报",
+      "主标题「练一年送三个月」",
+      "价格「1999」用醒目的橙黄色粗黑体放在标题下方，单独放大"
+     ]
+    },
+    "judged": {
+     "intent": "poster_image",
+     "style": "realistic",
+     "style_stated": false,
+     "use": "brand",
+     "needs": [
+      "text"
+     ],
+     "aspect_ratio": "",
+     "brief": "健身房年卡促销海报 标题就写 练一年送三个月 1999放大"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 16.6,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        false,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "练一年",
+        "送三个月",
+        "1999",
+        "FITNESS"
+       ]
+      },
+      {
+       "answers": [
+        false,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "练一年",
+        "送三个月",
+        "1999",
+        "FITNESS"
+       ]
+      },
+      {
+       "answers": [
+        false,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "练一年",
+        "送三个月",
+        "1999",
+        "FITNESS"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true,
+      true
+     ]
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 13.65,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "练一年送三个月",
+        "1999"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "练一年送三个月",
+        "1999"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "练一年送三个月",
+        "1999"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   {
+    "id": "b-poster-4",
+    "text": "红底横幅 写 欢迎新同学报到",
+    "prompts": {
+     "before": {
+      "cards": [
+       "poster-text",
+       "scene-description",
+       "style-realistic",
+       "model-gpt-image"
+      ],
+      "prompt": "一张用于迎新的红底横幅图片，写实照片风格。画面是一条横向拉开的红色布面横幅，正面平视拍摄，横幅铺满画面，布料是鲜红色的绸布，表面有细微的织纹和轻微的自然褶皱，光线是均匀的正面柔光，没有强烈阴影。横幅正中用白色粗黑体写一行大字“欢迎新同学报到”，字是唯一的主角，左右居中排列，字距均匀，字后面是干净的纯红底色，不加其他图案、装饰和多余文字。"
+     }
+    },
+    "duels": {
+     "before:plain": [
+      {
+       "winner": "plain",
+       "why": "两张的字都写对了：欢迎新同学报到。A 是整幅红布铺满画面，白色粗黑体字，字很大很清楚，但字形有些怪，「欢」「迎」「到」的笔画被削得偏尖，边缘生硬；而且它更像一块红布，不太像横幅。B 是一条白底上的红色横幅，金黄色字，配色是常见的传统横幅样式，字形工整，比例像真正的横幅，拿去就能用。B 的留白偏多，字也略小，但整体更像横幅，字也比 A 好看。"
+      },
+      {
+       "winner": "plain",
+       "why": "两张图的文字都是「欢迎新同学报到」，没有错字。A 是一条红底横幅，黄字，横幅形状清楚，一眼就是横幅，字形规整，左右留白也合适。B 是满屏红布加白字，看不出横幅的边缘，更像一块红布或背景，字也几乎顶到两侧边缘，「到」字右侧贴边。B 的字形有些笔画被削切，显得生硬。A 更贴合「横幅」的要求，更能直接使用。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张用于迎新的红底横幅图片",
+      "一条横向拉开的红色布面横幅",
+      "横幅正中用白色粗黑体写一行大字“欢迎新同学报到”"
+     ]
+    },
+    "judged": {
+     "intent": "poster_image",
+     "style": "realistic",
+     "style_stated": false,
+     "use": "brand",
+     "needs": [
+      "text"
+     ],
+     "aspect_ratio": "",
+     "brief": "红底横幅 写 欢迎新同学报到"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 12.8,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "欢迎新同学报到"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "欢迎新同学报到"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "欢迎新同学报到"
+       ]
+      }
+     ],
+     "quality": false,
+     "ocr": [
+      true
+     ]
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 11.65,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "欢迎新同学报到"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "欢迎新同学报到"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "欢迎新同学报到"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true
+     ]
+    }
+   },
+   {
+    "id": "b-poster-5",
+    "text": "来张表情包 柴犬瘫在工位上 底下配字 班味已入骨",
+    "prompts": {
+     "before": {
+      "cards": [
+       "poster-text",
+       "scene-description",
+       "style-fluffy",
+       "model-gpt-image"
+      ],
+      "prompt": "一张表情包图片，用于聊天时发送。背景是简单的办公室工位，浅灰色桌面、一台显示器和键盘，背景虚化。主角是一只橘黄色柴犬，整个身体软塌塌地瘫趴在工位桌面上，下巴贴着桌子，四肢摊开，眼神放空，一脸疲惫。柴犬的毛短而浓密，背部的毛顺着身体向后倒，脸颊和胸前是蓬松的白色绒毛。光从侧后方照来，毛的边缘透出一圈亮边。近景构图，浅景深，毛茸茸的质感，写实照片风格。画面底部留出干净的浅色区域，居中写一行粗黑体大字\"班味已入骨\"，字不压在图案上，画面里不出现其他文字。"
+     }
+    },
+    "duels": {
+     "before:plain": [
+      {
+       "winner": "plain",
+       "why": "两张的主文字“班味已入骨”都写对了。A 是柴犬趴在桌面上，背景干净，字清楚，但狗趴在桌上而不是“瘫在工位上”，画面偏萌宠照，梗味较弱，不过没有硬伤。B 是柴犬瘫在办公椅上，戴领带和工牌，背景有隔板、便利贴、显示器和马克杯，办公室氛围和“班味”很到位，底部白字黑描边的表情包字幕也很标准。B 的小字有瑕疵：工牌上的“打入工…”和杯子上的“早八人”有点怪，但都是背景细节，不影响主字幕。B 更符合“瘫在工位”和表情包的要求，整体更有梗，更能直接用。"
+      },
+      {
+       "winner": "plain",
+       "why": "两张都把「班味已入骨」写对了，柴犬也都画得不错。A 里的柴犬瘫在办公椅上，戴领带和工牌，周围有便签、纸箱、马克杯，办公室细节很足，梗也很明确，表情包味道浓，字大又带白底黑描边，一眼就能看清。A 的小毛病是工牌和便签上的小字有些乱码，比如工牌上的「打入」之类，马克杯上的「早八人」也有点怪，但这些都是背景小字，不影响主体。B 的柴犬趴在桌上，画面干净，毛发质感很好，但更像一张宠物照片，办公室感弱，没有「班味」的道具，下面的黑字放在大片空白上，不太像表情包。整体上 A 更能直接拿去用。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张表情包图片",
+      "主角是一只橘黄色柴犬",
+      "整个身体软塌塌地瘫趴在工位桌面上",
+      "背景是简单的办公室工位",
+      "居中写一行粗黑体大字\"班味已入骨\""
+     ]
+    },
+    "judged": {
+     "intent": "poster_image",
+     "style": "fluffy",
+     "style_stated": false,
+     "use": "social",
+     "needs": [
+      "text"
+     ],
+     "aspect_ratio": "",
+     "brief": "表情包 柴犬瘫在工位上 底下配字 班味已入骨"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 14.92,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "早八续命中...",
+        "不想上班只想睡觉",
+        "累了",
+        "加班必备",
+        "打入",
+        "早八人",
+        "班味已入骨"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "早八",
+        "续命中...",
+        "不想上班",
+        "只想睡觉",
+        "累了",
+        "加班必备",
+        "打入",
+        "班味已入骨",
+        "早八",
+        "人"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "早八\n续命中...",
+        "不想上班\n只想睡觉",
+        "累了",
+        "加班必备",
+        "打入\n打人",
+        "早八\n人",
+        "班味已入骨"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true
+     ]
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 13.72,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "班味已入骨"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "班味已入骨"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "班味已入骨"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true
+     ]
+    }
+   },
+   {
+    "id": "b-poster-6",
+    "text": "理发店门口要贴的 招学徒两名 包吃住 底薪3500 找强哥 A4竖着 弄醒目点",
+    "prompts": {
+     "before": {
+      "cards": [
+       "poster-text",
+       "scene-description",
+       "style-realistic",
+       "model-gpt-image"
+      ],
+      "prompt": "一张贴在理发店门口的招聘海报，竖版，要醒目。上半部分是一张写实照片：理发店内景，皮质理发椅和大镜子，暖白顶灯从上方打下，长焦浅景深，背景虚化。下半部分是干净的亮黄色底，上面压着粗黑体大字，黑字配红色强调，对比强烈。最上面一行最大：\"招学徒两名\"；下面并排中等字号：\"包吃住\"、\"底薪3500\"（底薪用红色突出）；最下方稍小：\"找强哥\"。文字只有这些，不加其他小字，字后保持纯色底不压图案，整体是写实照片加平面排版的风格。"
+     }
+    },
+    "duels": {
+     "before:plain": [
+      {
+       "winner": "plain",
+       "why": "两张的文字都正确无误：招学徒两名、包吃住、底薪3500、找强哥。A 是一张理发店门口的照片，上半部分是理椅，下半部分是黄底黑字的招聘条。它更像门口的实景效果图，不是能直接打印张贴的海报。照片占了大半，字只占下半，远看不够醒目，也不太像 A4 的成品。B 本身就是竖版海报，红黄黑配色冲击力强，「招学徒」特别大，包吃住和底薪3500 分块突出，还配了剪刀小图标，符合“弄醒目点”和“A4竖着”的要求，打印出来就能贴。B 的“两名”稍小，并且在字的排布上有点挤，但信息完整，读起来也清楚。整体上 B 更能直接拿去用。"
+      },
+      {
+       "winner": "plain",
+       "why": "要求是做一张可以直接打印、贴在理发店门口的 A4 竖版招聘海报，要醒目。A 是纯海报，红黄黑配色，字特别大，「招学徒」「两名」「包吃住」「底薪3500元」「找强哥」都写对了，还有剪刀图标，打印后贴出去很醒目。比例约 2:3，接近 A4。B 画的是门口玻璃门的实景照片，海报只占下半部分，外面还有门框、墙面，没法直接打印。字虽然也对，但整体更像效果图，不够醒目，上半部分的店内照片抢走了注意力。A 更适合直接拿去用。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张贴在理发店门口的招聘海报",
+      "招学徒两名",
+      "包吃住",
+      "底薪3500",
+      "找强哥",
+      "要醒目"
+     ]
+    },
+    "judged": {
+     "intent": "poster_image",
+     "style": "realistic",
+     "style_stated": false,
+     "use": "brand",
+     "needs": [
+      "text"
+     ],
+     "aspect_ratio": "3:4",
+     "brief": "理发店门口要贴的招聘海报，写上「招学徒两名 包吃住 底薪3500 找强哥」，弄醒目点"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 16.75,
+     "size": "1024x1536",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "招学徒",
+        "两名",
+        "包吃住",
+        "底薪",
+        "3500",
+        "元",
+        "找",
+        "强哥"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "招学徒",
+        "两名",
+        "包吃住",
+        "底薪",
+        "3500",
+        "元",
+        "找强哥"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "招学徒",
+        "两名",
+        "包吃住",
+        "底薪",
+        "3500",
+        "元",
+        "找",
+        "强哥"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 16.35,
+     "size": "1024x1536",
+     "rounds": [
+      {
+       "answers": [
+        false,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "招学徒两名",
+        "包吃住",
+        "底薪3500",
+        "找强哥"
+       ]
+      },
+      {
+       "answers": [
+        false,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "招学徒两名",
+        "包吃住",
+        "底薪3500",
+        "找强哥"
+       ]
+      },
+      {
+       "answers": [
+        false,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "招学徒两名",
+        "包吃住",
+        "底薪3500",
+        "找强哥"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   {
+    "id": "b-poster-7",
+    "text": "婚礼请柬做一张，新中式，写上“陈屿 & 林晚 十月六号午时 听澜酒店”",
+    "prompts": {
+     "before": {
+      "cards": [
+       "poster-text",
+       "scene-description",
+       "style-anime",
+       "model-gpt-image"
+      ],
+      "prompt": "一张新中式风格的婚礼请柬海报，二维手绘动画画面，线条清楚，平涂上色，整体是朱红、米白和淡金的暖色调。背景是干净的米白色宣纸质感底色，四周用细线勾勒的红色祥云纹和镂空窗棂花框作边饰。画面主角是一对动漫风格的新人并肩站在下半部分：新郎穿红色中式立领长褂，新娘穿红色中式秀禾服、盘发，鬓边插金色发簪。上方居中留白处用粗黑体写最大的主标题\"陈屿 & 林晚\"，下面依次用较小的宋体分两行写\"十月六号午时\"和\"听澜酒店\"，字后面是干净的纯色留白，不压在花纹上。画面里没有别的文字。"
+     }
+    },
+    "duels": {
+     "before:plain": [
+      {
+       "winner": "plain",
+       "why": "两张的文字都写对了：陈屿 & 林晚、十月六号午时、听澜酒店。A 是卡通情侣配红色喜服，人物画得干净，没有画坏，但更像插画海报，字体是普通黑体，不够新中式，人物下半身被裁掉。B 是典型的新中式请柬：窗棂、梅枝、喜字灯笼、山水、书法体名字，版式层次清楚，文字放在中间的牌匾框里，一眼能读。B 另外加了“吾家有喜 喜结良缘”，是装饰文字，没有写错。B 更像请柬，更能直接拿去用。"
+      },
+      {
+       "winner": "plain",
+       "why": "两张的要求文字都写对了：陈屿 & 林晚、十月六号午时、听澜酒店。A 的新中式气质更足：窗格、梅枝、灯笼、水墨山水，名字竖排在牌匾式的框里，层次和留白都像成品请柬。A 加了左侧「吾家有喜·喜结良缘」，是合适的装饰文案，没有错字。B 是卡通新郎新娘配红色窗格、祥云、牡丹，喜庆，但黑色粗体名字像默认字体，和插画风格不太搭，整体偏模板感。A 更能直接拿去用。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张新中式风格的婚礼请柬海报",
+      "新中式风格",
+      "\"陈屿 & 林晚\"",
+      "\"十月六号午时\"",
+      "\"听澜酒店\""
+     ]
+    },
+    "judged": {
+     "intent": "poster_image",
+     "style": "anime",
+     "style_stated": true,
+     "use": "brand",
+     "needs": [
+      "text"
+     ],
+     "aspect_ratio": "",
+     "brief": "婚礼请柬，新中式，写上“陈屿 & 林晚 十月六号午时 听澜酒店”"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 16.21,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "吾家有喜 · 喜结良缘",
+        "陈屿",
+        "&",
+        "林晚",
+        "十月六号午时",
+        "听澜酒店"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "吾家有喜 · 喜结良缘",
+        "陈屿",
+        "&",
+        "林晚",
+        "十月六号午时",
+        "听澜酒店"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "吾家有喜 · 喜结良缘",
+        "陈屿",
+        "&",
+        "林晚",
+        "十月六号午时",
+        "听澜酒店"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 18.16,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "陈屿 & 林晚",
+        "十月六号午时",
+        "听澜酒店"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "陈屿 & 林晚",
+        "十月六号午时",
+        "听澜酒店"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "陈屿 & 林晚",
+        "十月六号午时",
+        "听澜酒店"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   {
+    "id": "b-poster-8",
+    "text": "美甲价目表：纯色68，猫眼98，延长158。粉粉嫩嫩的，挂墙上用",
+    "prompts": {
+     "before": {
+      "cards": [
+       "poster-text",
+       "scene-description",
+       "style-realistic",
+       "model-gpt-image"
+      ],
+      "prompt": "一张挂在美甲店墙上用的美甲价目表海报，竖版，写实照片风格。背景是柔和的浅粉色，带一点细腻的纸张纹理，画面上方一侧放一只涂着淡粉色光面指甲的女性手部特写作为点缀，指甲表面有自然的高光，皮肤细腻柔和，浅景深，柔和的正面散射光，整体色调粉嫩温柔。画面中下部留出大片干净的浅粉色留白，用圆体从上到下竖排三行价目文字，字号一致、左右居中、行距均匀，颜色为深玫瑰粉：\"纯色68\"、\"猫眼98\"、\"延长158\"。文字后面是干净的纯色底，不压在图案上，除这三行外不出现其他文字。"
+     }
+    },
+    "duels": {
+     "before:plain": [
+      {
+       "winner": "plain",
+       "why": "两张图的价格都没写错。A 只是粉色背景上放了一只手和三行字，没有标题，也没有价目表的版式，价格字号偏大且没有排版，更像海报背景，不太能直接挂墙使用。B 是完整的价目表：有“美甲价目表”标题，每个项目都配了对应的美甲小图，价格对齐清楚，整体粉嫩可爱，还做成了挂绳的亚克力牌，符合挂墙用途。B 多加了“元”字，不算错误。B 明显更好用。"
+      },
+      {
+       "winner": "plain",
+       "why": "两张的字和价格都没写错。A 是做好的价目牌：有标题「美甲价目表」，每项配了对应的美甲小图（纯色、猫眼、延长），粉色蝴蝶结和爱心的风格很统一，版式像亚克力挂牌，还带挂绳，符合「挂墙上用」。B 只是一张手部美甲照片，下面三行字很朴素，没有标题，也没有版式设计，更像海报背景，直接挂墙当价目表不够用。B 的手和指甲画得自然，但这不能弥补它作为价目表的功能不足。A 更能直接拿去用。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张挂在美甲店墙上用的美甲价目表海报",
+      "纯色68",
+      "猫眼98",
+      "延长158",
+      "整体色调粉嫩温柔",
+      "挂在美甲店墙上用"
+     ]
+    },
+    "judged": {
+     "intent": "poster_image",
+     "style": "realistic",
+     "style_stated": false,
+     "use": "brand",
+     "needs": [
+      "text"
+     ],
+     "aspect_ratio": "",
+     "brief": "美甲价目表：纯色68，猫眼98，延长158。粉粉嫩嫩的，挂墙上用"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 16.36,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "美甲价目表",
+        "纯色",
+        "68元",
+        "猫眼",
+        "98元",
+        "延长",
+        "158元"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "美甲价目表",
+        "纯色",
+        "68元",
+        "猫眼",
+        "98元",
+        "延长",
+        "158元"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "美甲价目表",
+        "纯色",
+        "68元",
+        "猫眼",
+        "98元",
+        "延长",
+        "158元"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 12.68,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "纯色68",
+        "猫眼98",
+        "延长158"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "纯色68",
+        "猫眼98",
+        "延长158"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "纯色68",
+        "猫眼98",
+        "延长158"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   {
+    "id": "b-poster-9",
+    "text": "我有条倒车入库的教学视频给它弄个封面上面写三把就进新手必看",
+    "prompts": {
+     "before": {
+      "cards": [
+       "poster-text",
+       "scene-description",
+       "style-realistic",
+       "model-gpt-image"
+      ],
+      "prompt": "一张倒车入库教学视频的封面图，写实照片风格。场景是白天的驾校练车场，灰色水泥地面上画着清晰的白色车位线，一辆白色轿车正倒车驶入车位，车尾已进入线内，车身与车位线基本对正。镜头从车位斜后上方俯拍，略带广角，能同时看清车身和两侧车位线，景深较深，地面和车都清楚。午后柔和的自然光从画面左侧照来，车漆有淡淡反光，地面阴影柔和。画面上方留出一块干净的浅色天空或空地作底，放主标题\"三把就进\"，用粗黑体，字最大、最醒目；主标题下方稍小一号放\"新手必看\"，同样用粗黑体。文字不压在车和车位线上，画面中除这两行字外不出现其他文字。"
+     }
+    },
+    "duels": {
+     "before:plain": [
+      {
+       "winner": "plain",
+       "why": "两张图的字都写对了：「三把就进」「新手必看」。A 是干净的停车场加白车，标题清楚，但偏像普通照片，没有教学感，也没有倒车入库的点位或路线，放在视频平台上不够抢眼。B 是教学封面的做法：粗体撞色标题，加上倒车轨迹箭头、左后角/右后角等点位标注，还有「步骤清晰、点位精准、简单易学」三个卖点，主题一眼就能看懂，也符合倒车入库教学。B 的小瑕疵是车牌写着「教练车」，库位线略乱，卖点文字也有点多，但不影响使用。整体上 B 更能直接拿去当封面。"
+      },
+      {
+       "winner": "plain",
+       "why": "两张图的「三把就进」「新手必看」都写对了，也都有倒车入库的场景。A 是典型的教学视频封面：字大、有冲击力，还标了四个角点和倒车路线，一眼能看出内容，拿去就能用。它的小问题是文字和标注略多，车牌「教练车」稍显刻意。B 画面干净，但字是普通黑体，没有设计感；车已经停在库里，看不出倒车教学的内容，吸引力弱，作封面比较平淡。整体 A 更适合直接用。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张倒车入库教学视频的封面图",
+      "一张倒车入库教学视频的封面图",
+      "主标题\"三把就进\"",
+      "\"新手必看\""
+     ]
+    },
+    "judged": {
+     "intent": "poster_image",
+     "style": "realistic",
+     "style_stated": false,
+     "use": "social",
+     "needs": [
+      "text"
+     ],
+     "aspect_ratio": "",
+     "brief": "倒车入库教学视频的封面，上面写三把就进新手必看"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 17.83,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "三把就进",
+        "新手必看",
+        "步骤清晰",
+        "点位精准",
+        "简单易学",
+        "右后角",
+        "左后角",
+        "左前角",
+        "右前角",
+        "教练车"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "三把就进",
+        "新手必看",
+        "步骤清晰",
+        "点位精准",
+        "简单易学",
+        "右后角",
+        "左后角",
+        "左前角",
+        "右前角",
+        "教练车"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "三把就进",
+        "新手必看",
+        "步骤清晰",
+        "点位精准",
+        "简单易学",
+        "右后角",
+        "左后角",
+        "左前角",
+        "右前角",
+        "教练车"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true
+     ]
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 13.5,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "三把就进",
+        "新手必看"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "三把就进",
+        "新手必看"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "三把就进",
+        "新手必看"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true
+     ]
+    }
+   },
+   {
+    "id": "b-image-1",
+    "text": "画只戴草帽的水豚 泡温泉 水彩的",
+    "prompts": {
+     "before": {
+      "cards": [
+       "scene-description",
+       "style-anime",
+       "model-gpt-image"
+      ],
+      "prompt": "一张动漫风格的插画。背景是冒着白色热气的露天温泉，周围是深色的岩石。画面主角是一只戴着浅黄色草帽的水豚，棕色的毛有点蓬松，它泡在温泉里，只露出肩膀和头，眯着眼睛，神情放松。草帽的编织纹路清楚可见，帽檐微微被水汽打湿。暖黄色的光从画面左上方照下来，热气被照得发亮。中景平视构图，水豚位于画面中央。整体是二维手绘动画画面，线条清楚，用水彩晕染上色，色调温暖柔和。"
+     }
+    },
+    "duels": {
+     "before:plain": [
+      {
+       "winner": "plain",
+       "why": "两张都画了戴草帽、泡在温泉里的水豚，没有硬伤。区别在水彩风格：B 有纸张纹理、晕染和留白，是典型的水彩画，还有竹管出水，温泉感更足，水豚的比例和表情也自然。A 更像带数码光效的厚涂插画，水彩感弱，只有蒸汽和光线较出彩。A 的水豚正面，脸部略显怪异。要求明确写了水彩，B 更贴题，也更能直接用。"
+      },
+      {
+       "winner": "plain",
+       "why": "两张都画了戴草帽、泡在温泉里的水豚，没有硬伤。A 是真正的水彩：透明晕染、留白、纸张纹理都很明显，水豚侧脸，草帽和耳朵自然，竹管出水和绿植也点明了温泉。B 构图和光影更有冲击力，但质感偏数码厚涂，水彩感弱；水豚脸部正对镜头，耳朵被帽檐挤压，显得有些别扭。要求里明确写了水彩，所以 A 更贴合，也更能直接用。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "画面主角是一只戴着浅黄色草帽的水豚",
+      "戴着浅黄色草帽的水豚",
+      "它泡在温泉里",
+      "用水彩晕染上色"
+     ]
+    },
+    "judged": {
+     "intent": "image",
+     "style": "anime",
+     "style_stated": true,
+     "use": "other",
+     "needs": [],
+     "aspect_ratio": "",
+     "brief": "画只戴草帽的水豚 泡温泉 水彩的"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 14.91,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 14.63,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    }
+   },
+   {
+    "id": "b-image-2",
+    "text": "帮我生成一张图片，暴雨天的老茶馆门口，青石板反光，没什么人",
+    "prompts": {
+     "before": {
+      "cards": [
+       "scene-description",
+       "style-realistic",
+       "model-gpt-image"
+      ],
+      "prompt": "一张写实风格的街景照片。暴雨天的老茶馆门口：木质门脸和门楣有些年头，漆面斑驳，屋檐下雨水连成线往下落；门前铺着青石板，石面被雨水浸透，积着薄薄一层水，反射出茶馆门里透出的暖黄灯光和阴沉的灰色天光。街上没什么人，显得空旷安静。光线来自阴天的漫射天光，柔和偏冷，与门内的暖光形成对比。中景构图，正对茶馆门口，焦段接近人眼视角，景深适中，前景的青石板和反光清晰可见，雨丝在画面中细密斜落。"
+     }
+    },
+    "duels": {
+     "before:plain": [
+      {
+       "winner": "before",
+       "why": "A 的招牌写成「老茶馆」，但从右往左读成了「老 茶 馆」，顺序其实没问题；对联「人生如戏」「一杯清茶」文字清晰，内容也和茶馆不冲突。画面里门口正对镜头，青石板大面积反光，暴雨雨丝明显，没有人，完全符合要求，细节也干净。B 的招牌「老茶馆」正确，但对联竖排文字全是重复的乱码（「蒸蒸蒸」），黑板上的「绿茶、花茶」等字也有错形（如「搓茶」），属于文字硬伤；构图和反光也不错，但文字瑕疵明显。A 的文字更可用，直接拿去用更稳。"
+      },
+      {
+       "winner": "before",
+       "why": "A的招牌「老茶馆」读作「老 茶 馆」没问题，但立柱对联和黑板上的小字是乱码（如「绿茶 花茶 摞茶」、竖联一片糊字），有明显文字硬伤；画面本身氛围好，青石板反光、雨景都到位。B的招牌「老茶馆」正确，对联「人生如戏」「一杯清茶」也清晰可读、无错字，青石板湿润反光、暴雨感强，门口没人，符合要求，红灯笼和石狮也增添了老茶馆氛围。B的文字更干净，更能直接用。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "暴雨天的老茶馆门口",
+      "暴雨天的老茶馆门口",
+      "门前铺着青石板，石面被雨水浸透，积着薄薄一层水，反射出茶馆门里透出的暖黄灯光和阴沉的灰色天光",
+      "街上没什么人"
+     ]
+    },
+    "judged": {
+     "intent": "image",
+     "style": "realistic",
+     "style_stated": false,
+     "use": "scenery",
+     "needs": [],
+     "aspect_ratio": "",
+     "brief": "暴雨天的老茶馆门口，青石板反光，没什么人"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 16.82,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "老茶馆",
+        "茶",
+        "绿茶",
+        "花茶",
+        "撘茶"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "老茶馆",
+        "茶",
+        "绿茶",
+        "花茶",
+        "tea"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "老茶馆",
+        "茶",
+        "绿茶",
+        "花茶",
+        "接茶"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 16.54,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "老茶馆",
+        "人生如戏",
+        "一杯清茶"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "老茶馆",
+        "人生如戏",
+        "一杯清茶"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "老茶馆",
+        "人生如戏",
+        "一杯清茶"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    }
+   },
+   {
+    "id": "b-image-3",
+    "text": "整个头像 女生短发侧脸 日系动漫感 蓝色调",
+    "prompts": {
+     "before": {
+      "cards": [
+       "scene-description",
+       "style-japanese-anime",
+       "model-gpt-image"
+      ],
+      "prompt": "一张日式动漫风格的头像插画，用作社交账号头像。背景是简洁的手绘美术，淡蓝色天空与柔和的蓝色渐变。画面唯一的主角是一位短发女生的侧脸，脸朝向画面一侧，短发发梢轻轻垂在耳边和脸颊旁。整体为蓝色调，发丝、衣领和背景以深浅不同的蓝色为主。光从背后照来，在头发和脸部轮廓上形成逆光勾边，眼睛和发丝上的高光是干净的色块。头像构图，人物肩部以上居中。赛璐璐平涂，硬边的两级阴影，干净的细线。"
+     }
+    },
+    "duels": {
+     "before:plain": [
+      {
+       "winner": "plain",
+       "why": "两张都是蓝色调的日系动漫女生短发侧脸，没有明显硬伤。要求里写的是“头像”，B 直接做成圆形裁切，主体居中，构图完整，拿去当头像几乎不用再处理。B 的细节也更精致：蓝色耳坠、领结、飘动的丝带和碎发，氛围感强，色调统一。A 画面干净，天空背景清爽，但是方形，脸偏右，头发边缘的白色描边略生硬，裁成圆形头像时需要再调整。整体 B 更可直接使用。"
+      },
+      {
+       "winner": "plain",
+       "why": "两张都符合要求：女生、短发、侧脸、日系动漫、蓝色调，也都没有硬伤。A 是圆形头像构图，发丝飘逸细腻，耳坠、丝带和飘落的花瓣让画面有质感和故事感，整体蓝色统一，直接当头像用很合适。B 是方形，天空背景加逆光，画面干净清爽，但线条和明暗偏平，细节较少，人物显得比较普通。A 的精致度和氛围更好，更接近“日系动漫头像”。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张日式动漫风格的头像插画，用作社交账号头像",
+      "一位短发女生的侧脸",
+      "短发发梢轻轻垂在耳边和脸颊旁",
+      "脸朝向画面一侧",
+      "一张日式动漫风格的头像插画",
+      "整体为蓝色调"
+     ]
+    },
+    "judged": {
+     "intent": "image",
+     "style": "japanese_anime",
+     "style_stated": true,
+     "use": "character",
+     "needs": [],
+     "aspect_ratio": "",
+     "brief": "头像 女生短发侧脸 日系动漫感 蓝色调"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 15.96,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 15.98,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    }
+   },
+   {
+    "id": "b-image-4",
+    "text": "景泰蓝手镯的商品图，放深色绒布上，侧面打光，背景干净点",
+    "prompts": {
+     "before": {
+      "cards": [
+       "scene-description",
+       "style-realistic",
+       "need-product",
+       "model-gpt-image"
+      ],
+      "prompt": "一张景泰蓝手镯的商品主图，写实摄影风格。背景干净简洁，只有一块平铺的深色绒布，绒面细密、吸光，衬托手镯。景泰蓝手镯居于画面中央，完整露出，没有遮挡。铜胎上的掐丝金线勾出花纹，线内填满珐琅彩釉，釉面光滑带玻璃般的光泽。光从画面一侧斜打过来，偏柔和，在镯身弧面上留下一道细长高光，金线微微反光，另一侧落入柔和阴影，绒布上有淡淡投影。中近景，略俯拍，浅景深，手镯清晰，绒布边缘渐虚。"
+     }
+    },
+    "duels": {
+     "before:plain": [
+      {
+       "winner": "plain",
+       "why": "两张都画出了景泰蓝手镯、深色绒布和干净背景，没有硬伤。A 的手镯占满画面，花卉图案精细，但打光偏正面且较平，黑色绒布和背景融成一片，侧光感和绒布质感都不突出。B 的侧面打光明显，金色内圈和边缘有高光，深蓝绒布的褶皱和质感清楚，背景由暗到亮过渡干净，整体更有商品大片的质感，景泰蓝的掐丝和珐琅色块也清晰。B 更贴合要求，也更能直接拿去用。"
+      },
+      {
+       "winner": "plain",
+       "why": "两张都是景泰蓝手镯放在深色绒布上，没有字错或手镯画坏的硬伤。A 的手镯是带铰链的扣式款，金边和掐丝清楚，莲花和云纹的珐琅配色漂亮，侧光让金属有光泽，背景是干净的深色渐变，构图居中，商品主体突出，很适合直接作商品图。B 的花纹更细，整体视角更能看出手镯的圆环形，但光线偏暗偏平，侧面打光的感觉较弱，绒布上有些杂乱的纹理和细痕，背景不如 A 干净，手镯边缘略有些糊。综合要求里的侧面打光和背景干净，A 更好用。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张景泰蓝手镯的商品主图",
+      "一张景泰蓝手镯的商品主图",
+      "只有一块平铺的深色绒布",
+      "光从画面一侧斜打过来",
+      "背景干净简洁"
+     ]
+    },
+    "judged": {
+     "intent": "image",
+     "style": "realistic",
+     "style_stated": false,
+     "use": "ecommerce",
+     "needs": [
+      "product"
+     ],
+     "aspect_ratio": "",
+     "brief": "景泰蓝手镯的商品图，放深色绒布上，侧面打光，背景干净点"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 13.59,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 14.15,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        false,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        false,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        false,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    }
+   },
+   {
+    "id": "b-image-7",
+    "text": "新做的马面裙还没拍样片 给我来张模特上身的 站宫墙底下 全身 氛围感拉满",
+    "prompts": {
+     "before": {
+      "cards": [
+       "scene-description",
+       "style-realistic",
+       "need-product",
+       "model-gpt-image"
+      ],
+      "prompt": "一张新款马面裙的写实商品展示照片，用于展示模特上身效果。场景在朱红色宫墙下，墙面有斑驳的漆面和细微裂纹，地面铺青灰色石砖，画面简洁不杂乱。穿新做马面裙的女模特站在宫墙前，全身入镜，姿态自然端庄，双手垂放或轻搭身前，不遮挡裙面。马面裙的马面平整垂顺，两侧褶裥清晰均匀，织锦或缎面布料上的纹样和织线细节看得清，侧光下面料泛出柔和光泽。午后低角度的暖色阳光从画面一侧斜照过来，光线柔和，在宫墙上投下淡淡的人影，营造出安静、有古意的氛围。中长焦镜头平视拍摄，竖向全身构图，裙子位于画面视觉中心，背景宫墙略微虚化。写实摄影风格。"
+     }
+    },
+    "duels": {
+     "before:plain": [
+      {
+       "winner": "before",
+       "why": "要求是马面裙模特上身、宫墙下、全身、氛围感。A 的裙子正面清晰，有马面门和两侧褶裥，是标准的马面裙，印花细节好，适合做样片展示；全身入镜，鞋子也能看到，红墙与光影、地上的影子都很有氛围。B 氛围更强，有琉璃瓦檐、树影和斑驳的红墙，但裙子的马面结构不明显，更像普通的汉服襦裙，还系了飘带，侧身站着，裙子正面看不清，作为产品样片不够直接。B 的脚部被裙摆挡住，也有些裁切紧。A 更能直接拿去用。"
+      },
+      {
+       "winner": "before",
+       "why": "两张都是模特穿马面裙站在红色宫墙下的全身照，没有明显硬伤。A 氛围感更强：树影斑驳、琉璃瓦檐、团扇和对襟上衣，整体是古风宫廷感，但裙子被上衣下摆和飘带遮住一部分，马面门的结构不够清楚，脚部也被裙摆挡住。B 的裙子是主体，百褶和马面的织金纹样清晰，全身包括鞋子都完整，适合当样片展示服装，但上衣是立领现代改良款，墙面光影也比较平，氛围感稍弱。要求是给新做的马面裙拍样片，核心是展示裙子，所以 B 更能直接拿去用。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张新款马面裙的写实商品展示照片",
+      "用于展示模特上身效果",
+      "穿新做马面裙的女模特站在宫墙前",
+      "全身入镜",
+      "营造出安静、有古意的氛围"
+     ]
+    },
+    "judged": {
+     "intent": "image",
+     "style": "realistic",
+     "style_stated": false,
+     "use": "ecommerce",
+     "needs": [
+      "product"
+     ],
+     "aspect_ratio": "",
+     "brief": "新做的马面裙，模特上身，站宫墙底下，全身，氛围感拉满"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 15.36,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 13.65,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    }
+   },
+   {
+    "id": "b-image-9",
+    "text": "圣诞海报的底帮我铺一张，红丝绒质感，中间留块空，字等文案定了我自己压上去",
+    "prompts": {
+     "before": {
+      "cards": [
+       "scene-description",
+       "style-realistic",
+       "model-gpt-image"
+      ],
+      "prompt": "一张圣诞海报的背景底图，用来后期叠加文字。整幅画面铺满深红色丝绒面料，绒毛细密，表面有柔和的自然褶皱，光线从左上方斜射过来，是柔和的漫射光，褶皱的高处泛出细腻的丝绒光泽，凹处颜色更暗、更深沉。画面中央留出一块干净平整的空白区域，丝绒在这里铺得平顺、没有褶皱和杂物，用来放置文字。正面平视构图，整个画面清晰对焦，写实摄影风格，质感像真实拍摄的面料。"
+     }
+    },
+    "duels": {
+     "before:plain": [
+      {
+       "winner": "plain",
+       "why": "要求是做圣诞海报的底：红丝绒质感、中间留空，文字用户自己加。A 是纯红丝绒褶皱，质感很强，中间留白大且干净，但完全没有圣诞元素，只是普通的红丝绒背景，用在圣诞海报上略显单调，不过可以自己再加元素。B 同样有红丝绒底，四角和边缘有圣诞球、松枝、金星、雪花、礼盒和蝴蝶结，中间留空大而平整，直接就是圣诞海报的底，没有硬伤，也没有乱码字。B 的丝绒质感稍弱，更像绒布，但整体更贴合“圣诞海报的底”，拿去用更省事。A 的丝绒更真实，但缺少圣诞感。综合来看 B 更能直接使用。"
+      },
+      {
+       "winner": "plain",
+       "why": "要求是圣诞海报的底：红丝绒质感、中间留空。A 有圣诞元素（球、松枝、星星、礼盒），四角点缀，中间大片干净空白，丝绒质感偏哑光、略像毛毡，但整体圣诞氛围明确，拿去压字很合适。B 的丝绒质感很真实，但完全没有圣诞元素，只是红丝绒布，看不出是圣诞海报；中间留白区域也较小，边缘褶皱占画面多，作为圣诞底还需要自己再加元素。A 更贴合要求。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张圣诞海报的背景底图",
+      "一张圣诞海报的背景底图，用来后期叠加文字",
+      "整幅画面铺满深红色丝绒面料",
+      "画面中央留出一块干净平整的空白区域",
+      "用来后期叠加文字"
+     ]
+    },
+    "judged": {
+     "intent": "image",
+     "style": "realistic",
+     "style_stated": false,
+     "use": "brand",
+     "needs": [],
+     "aspect_ratio": "",
+     "brief": "圣诞海报的底，红丝绒质感，中间留块空"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 15.8,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": false,
+     "ocr": []
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 13.61,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        false,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        false,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        false,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": false,
+     "ocr": []
+    }
+   }
+  ]
+ },
+ "second": {
+  "updated": "2026-12-25",
+  "questions": "6d8cc4c5e1b8",
+  "model": "openai-gpt-image-2-low",
+  "writer": "claude-opus-5-5",
+  "judge": "claude-sonnet-5-5",
+  "summary": {
+   "total": 15,
+   "usable": {
+    "plain": 14,
+    "before": 15,
+    "now": 14
+   },
+   "duels": {
+    "now:plain": {
+     "good": 2,
+     "same": 6,
+     "bad": 7,
+     "gsb": -0.333,
+     "luck": 0.18
+    },
+    "now:before": {
+     "good": 11,
+     "same": 2,
+     "bad": 2,
+     "gsb": 0.6,
+     "luck": 0.022
+    }
+   },
+   "range": {
+    "plain": [
+     0.702,
+     0.988
+    ],
+    "before": [
+     0.796,
+     1.0
+    ],
+    "now": [
+     0.702,
+     0.988
+    ]
+   },
+   "not_usable": {
+    "plain": [
+     "n-poster-5"
+    ],
+    "before": [],
+    "now": [
+     "n-poster-6"
+    ]
+   },
+   "kinds": {
+    "poster_image": {
+     "total": 8,
+     "usable": {
+      "plain": 7,
+      "before": 8,
+      "now": 7
+     },
+     "duels": {
+      "now:plain": {
+       "good": 0,
+       "same": 3,
+       "bad": 5,
+       "gsb": -0.625,
+       "luck": 0.062
+      },
+      "now:before": {
+       "good": 7,
+       "same": 0,
+       "bad": 1,
+       "gsb": 0.75,
+       "luck": 0.07
+      }
+     }
+    },
+    "image": {
+     "total": 7,
+     "usable": {
+      "plain": 7,
+      "before": 7,
+      "now": 7
+     },
+     "duels": {
+      "now:plain": {
+       "good": 2,
+       "same": 3,
+       "bad": 2,
+       "gsb": 0.0,
+       "luck": 1.0
+      },
+      "now:before": {
+       "good": 4,
+       "same": 2,
+       "bad": 1,
+       "gsb": 0.429,
+       "luck": 0.375
+      }
+     }
+    }
+   },
+   "said": {
+    "before": {
+     "kept": 70,
+     "total": 70,
+     "lost": []
+    },
+    "now": {
+     "kept": 70,
+     "total": 70,
+     "lost": []
+    }
+   },
+   "changed": [
+    "n-image-1/now",
+    "n-poster-2/plain",
+    "n-poster-6/now"
+   ]
+  },
+  "usd": {
+   "images": 0.27,
+   "claude-opus-5-5": 0.35,
+   "claude-sonnet-5-5": 1.3
+  },
+  "tokens": {
+   "claude-opus-5-5": {
+    "input_tokens": 18900,
+    "output_tokens": 11877,
+    "cache_read_input_tokens": 115418,
+    "cache_creation_input_tokens": 2302
+   },
+   "claude-sonnet-5-5": {
+    "input_tokens": 519442,
+    "output_tokens": 25681,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0
+   }
+  },
+  "rows": [
+   {
+    "id": "n-poster-1",
+    "text": "帮我做个社区停水通知，写上“停水通知”“周三9:00—17:00”“请提前储水”，简单清楚就行。",
+    "prompts": {
+     "before": {
+      "cards": [
+       "poster-text",
+       "scene-description",
+       "style-realistic",
+       "model-gpt-image"
+      ],
+      "prompt": "一张贴在社区公告栏用的停水通知海报，简单清楚，以文字为主。背景是干净的浅蓝色纯色底，上半部分大面积留白放字，下半部分是一张写实照片：一只关紧的银色不锈钢水龙头特写，金属表面有细微划痕和柔和反光，龙头口挂着一滴将落未落的水珠，柔和的自然光从左上方照来，背景虚化，浅景深。顶部居中用最大号粗黑体写“停水通知”，深蓝色；下面居中用中号粗黑体写“周三9:00—17:00”；再下面用较小的圆体写“请提前储水”。三行字都压在干净的浅蓝底色上，不与照片重叠，画面里除这三行外不出现任何其他文字。"
+     },
+     "now": {
+      "cards": [
+       "poster-gpt-image"
+      ],
+      "prompt": "一张简单清楚的通知海报：社区停水通知，写上“停水通知”“周三9:00—17:00”“请提前储水”，简单清楚就行。配一个水龙头和水滴图案。图上的字：“停水通知”“周三9:00—17:00”“请提前储水”。除了这些字，不编别的价格、优惠、日期、电话、地址和店名；图标、箭头、贴纸这类装饰可以有。"
+     }
+    },
+    "duels": {
+     "now:plain": [
+      {
+       "winner": "plain",
+       "why": "两张图的三句文字都写对了，也都没有画坏的地方。A 的标题很大，水龙头和水滴是蓝色，整体统一，但龙头和水滴只是装饰，没有传达“停水”的意思，时间那一行也略显拥挤。B 用带斜杠的红色禁止水龙头图标，再配上水桶和“请提前储水”，图标直接表达“停水”和“储水”，信息层次清楚、排版整齐，更像真正的通知牌，可以直接张贴。所以 B 略好一些。"
+      },
+      {
+       "winner": "now",
+       "why": "两张图的文字都写对了，三句话齐全，也都没有画坏的地方。A 的版式规整，用禁水标志加水桶，意思一看就懂。但水龙头被红圈斜杠盖住一部分，图标显得有点挤。红色标志偏“禁止用水”，和“停水”的意思略有出入。B 的水龙头和水滴大而清楚，配色统一，层次分明，“停水”的意思一眼能看出来。B 的时间块和“请提前储水”的提示块也更突出。B 的水龙头偏左，右侧文字块略挤，但整体仍然协调。两张都能直接用，B 的画面稍微更好看，也更接近公告的样子。"
+      }
+     ],
+     "now:before": [
+      {
+       "winner": "now",
+       "why": "两张图三句文字都写对了，没有错字，也没有缺内容。A 是蓝白扁平风，三条信息各占一个色块，层级分明，字大对比强，“请提前储水”也很醒目，做社区通知贴出去一眼就能看清。B 是水龙头实拍风，质感好，但“请提前储水”字号偏小、细，是最关键的提醒却不够突出；字直接压在天空背景上，远看信息层级弱，也不如 A 清楚。要求是“简单清楚”，A 更直接可用。"
+      },
+      {
+       "winner": "now",
+       "why": "两张图的文字都写对了：“停水通知”“周三9:00—17:00”“请提前储水”，没有硬伤。A 是水龙头照片配深蓝字，标题醒目，但“请提前储水”字号偏小，对比一般，时间也不够突出。B 是扁平风格的通知牌，标题大，时间放在深蓝底色块里，提示放在浅蓝底色块里，三层信息层次分明，远看也清楚，水龙头和水滴的图案也贴题，可以直接打印张贴。要求是“简单清楚”，B 在可读性和实用性上更好。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张贴在社区公告栏用的停水通知海报",
+      "顶部居中用最大号粗黑体写“停水通知”",
+      "下面居中用中号粗黑体写“周三9:00—17:00”",
+      "再下面用较小的圆体写“请提前储水”",
+      "简单清楚"
+     ],
+     "now": [
+      "社区停水通知",
+      "写上“停水通知”",
+      "“周三9:00—17:00”",
+      "“请提前储水”",
+      "简单清楚"
+     ]
+    },
+    "judged": {
+     "intent": "poster_image",
+     "style": "realistic",
+     "style_stated": false,
+     "use": "other",
+     "needs": [
+      "text"
+     ],
+     "aspect_ratio": "",
+     "brief": "社区停水通知，写上“停水通知”“周三9:00—17:00”“请提前储水”，简单清楚就行"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 18.05,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "停水通知",
+        "周三9:00—17:00",
+        "请提前储水"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "停水通知",
+        "周三9:00—17:00",
+        "请提前储水"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "停水通知",
+        "周三9:00—17:00",
+        "请提前储水"
+       ]
+      }
+     ],
+     "quality": false,
+     "ocr": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 15.07,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "停水通知",
+        "周三9:00—17:00",
+        "请提前储水"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "停水通知",
+        "周三9:00—17:00",
+        "请提前储水"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "停水通知",
+        "周三9:00—17:00",
+        "请提前储水"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "now": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 15.27,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "停水通知",
+        "周三9:00—17:00",
+        "请提前储水"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "停水通知",
+        "周三9:00—17:00",
+        "请提前储水"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "停水通知",
+        "周三9:00—17:00",
+        "请提前储水"
+       ]
+      }
+     ],
+     "quality": false,
+     "ocr": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   {
+    "id": "n-poster-2",
+    "text": "书店周末搞旧书交换，来张手绘风海报，字写“带一本书，换一个故事”“周六下午两点”。",
+    "prompts": {
+     "before": {
+      "cards": [
+       "poster-text",
+       "scene-description",
+       "style-anime",
+       "model-gpt-image"
+      ],
+      "prompt": "一张书店周末旧书交换活动的宣传海报，二维手绘动漫风格，线条清楚，平涂上色，整体是暖米色和浅棕色的温和色调。背景是一间木质书架林立的小书店，午后阳光从左侧窗户斜照进来，书架上摆满旧书。画面主角是一个短发、穿米色毛衣、背帆布包的年轻女孩，双手把一本旧书递向前方，脸上带着笑；身边的书桌上摆着几摞旧书作陪衬。画面上方留出一片干净的浅米色底色，居中用最大的粗圆体写主标题\"带一本书，换一个故事\"；主标题下方用小一号的圆体写\"周六下午两点\"。文字都放在干净的底色上，不压在书架或人物上，画面上除了这两行字不出现其他文字。"
+     },
+     "now": {
+      "cards": [
+       "poster-gpt-image"
+      ],
+      "prompt": "一张温馨亲切的活动海报：书店周末搞旧书交换，手绘风海报。配几摞旧书和翻开的书页。图上的字：“带一本书，换一个故事”“周六下午两点”。除了这些字，不编别的价格、优惠、日期、电话、地址和店名；图标、箭头、贴纸这类装饰可以有。"
+     }
+    },
+    "duels": {
+     "now:plain": [
+      {
+       "winner": "plain",
+       "why": "两张图要求的两句字都写对了，手绘风也都到位。A 是书堆加贴纸的装饰构图，漂亮但没有交换的情节，贴纸和箭头也有些杂乱。B 画了两只手互相递书，直接表现“换”，还有书架、黑板和台灯，书店氛围更强，主题更贴合。B 的黑板上多了“旧书交换 遇见新故事”，字清楚、没有错字，还补充了活动信息。整体 B 更像能直接用的活动海报。"
+      },
+      {
+       "winner": "plain",
+       "why": "两张图要求的文字都写对了，也都是手绘风，没有硬伤。A 画了两只手在交换书，正好表现“换”，还有黑板、书架、台灯，书店的气氛足，主题表达更直接；黑板上多出的“旧书交换 遇见新故事”也贴题。B 的书堆和贴纸很整齐，但只是堆书加贴纸，没有“交换”的动作，箭头、星星这些装饰有点随意，主题不如 A 突出。所以 A 更适合直接拿去用。"
+      }
+     ],
+     "now:before": [
+      {
+       "winner": "now",
+       "why": "两张的字都写对了，也都没有明显硬伤。A 是真正的手绘风：蜡笔质感、贴纸、胶带、书堆和翻开的书，标题大而醒目，整体像手绘海报，可直接使用。B 是干净的动漫插画，人物很讨喜，递书的动作也贴合主题，但更像数字插画而非手绘，标题是规整的印刷黑体，上方留白与下方插画分成两块，像是拼起来的。要求明确说手绘风，A 更贴题，海报感和文字层次也更强。"
+      },
+      {
+       "winner": "now",
+       "why": "两张图的字都写对了，也没有人画坏的问题。要求是“手绘风海报”，B 是蜡笔和手账贴纸的质感，手写字体、书堆、翻开的书都贴合“旧书交换”，整体就是一张海报，可以直接使用。A 更像动漫插画，上面是一条印刷体标题栏，手绘感弱一些。A 的人物很讨喜，还有递书的动作，表达了交换的意思，但风格上不如 B 贴题。B 更适合直接拿去用。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张书店周末旧书交换活动的宣传海报",
+      "旧书交换活动",
+      "二维手绘动漫风格",
+      "带一本书，换一个故事",
+      "周六下午两点"
+     ],
+     "now": [
+      "书店周末搞旧书交换",
+      "书店周末搞旧书交换",
+      "手绘风海报",
+      "“带一本书，换一个故事”",
+      "“周六下午两点”"
+     ]
+    },
+    "judged": {
+     "intent": "poster_image",
+     "style": "anime",
+     "style_stated": true,
+     "use": "brand",
+     "needs": [
+      "text"
+     ],
+     "aspect_ratio": "",
+     "brief": "书店周末搞旧书交换，手绘风海报，字写“带一本书，换一个故事”“周六下午两点”"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 23.91,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "带一本书，",
+        "换一个故事",
+        "旧书交换",
+        "遇见新故事",
+        "周六下午两点"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "带一本书，",
+        "换一个故事",
+        "旧书交换",
+        "遇见新故事",
+        "周六下午两点"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "带一本书，",
+        "换一个故事",
+        "旧书交换",
+        "遇见新故事",
+        "周六下午两点"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true,
+      true
+     ]
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 17.07,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "带一本书，换一个故事",
+        "周六下午两点"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "带一本书，换一个故事",
+        "周六下午两点"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "带一本书，换一个故事",
+        "周六下午两点"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true,
+      true
+     ]
+    },
+    "now": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 20.22,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "带一本书，",
+        "换一个故事",
+        "周六下午两点"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "带一本书，",
+        "换一个故事",
+        "周六下午两点"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "带一本书，",
+        "换一个故事",
+        "周六下午两点"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   {
+    "id": "n-poster-3",
+    "text": "做个生日贺卡吧 上面写 祝爷爷八十岁生日快乐 福寿安康 画点松树仙鹤",
+    "prompts": {
+     "before": {
+      "cards": [
+       "poster-text",
+       "scene-description",
+       "style-anime",
+       "model-gpt-image"
+      ],
+      "prompt": "一张给爷爷祝寿用的生日贺卡海报，二维手绘动漫风格，线条清楚，平涂上色，整体是暖红、金色配米白的喜庆色调。背景是米白色带淡淡祥云纹的底，画面下方和一侧画一棵苍劲的青绿色松树，枝干深褐，两只白羽红顶的仙鹤一只立在松枝旁、一只展翅飞向画面上方，柔和的暖光从左上方照来。画面上方中央留出干净的米白底色，用大号红色粗黑体写主标题「祝爷爷八十岁生日快乐」，下方用小一号的金色宋体写「福寿安康」，文字不压在松树和仙鹤上，除这两行外不出现其他文字。"
+     },
+     "now": {
+      "cards": [
+       "poster-gpt-image"
+      ],
+      "prompt": "一张喜庆雅致的生日贺卡：生日贺卡，上面写祝爷爷八十岁生日快乐，福寿安康，画点松树仙鹤。配寿桃和祥云。图上的字：“祝爷爷八十岁生日快乐”“福寿安康”。除了这些字，不编别的日期、姓名和祝福语；图标、花纹这类装饰可以有。"
+     }
+    },
+    "duels": {
+     "now:plain": [
+      {
+       "winner": "",
+       "why": "两张图文字都写对了：祝爷爷八十岁生日快乐、福寿安康，松树和仙鹤也都画了，没有硬伤。A 的字大而红，红框配金色祥云，很喜庆，但松树只占左上角，仙鹤飞在空中，加了要求外的桃子，整体略满。B 构图更像传统国画，松树、两只仙鹤站在山石上，层次清楚，留白舒服，还有“寿”字和印章。但 B 的“福寿安康”偏小，右侧边缘有些贴纸般的卷边和出血感。A 的祝福语更醒目，适合直接用；B 更雅致，松鹤主题更突出。两者差距不大，各有长处，选 same。"
+      },
+      {
+       "winner": "now",
+       "why": "两张都有松树、仙鹤，文字也都写对了。A 的文字是「祝爷爷 / 八十岁 / 生日快乐 / 福寿安康」，内容无误，水墨画风统一，仙鹤站姿自然，但左上角多了一个「寿」字章，字体和排版偏散。B 的文字是「祝爷爷 / 八十岁生日快乐 / 福寿安康」，红字很醒目，层次清楚，红色回纹边框喜庆，仙鹤飞翔，还有寿桃，更像生日贺卡。不过 B 的仙鹤偏小，松树也在角落。整体 B 更喜庆，也更适合直接拿去用。A 的画面更精致，但贺卡感稍弱。选 B。"
+      }
+     ],
+     "now:before": [
+      {
+       "winner": "now",
+       "why": "两张图文字都没写错，松树和仙鹤也都画出来了。A 是传统中式贺卡的完整构图：红色回纹边框、松树、两只飞鹤、寿桃、远山祥云，书法字体有祝寿气氛，「福寿安康」大而醒目，层次丰富，拿来就能用。仙鹤的细节有一点瑕疵，但不影响整体。B 画面干净，松树上站着一只鹤，空中飞着一只，构图也不错。但标题用的是粗黑体，显得生硬，「福寿安康」又小又浅，不够突出，整体不如 A 喜庆、完整。A 更适合直接用。"
+      },
+      {
+       "winner": "now",
+       "why": "两张图文字都写对了，松树和仙鹤也都有。A 的标题是粗黑体，字大醒目，仙鹤站在松枝上，构图简洁；但「福寿安康」字小、颜色浅金，对比偏弱，整体像海报，没有贺卡的感觉。B 带红色回纹边框，有寿桃、远山、祥云，是典型的祝寿贺卡，毛笔字风格贴合主题，「福寿安康」又大又清楚，层次丰富，拿来就能用。B 的标题换行是「祝爷爷／八十岁生日快乐」，读起来自然。B 的松树略偏一角，但不影响使用。综合来看 B 更适合直接当生日贺卡。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张给爷爷祝寿用的生日贺卡海报",
+      "祝爷爷八十岁生日快乐",
+      "福寿安康",
+      "一棵苍劲的青绿色松树",
+      "两只白羽红顶的仙鹤"
+     ],
+     "now": [
+      "一张喜庆雅致的生日贺卡",
+      "图上的字:“祝爷爷八十岁生日快乐”",
+      "“福寿安康”",
+      "画点松树仙鹤",
+      "画点松树仙鹤"
+     ]
+    },
+    "judged": {
+     "intent": "poster_image",
+     "style": "anime",
+     "style_stated": false,
+     "use": "other",
+     "needs": [
+      "text"
+     ],
+     "aspect_ratio": "",
+     "brief": "生日贺卡，上面写 祝爷爷八十岁生日快乐 福寿安康，画点松树仙鹤"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 19.44,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "寿",
+        "祝爷爷",
+        "八十岁",
+        "生日快乐",
+        "福寿安康"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "寿",
+        "祝爷爷",
+        "八十岁",
+        "生日快乐",
+        "福寿安康"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "寿",
+        "祝爷爷",
+        "八十岁",
+        "生日快乐",
+        "福寿安康"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true
+     ]
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 16.04,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "祝爷爷八十岁",
+        "生日快乐",
+        "福寿安康"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "祝爷爷八十岁",
+        "生日快乐",
+        "福寿安康"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "祝爷爷八十岁",
+        "生日快乐",
+        "福寿安康"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true
+     ]
+    },
+    "now": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 16.84,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "祝爷爷",
+        "八十岁生日快乐",
+        "福寿安康"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "祝爷爷",
+        "八十岁生日快乐",
+        "福寿安康"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "祝爷爷",
+        "八十岁生日快乐",
+        "福寿安康"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true
+     ]
+    }
+   },
+   {
+    "id": "n-poster-4",
+    "text": "我们食堂要贴一张今日菜单：番茄炒蛋12元、红烧茄子10元、米饭2元。字大一点，阿姨好照着卖。",
+    "prompts": {
+     "before": {
+      "cards": [
+       "poster-text",
+       "scene-description",
+       "style-realistic",
+       "model-gpt-image"
+      ],
+      "prompt": "一张贴在食堂窗口的今日菜单海报，用来让打菜阿姨照着卖，字要大、一眼看得清。背景是干净的米白色纸面，上方留出整块空白放主标题「食堂今日菜单」，用最大号的粗黑体，深红色。标题下面竖着排三行菜名和价格，字号比标题小一档，但依然很大，用黑色粗黑体，左对齐，行距宽松：第一行「番茄炒蛋12元」，第二行「红烧茄子10元」，第三行「米饭2元」。每行右侧配一张小幅写实菜品照片：白瓷盘里红黄相间、油亮的番茄炒蛋，酱色发亮、软塌的红烧茄子，一碗冒着热气的白米饭。照片用正上方柔和的顶光拍摄，略带俯视，浅景深，不压到文字。画面上只有这些字，不加其他文字。"
+     },
+     "now": {
+      "cards": [
+       "poster-gpt-image"
+      ],
+      "prompt": "一张清楚好认的食堂菜单海报：食堂今日菜单：番茄炒蛋12元、红烧茄子10元、米饭2元。字大一点，阿姨好照着卖。配番茄炒蛋、红烧茄子和一碗米饭的小图案。图上的字：“食堂今日菜单”“番茄炒蛋 12元”“红烧茄子 10元”“米饭 2元”。除了这些字，不编别的价格、优惠、日期、电话、地址和店名；图标、箭头、贴纸这类装饰可以有。"
+     }
+    },
+    "duels": {
+     "now:plain": [
+      {
+       "winner": "plain",
+       "why": "两张图的菜名和价格都正确，没有错字。B 的字明显更大，占满整个画面，价格也大，离远了阿姨也能看清，符合“字大一点”的要求。A 有菜品图，好看也有食欲，但字相对小一些，被图片占掉了空间。要求的重点是字大、好照着卖，所以 B 更直接能用。A 的菜品图虽是加分项，但不是要求里的内容。"
+      },
+      {
+       "winner": "now",
+       "why": "两张图的菜名和价格都没写错，三道菜齐全。A 的字非常大，红、绿、蓝分色，隔着远也看得清，满足“字大一点，阿姨好照着卖”，但版面只有字，比较单调。B 加了三道菜的配图，菜品好认，更好看，字也够大，黑字配红色价格清晰；只是菜名比 A 小一些，右侧价格与字之间的留白略紧。B 的标题“食堂今日菜单”也更贴合食堂的场景。总体上 B 兼顾可读性和吸引力，更能直接贴出去用。A 在字大这一点上略强，但差距不大。"
+      }
+     ],
+     "now:before": [
+      {
+       "winner": "now",
+       "why": "两张图的菜名、价格都没写错，三道菜也都画了，没有硬伤。A 的菜名用黑字、价格用大红字，价格单独成列，还有橘色边框和虚线分隔，一眼就能对上菜和价钱，阿姨照着卖更方便，也更像成品海报。B 的字也不小，但菜名和价格连在一起，都是黑字，左边字右边图，中间空着，显得松散，价格不如 A 醒目。A 的价格字更突出，整体更完整，更能直接贴出去。"
+      },
+      {
+       "winner": "now",
+       "why": "两张图文字都正确，三道菜和价格齐全，没有硬伤，字也都够大。B 的价格用红色单独列在右侧，对齐整齐，有分隔线和边框，阿姨一眼就能对着价格卖，更像成品菜单。A 的字稍大，但菜名和价格挤在同一行，右侧的菜图留白多，层次较平，价格不如 B 醒目。整体上 B 更适合直接张贴。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "食堂今日菜单",
+      "食堂今日菜单",
+      "第一行「番茄炒蛋12元」",
+      "第二行「红烧茄子10元」",
+      "第三行「米饭2元」",
+      "字要大、一眼看得清"
+     ],
+     "now": [
+      "食堂",
+      "今日菜单",
+      "番茄炒蛋12元",
+      "红烧茄子10元",
+      "米饭2元",
+      "字大一点"
+     ]
+    },
+    "judged": {
+     "intent": "poster_image",
+     "style": "realistic",
+     "style_stated": false,
+     "use": "brand",
+     "needs": [
+      "text"
+     ],
+     "aspect_ratio": "",
+     "brief": "食堂今日菜单：番茄炒蛋12元、红烧茄子10元、米饭2元。字大一点，阿姨好照着卖。"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 15.17,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "今日菜单",
+        "番茄炒蛋 12元",
+        "红烧茄子 10元",
+        "米饭 2元"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "今日菜单",
+        "番茄炒蛋 12元",
+        "红烧茄子 10元",
+        "米饭 2元"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "今日菜单",
+        "番茄炒蛋 12元",
+        "红烧茄子 10元",
+        "米饭 2元"
+       ]
+      }
+     ],
+     "quality": false,
+     "ocr": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 16.07,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "食堂今日菜单",
+        "番茄炒蛋12元",
+        "红烧茄子10元",
+        "米饭2元"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "食堂今日菜单",
+        "番茄炒蛋12元",
+        "红烧茄子10元",
+        "米饭2元"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "食堂今日菜单",
+        "番茄炒蛋12元",
+        "红烧茄子10元",
+        "米饭2元"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "now": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 14.06,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "食堂今日菜单",
+        "番茄炒蛋",
+        "12元",
+        "红烧茄子",
+        "10元",
+        "米饭",
+        "2元"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "食堂今日菜单",
+        "番茄炒蛋",
+        "12元",
+        "红烧茄子",
+        "10元",
+        "米饭",
+        "2元"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "食堂今日菜单",
+        "番茄炒蛋",
+        "12元",
+        "红烧茄子",
+        "10元",
+        "米饭",
+        "2元"
+       ]
+      }
+     ],
+     "quality": false,
+     "ocr": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   {
+    "id": "n-poster-5",
+    "text": "给学校话剧做张票，写“森林奇遇记”“演出时间：5月18日 19:00”“座位：A区08排12号”，像真的票那样。",
+    "prompts": {
+     "before": {
+      "cards": [
+       "poster-text",
+       "scene-description",
+       "style-realistic",
+       "model-gpt-image"
+      ],
+      "prompt": "一张写实风格的学校话剧演出门票照片，用来当作真实的纸质票。浅色木纹桌面作背景，柔和的自然光从左上方斜射进来，在桌面上投下浅浅的阴影。画面主角是一张横向长条形纸质门票，平放在桌面中央，略带角度俯拍，中焦镜头，景深较浅，票面清晰、背景微虚。票面是哑光厚卡纸，米白底色，边缘有细微纸纤维质感，右侧有一道虚线撕口副券。票面左侧印着简洁的森林剪影小图案，文字区域底色干净留白。票面最上方居中用最大号的粗黑体写着\"森林奇遇记\"，下方用中号宋体写着\"演出时间：5月18日 19:00\"，再下方用小一号宋体写着\"座位：A区08排12号\"。字迹清晰工整，排版简洁，除这三行外票面不再出现其他文字，整体看起来像一张真实印刷的门票照片。"
+     },
+     "now": {
+      "cards": [
+       "poster-gpt-image"
+      ],
+      "prompt": "一张精致有趣的话剧门票：给学校话剧做张票，写“森林奇遇记”“演出时间：5月18日 19:00”“座位：A区08排12号”，像真的票那样。配树叶、小动物剪影这类森林图案，带票根撕线和票号边栏。图上的字：“森林奇遇记”“演出时间：5月18日 19:00”“座位：A区08排12号”。除了这些字，不编别的价格、日期、电话、地址和校名；图标、花边这类装饰可以有。画的就是票本身，横向长条。"
+     }
+    },
+    "duels": {
+     "now:plain": [
+      {
+       "winner": "plain",
+       "why": "两张票上的三条要求文字都写对了，没有错字。A 只有主票和一块装饰票根，票根上没有信息，也没有票号、条码，像一张插画，不太像能验票的真票。B 有存根，上面重复了时间和座位，另有条码、票号、“校园话剧公演”和地点，更像真票，拿去用也方便。B 多加了“学校大礼堂”，是要求里没有的，但对学校话剧合理，不算硬伤。B 的画面清透，字也清楚。A 的鹿、松鼠、兔子画得不错，但整体不如 B 像真票。"
+      },
+      {
+       "winner": "plain",
+       "why": "两张的必写文字都没写错：“森林奇遇记”“演出时间：5月18日 19:00”“座位：A区08排12号”。A 像一张摆在木桌上拍的实物票，有票根、打孔线、条形码，还加了“校园话剧公演”和“学校大礼堂”，信息完整，“像真的票”这一点做得最好。票根上重复了关键信息，符合真票的样子。A 的缺点是多出了地点，但这很合理，不算错。B 的插画精致，有鹿、松鼠和兔子，但票根是空的，只有叶子装饰，没有任何信息，也没有条形码或编号，所以更像装饰卡片，不太像真票。B 的白底方便直接使用，不过 A 的实物感和完整度更胜一筹。整体 A 更好。"
+      }
+     ],
+     "now:before": [
+      {
+       "winner": "now",
+       "why": "两张的文字都正确无误：森林奇遇记、演出时间：5月18日 19:00、座位：A区08排12号，没有硬伤。A 是平面设计稿，有鹿、松鼠、兔子和树，主题鲜明，带锯齿和撕口副券，边框完整，像真票，也能直接拿去排版印刷。B 是放在木桌上的实物照片，票面较素，只有一角松树，透视倾斜且带阴影，要裁出来才能用，作为票面设计显得单薄。A 更贴合话剧主题，也更适合直接使用。"
+      },
+      {
+       "winner": "now",
+       "why": "两张图的文字都没写错：片名、演出时间、座位都对。A 是实拍风格，票放在木桌上，有虚线撕口，看着像真票，但设计简单，只有一角有松树，剧目感弱，而且是带背景的照片，不方便直接印刷或发布。B 是完整的票面设计，有锯齿边、票根、缺口和森林动物插画，主题贴合“森林奇遇记”，字也清楚，更适合直接拿去用。B 的票根上没有内容，略显空，但整体仍更完整、更有话剧票的感觉。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张写实风格的学校话剧演出门票照片",
+      "票面最上方居中用最大号的粗黑体写着\"森林奇遇记\"",
+      "下方用中号宋体写着\"演出时间：5月18日 19:00\"",
+      "再下方用小一号宋体写着\"座位：A区08排12号\"",
+      "整体看起来像一张真实印刷的门票照片"
+     ],
+     "now": [
+      "给学校话剧做张票",
+      "写“森林奇遇记”",
+      "",
+      "",
+      "像真的票那样"
+     ]
+    },
+    "judged": {
+     "intent": "poster_image",
+     "style": "realistic",
+     "style_stated": true,
+     "use": "brand",
+     "needs": [
+      "text"
+     ],
+     "aspect_ratio": "",
+     "brief": "给学校话剧做张票，写“森林奇遇记”“演出时间：5月18日 19:00”“座位：A区08排12号”，像真的票那样"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 16.16,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "校园话剧公演",
+        "森林奇遇记",
+        "演出时间：5月18日 19:00",
+        "学校大礼堂",
+        "座位：A区08排12号",
+        "森林奇遇记",
+        "校园话剧公演",
+        "演出时间",
+        "5月18日",
+        "19:00",
+        "座位",
+        "A区",
+        "08排12号",
+        "20240518 0012"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "校园话剧公演",
+        "森林奇遇记",
+        "演出时间: 5月18日 19:00",
+        "学校大礼堂",
+        "座位: A区08排12号",
+        "森林奇遇记",
+        "校园话剧公演",
+        "演出时间",
+        "5月18日",
+        "19:00",
+        "座位",
+        "A区",
+        "08排12号",
+        "20240518 0012"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "校园话剧公演",
+        "森林奇遇记",
+        "演出时间: 5月18日 19:00",
+        "学校大礼堂",
+        "座位: A区08排12号",
+        "森林奇遇记",
+        "校园话剧公演",
+        "演出时间",
+        "5月18日",
+        "19:00",
+        "座位",
+        "A区",
+        "08排12号",
+        "20240518 0012"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 13.53,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "森林奇遇记",
+        "演出时间: 5月18日 19:00",
+        "座位: A区08排12号"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "森林奇遇记",
+        "演出时间: 5月18日 19:00",
+        "座位: A区08排12号"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "森林奇遇记",
+        "演出时间: 5月18日 19:00",
+        "座位: A区08排12号"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "now": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 15.7,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "森林奇遇记",
+        "演出时间: 5月18日 19:00",
+        "座位: A区08排12号"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "森林奇遇记",
+        "演出时间: 5月18日 19:00",
+        "座位: A区08排12号"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "森林奇遇记",
+        "演出时间: 5月18日 19:00",
+        "座位: A区08排12号"
+       ]
+      }
+     ],
+     "quality": false,
+     "ocr": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   {
+    "id": "n-poster-6",
+    "text": "帮我做个钓鱼群头像，画一条圆滚滚的鱼，旁边写“永不空军”哈哈哈",
+    "prompts": {
+     "before": {
+      "cards": [
+       "poster-text",
+       "scene-description",
+       "style-cartoon",
+       "model-gpt-image"
+      ],
+      "prompt": "一张用作钓鱼群群头像的方形卡通图标。背景是一块干净的浅蓝色平涂底色，没有复杂图案。画面主角是一条圆滚滚的鱼，身体胖得接近球形，橙黄色平涂身子，白色肚皮，眼睛又大又圆，咧嘴大笑，小鱼鳍夸张地向上扬起，显得得意又有精神。鱼占画面中间偏左的大部分位置，旁边右侧竖排写着“永不空军”四个字，用粗黑体，字号醒目，深蓝色，字后面是干净的浅蓝底色，不压在鱼身上。整体是美式卡通画风，粗黑轮廓线，平涂色块，只用少数几种鲜明的颜色，没有写实的光影和材质细节。"
+     },
+     "now": {
+      "cards": [
+       "poster-gpt-image"
+      ],
+      "prompt": "一张有梗又讨喜的群头像：钓鱼群头像，画一条圆滚滚的鱼，旁边写“永不空军”。配一根钓竿和鱼线。图上的字：“永不空军”。除了这些字，不编别的价格、优惠、日期、电话、地址和店名；图标、贴纸这类装饰可以有。画的就是头像本身。"
+     }
+    },
+    "duels": {
+     "now:plain": [
+      {
+       "winner": "plain",
+       "why": "A 的字序有硬伤：“永不空军”排成两列，右列是“永”、左列是“空军”，中间的“不”夹在“永”和“空”之间，读起来是“永不空军”还是“永空不军”并不清楚，容易读错。B 是单列竖排，从上到下清楚读成“永不空军”，字也没有错。鱼都是圆滚滚的，A 更卡通可爱，有鱼竿和钩，但字的排版有问题。B 的画面干净，构图完整，鱼圆润，有鱼竿和浮漂，作为头像直接可用。所以 B 更好。"
+      },
+      {
+       "winner": "plain",
+       "why": "A 的字是竖排“永不空军”，顺序正确、字形清楚，鱼圆滚滚，鱼竿和浮漂也在，整体可以直接用。B 的字排成两列：右列“永不”、左列“空军”，按常规竖排从右往左读，是“永不空军”，但在这个排布里很容易被读成“永空不军”或“永不空军”，阅读顺序容易乱。左边的“永”和右边的“不”挤在上面，下方是“空”“军”，顺序有歧义，是硬伤。另外 B 的鱼更可爱，但字的阅读顺序不清楚。A 在文字准确度上更稳。"
+      }
+     ],
+     "now:before": [
+      {
+       "winner": "before",
+       "why": "A 的文字排版有问题：“永不空军”被排成两列，阅读顺序容易乱，容易读成“永空不军”，而且需要花时间辨认。B 的“永不空军”竖排，从上到下依次是永、不、空、军，顺序清楚，字形正确。A 的画面更精致，有鱼竿、鱼钩和水花，钓鱼的主题明确，但鱼竿和鱼线有点乱，鱼钩还挂在鱼旁边。B 的鱼圆滚滚，表情搞笑，色彩鲜明，但没有钓鱼元素，只是一条普通卡通鱼。要求只提了圆鱼和文字，所以 B 没有漏掉要求的东西。A 的文字顺序有歧义，作为群名口号有硬伤；B 更直接可用，作为头像裁成圆形也能放下。"
+      },
+      {
+       "winner": "before",
+       "why": "A 的字“永不空军”写对了，竖排清晰，鱼圆滚滚，风格简洁，但画面偏通用，没有钓鱼元素。B 的字是“永 不 / 空 军”的排布，阅读顺序容易变成“永不空军”(右上先读“不”会有歧义)：左列“永、空、军”，右边“不”，按常规从右往左或从上到下会读成“永不空军”或“不永军空”，有明显的阅读错乱风险。同时 B 的鱼身上钩子和线条较乱，鱼嘴旁有奇怪的小钩子，细节略杂。A 作为群头像更直接、字序无误，可直接使用。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张用作钓鱼群群头像的方形卡通图标",
+      "画面主角是一条圆滚滚的鱼，身体胖得接近球形",
+      "旁边右侧竖排写着“永不空军”四个字"
+     ],
+     "now": [
+      "钓鱼群头像",
+      "画一条圆滚滚的鱼",
+      "旁边写“永不空军”"
+     ]
+    },
+    "judged": {
+     "intent": "poster_image",
+     "style": "cartoon",
+     "style_stated": false,
+     "use": "social",
+     "needs": [
+      "text"
+     ],
+     "aspect_ratio": "",
+     "brief": "钓鱼群头像，画一条圆滚滚的鱼，旁边写“永不空军”"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 15.31,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "永不空军"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "永不空军"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "永不空军"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true
+     ]
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 15.16,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "永不空军"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "永不空军"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "永不空军"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true
+     ]
+    },
+    "now": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 17.9,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "永不空军"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "永不空军"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "永不空军"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      false
+     ]
+    }
+   },
+   {
+    "id": "n-poster-7",
+    "text": "宠物领养活动要个横幅，上面就写“领养代替购买 给流浪动物一个家”，温暖一点。",
+    "prompts": {
+     "before": {
+      "cards": [
+       "poster-text",
+       "scene-description",
+       "style-fluffy",
+       "model-gpt-image"
+      ],
+      "prompt": "一张宠物领养活动的横幅海报，用来宣传领养流浪动物。背景是干净柔和的暖米色，带一点浅浅的暖橙渐变。画面一侧是一只毛茸茸的橘白色小猫，近景，侧坐着抬头望向另一侧，身上是短而密的绒毛，顺着身体向后倒，胸前和耳尖的毛稍长、蓬松；侧后方照来温暖的金色光，让毛的边缘透亮，浅景深，背景虚化简洁。画面另一侧大面积留白，上面排两行字：主标题“领养代替购买”最大，用圆润的粗圆体，深棕色；下方副标题“给流浪动物一个家”字号明显小一些，同样用圆体，暖棕色。文字下面是干净的底色，不压在任何图案上。整体是柔和写实的照片质感，色调温暖治愈，除这两行字外不出现其他文字。"
+     },
+     "now": {
+      "cards": [
+       "poster-gpt-image"
+      ],
+      "prompt": "一张温暖动人的宠物领养活动横幅，横着的长条：宠物领养活动横幅，上面写“领养代替购买 给流浪动物一个家”，温暖一点。配毛茸茸的小猫小狗和爱心、小房子图案。图上的字：“领养代替购买 给流浪动物一个家”。除了这些字，不编别的价格、优惠、日期、电话、地址和店名；图标、爪印、贴纸这类装饰可以有。"
+     }
+    },
+    "duels": {
+     "now:plain": [
+      {
+       "winner": "plain",
+       "why": "两张文字都正确：“领养代替购买 给流浪动物一个家”。A 是很宽的横条，上下留了大片空白，主体偏小；文字里“一”被房子线框边缘挤住，显得有点拥挤，但照片质感的小动物很可爱。B 画面更饱满，字大清晰、层次分明，插画风温暖，狗猫形象可爱，房子线框只框住“家”字，设计更自然，更像一条能直接用的横幅。整体 B 略好。"
+      },
+      {
+       "winner": "plain",
+       "why": "两张图文字都正确，没有错字，也都有狗猫和房子元素，温暖感都够。A 是布质横幅造型，字大而清晰，手绘风格统一，动物可爱，整体像一条真实的横幅，但四周留白较多。B 的画面更接近真实的横幅比例，照片质感的小动物更生动，还有狗屋，但文字较小，被房子线条和爱心挤在一起，“购买”旁边的房子线条有点干扰阅读，上下留白很大，实际可用的面积更小。A 文字更突出、更易读，作为横幅更直接可用。"
+      }
+     ],
+     "now:before": [
+      {
+       "winner": "now",
+       "why": "要求是做横幅。A 是横幅比例，文字完整无误，配有小狗、小猫、狗窝和爱心，很温暖，但它放在正方形画布中间，上下留有大片空白，需要裁切；“一个家”的“一”看起来像连字符，房子线条也略微干扰文字。B 是正方形的海报构图，不是横幅，猫咪很美，文字清晰无误，但形状不符合要求，要当横幅用得重新裁剪或排版，而且右侧大片留白显得空。A 的形态和主题更贴合横幅，裁掉空白即可使用。B 画面好看，但不是横幅。A 略优。"
+      },
+      {
+       "winner": "now",
+       "why": "要求是做横幅，文字写“领养代替购买 给流浪动物一个家”，风格温暖。A 是方形海报，不是横幅，文字正确，小猫画得很温暖，但右侧大片留白，也不是横幅比例，不能直接当横幅用。B 是真正的横幅比例，文字完整无误，配有猫狗、爱心、小房子，温暖贴题。不足是画布上下有大块白边，需要裁切，“一个家”的“一”和房子线条略有粘连。总体 B 更符合横幅要求，更能直接用。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张宠物领养活动的横幅海报",
+      "一张宠物领养活动的横幅海报",
+      "主标题“领养代替购买”最大",
+      "色调温暖治愈"
+     ],
+     "now": [
+      "宠物领养活动横幅",
+      "横着的长条",
+      "上面写“领养代替购买 给流浪动物一个家”",
+      "温暖一点"
+     ]
+    },
+    "judged": {
+     "intent": "poster_image",
+     "style": "fluffy",
+     "style_stated": false,
+     "use": "brand",
+     "needs": [
+      "text"
+     ],
+     "aspect_ratio": "",
+     "brief": "宠物领养活动横幅，上面写“领养代替购买 给流浪动物一个家”，温暖一点"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 15.31,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "领养代替购买",
+        "给流浪动物一个家"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "领养代替购买",
+        "给流浪动物一个家"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "领养代替购买",
+        "给流浪动物一个家"
+       ]
+      }
+     ],
+     "quality": false,
+     "ocr": [
+      true,
+      true
+     ]
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 13.4,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        false,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "领养代替购买",
+        "给流浪动物一个家"
+       ]
+      },
+      {
+       "answers": [
+        false,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "领养代替购买",
+        "给流浪动物一个家"
+       ]
+      },
+      {
+       "answers": [
+        false,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "领养代替购买",
+        "给流浪动物一个家"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true
+     ]
+    },
+    "now": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 15.95,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "领养代替购买",
+        "给流浪动物一个家"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "领养代替购买",
+        "给流浪动物一个家"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "领养",
+        "代替购买",
+        "给流浪动物一个家"
+       ]
+      }
+     ],
+     "quality": false,
+     "ocr": [
+      true,
+      true
+     ]
+    }
+   },
+   {
+    "id": "n-poster-8",
+    "text": "做一张消防疏散示意海报，字只有“遇到火灾 请走楼梯”和“切勿乘坐电梯”，小朋友也能看懂的那种。",
+    "prompts": {
+     "before": {
+      "cards": [
+       "poster-text",
+       "scene-description",
+       "style-cartoon",
+       "model-gpt-image"
+      ],
+      "prompt": "一张贴在楼道里的消防疏散示意海报，美式卡通风格，小朋友也能一眼看懂。背景是浅米黄色的平涂墙面，画面左侧是一部关着门的电梯，门上画着一个醒目的红色禁止圆圈和斜杠；画面右侧是一段向下的楼梯，墙上挂着绿色安全出口指示灯。主角是一个大头小身子的小男孩，穿黄色T恤，用湿毛巾捂住口鼻，弯着腰快步走下楼梯，眼睛睁得圆圆的，表情紧张但坚定；画面角落有一团橙红色的卡通火焰和灰色烟雾作陪衬。粗黑轮廓线，平涂色块，只用红、黄、绿、灰几种鲜明颜色，没有写实光影。画面顶部留一块干净的浅色底，用最大号的粗黑体写主标题“遇到火灾 请走楼梯”；电梯下方的空白处用小一号的粗黑体红字写“切勿乘坐电梯”。除这两行字外画面中没有其他文字。"
+     },
+     "now": {
+      "cards": [
+       "poster-gpt-image"
+      ],
+      "prompt": "一张醒目易懂的消防安全海报：一张消防疏散示意海报，字只有“遇到火灾 请走楼梯”和“切勿乘坐电梯”，小朋友也能看懂的那种。配沿着楼梯往下走的小人和打了大叉的电梯图案。图上的字：“遇到火灾 请走楼梯”“切勿乘坐电梯”。除了这些字，不编别的价格、优惠、日期、电话、地址和店名；图标、箭头、贴纸这类装饰可以有。"
+     }
+    },
+    "duels": {
+     "now:plain": [
+      {
+       "winner": "plain",
+       "why": "两张图文字都正确，没有多余文字。A 构图简洁，一个男孩跑下楼梯，电梯上画红叉，但整张图没有火的元素，火灾的场景感弱，孩子要靠文字才知道在讲火灾。B 里有火焰和烟，两个孩子在楼梯上逃生，电梯里的孩子表情害怕，并画了禁止圈，不用看字也能明白。B 的楼梯扶手有点奇怪，下方的火焰位置也略显突兀，但整体更直观，更适合小朋友。A 的电梯和箭头都很清楚，只是缺少火情。综合来看 B 更能直接拿去用。"
+      },
+      {
+       "winner": "plain",
+       "why": "两张的文字都正确，没有多余的字。A 画了两个小朋友下楼梯，还有火焰和烟雾，下半部分是被禁止符号圈住的电梯，里面有两个害怕的孩子，火灾场景一眼就能看懂，对小朋友很友好。A 的瑕疵是出口标志里的小人和楼梯画得略不准，孩子的脚和楼梯有点穿插，但整体没坏。B 画面干净，只有一个男孩跑下楼梯，电梯上打了红叉，但完全没有火或烟，火灾的语境不足。B 的上下分隔处有一条弯曲的线，有点怪，出口标志里的小人也比较简略。整体上 A 更生动，信息更完整，更适合给小朋友看。"
+      }
+     ],
+     "now:before": [
+      {
+       "winner": "now",
+       "why": "两张图文字都正确，没有多余的字。A 是上下分区的版式，字大而清楚，小孩下楼的箭头和电梯打红叉都一目了然，但画面里没有火，「火灾」只靠文字表达。B 有火焰、烟雾和捂口鼻的小孩，场景更完整，但「切勿乘坐电梯」字很小，位置偏下，海报上不够醒目；火焰在楼梯下方，孩子却朝火的方向跑，方向有点矛盾，会让小朋友误解。出口标志的箭头朝右，也与下楼方向不一致。A 的信息传达更直接、更清晰，两句话都够大，也没有逻辑问题，更适合直接使用。"
+      },
+      {
+       "winner": "now",
+       "why": "两张图文字都正确，没有错字，也没有多余的字。A 画面生动：小孩捂着口鼻下楼，旁边有火焰和烟，还有电梯禁止标志，情景感强。但“切勿乘坐电梯”字号偏小，位置在左下角，不够醒目。小孩表情紧张，对小朋友来说略显吓人。B 分成上下两块，上面是走楼梯，下面是禁止电梯，两句话都是大字，红绿对比清楚，一眼就能看懂。小孩笑着跑，画面友好，整体像一张可以直接张贴的标识海报。B 的缺点是没有画火和烟，火灾情景不够直观。不过要求强调文字和小朋友看得懂，B 的信息层级和可读性更好，更适合直接使用。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张贴在楼道里的消防疏散示意海报",
+      "用最大号的粗黑体写主标题“遇到火灾 请走楼梯”",
+      "用小一号的粗黑体红字写“切勿乘坐电梯”",
+      "除这两行字外画面中没有其他文字",
+      "小朋友也能一眼看懂"
+     ],
+     "now": [
+      "一张消防疏散示意海报",
+      "图上的字：“遇到火灾 请走楼梯”",
+      "“切勿乘坐电梯”",
+      "字只有“遇到火灾 请走楼梯”和“切勿乘坐电梯”",
+      "小朋友也能看懂的那种"
+     ]
+    },
+    "judged": {
+     "intent": "poster_image",
+     "style": "cartoon",
+     "style_stated": false,
+     "use": "other",
+     "needs": [
+      "text"
+     ],
+     "aspect_ratio": "",
+     "brief": "一张消防疏散示意海报，字只有“遇到火灾 请走楼梯”和“切勿乘坐电梯”，小朋友也能看懂的那种。"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 17.17,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "遇到火灾",
+        "请走楼梯",
+        "切勿乘坐",
+        "电梯"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "遇到火灾",
+        "请走楼梯",
+        "切勿乘坐",
+        "电梯"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "遇到火灾",
+        "请走楼梯",
+        "切勿乘坐",
+        "电梯"
+       ]
+      }
+     ],
+     "quality": false,
+     "ocr": [
+      true,
+      true,
+      true
+     ]
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 17.72,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "遇到火灾 请走楼梯",
+        "切勿乘坐电梯"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "遇到火灾 请走楼梯",
+        "切勿乘坐电梯"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "遇到火灾 请走楼梯",
+        "切勿乘坐电梯"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true,
+      true
+     ]
+    },
+    "now": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 15.51,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "遇到火灾",
+        "请走楼梯",
+        "切勿乘坐",
+        "电梯"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "遇到火灾",
+        "请走楼梯",
+        "切勿乘坐",
+        "电梯"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "遇到火灾",
+        "请走楼梯",
+        "切勿乘坐",
+        "电梯"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": [
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   {
+    "id": "n-image-1",
+    "text": "画一个小机器人在阳台上给多肉浇水，早晨阳光照进来。",
+    "prompts": {
+     "before": {
+      "cards": [
+       "scene-description",
+       "style-anime-3d",
+       "model-gpt-image"
+      ],
+      "prompt": "一张三维建模渲染的 3D 动漫风格插画，不是手绘，也不是真人。场景是清晨的城市阳台，栏杆边的木架上摆着几盆多肉植物，陶土花盆，叶片肥厚饱满，带着淡绿到粉紫的渐变。画面唯一的主角是一个小巧的圆头机器人，白色哑光外壳，关节处露出带金属反光的银灰色部件，正双手捧着一只小喷壶，俯身给多肉浇水，水珠从壶嘴洒落在叶片上。早晨的阳光从画面左侧斜照进阳台，暖金色主光打在机器人和多肉上，整体是柔和的环境照明，机器人轮廓边缘带一圈明亮的轮廓光，叶片微微透光。中景平视构图，机器人位于画面中央偏右。"
+     },
+     "now": {
+      "cards": [
+       "scene-description",
+       "style-anime-3d",
+       "model-gpt-image"
+      ],
+      "prompt": "一张三维建模渲染的 3D 动漫风格插画，不是手绘，也不是真人。清晨的城市公寓阳台，栏杆边的木架上摆着几盆多肉植物，叶片肥厚饱满，带一点粉绿色，表面有细小的水珠。画面主角是一个小机器人，圆润的白色金属外壳带细微的反光，关节处是浅灰色哑光材质，一双发光的圆眼睛，双手捧着一个小喷壶，正弯身给多肉浇水，水流细细落在叶片上。早晨的暖金色阳光从画面左侧斜照进阳台，整体是柔和的环境光，小机器人边缘留一圈明亮的轮廓光，地面投下长长的柔影。平视的中景构图，小机器人位于画面中央。"
+     }
+    },
+    "duels": {
+     "now:plain": [
+      {
+       "winner": "plain",
+       "why": "两张都画了小机器人在阳台用喷壶给多肉浇水，没有明显硬伤。A 的光线偏金黄，像日落，不太像早晨；机器人的手握壶的姿势有点别扭，但整体干净。B 的光线更清爽，像早晨，多肉种类丰富，细节和氛围更好，牌子上的中文「多肉日记」「今天也要元气满满哦！」也都写对了。B 的水直接洒在多肉上，场景更完整，更能直接用。"
+      },
+      {
+       "winner": "now",
+       "why": "两张都画出了小机器人、阳台、多肉和浇水，也都有晨光。A 的构图更丰富，但画面里有中文：木牌「多肉日记」和挂牌「今天也要元气满满哦！」，字都写对了。A 的机器人手臂和喷壶有点别扭，手握壶柄的位置不太自然，壶嘴出水也很少，整体偏杂乱。B 更干净，机器人比例可爱，喷壶在手里拿得稳，水直接洒在多肉上，晨光和剪影效果好。B 的多肉清晰，主体突出，没有多余文字，拿来直接用更省心。B 的光线偏夕阳的金橘色，早晨感稍弱，但仍可接受。综合来看 B 略好。"
+      }
+     ],
+     "now:before": [
+      {
+       "winner": "before",
+       "why": "两张都画出了小机器人、阳台、多肉和浇水，也都有晨光。A 的机器人站在地上，水壶在身前，水只洒出一点点，水壶的手柄和手的衔接有些怪；多肉盆偏灰绿，整体偏黄昏的暖橙色。B 的机器人站在木台上，水壶嘴出水明显，水落在多肉上，动作清楚；多肉种类丰富、颜色粉嫩，质感好，晨光通透，构图更紧凑可爱。B 的机器人比例和水壶动作更自然，更适合直接使用。"
+      },
+      {
+       "winner": "before",
+       "why": "两张都有小机器人、多肉、阳台和晨光，没有明显硬伤。A 的浇水动作更清楚：水壶嘴对着多肉，水流明显落在植物上，多肉质感细腻，机器人可爱，主体突出。B 的阳台环境和光影更真实，但水壶嘴离多肉有点远，水流很细，浇水的关系较弱，机器人手臂姿势略别扭。A 更能直接用。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一个小巧的圆头机器人",
+      "场景是清晨的城市阳台",
+      "俯身给多肉浇水",
+      "早晨的阳光从画面左侧斜照进阳台"
+     ],
+     "now": [
+      "画面主角是一个小机器人",
+      "清晨的城市公寓阳台",
+      "正弯身给多肉浇水",
+      "早晨的暖金色阳光从画面左侧斜照进阳台"
+     ]
+    },
+    "judged": {
+     "intent": "image",
+     "style": "anime_3d",
+     "style_stated": false,
+     "use": "character",
+     "needs": [],
+     "aspect_ratio": "",
+     "brief": "一个小机器人在阳台上给多肉浇水，早晨阳光照进来。"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 19.25,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "今天也要",
+        "元气满满哦！",
+        "多肉",
+        "日记"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "今天也要",
+        "元气满满哦！",
+        "多肉",
+        "日记"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "今天也要",
+        "元气满满哦！",
+        "多肉",
+        "日记"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 17.68,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    },
+    "now": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 18.04,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        false,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        false,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        false,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    }
+   },
+   {
+    "id": "n-image-2",
+    "text": "我想要个手机壁纸 深海里一只发光的水母 周围黑一点",
+    "prompts": {
+     "before": {
+      "cards": [
+       "scene-description",
+       "style-realistic",
+       "model-gpt-image"
+      ],
+      "prompt": "一张手机壁纸，写实摄影风格。背景是幽暗的深海，四周几乎全黑，只有零星漂浮的微小颗粒被微光照亮。画面主角是一只发光的水母，悬浮在画面中央偏上，半透明的伞状钟体像薄玻璃一样透出内部纹理，边缘和细长的触须散发柔和的冷蓝色生物光，触须向下自然垂落、轻轻飘动。光源只来自水母自身，向四周柔和扩散，越往画面边缘越暗。竖构图，中景，浅景深，水母清晰，周围的颗粒虚化成光点。画面里只有这一只水母。"
+     },
+     "now": {
+      "cards": [
+       "scene-description",
+       "style-realistic",
+       "model-gpt-image"
+      ],
+      "prompt": "一张手机竖屏壁纸，写实摄影风格。背景是幽暗的深海，四周几乎全黑，只有极少量悬浮微粒被微光照亮。画面中央是一只发光的水母，半透明的伞盖呈淡蓝色，边缘透出柔和的青白冷光，细长的触须向下飘垂，带着点点生物荧光。光源来自水母自身，向外柔和扩散后迅速被黑暗吞没，形成明暗强烈的对比。中景构图，水母居中偏上，周围留出大片暗部，浅景深，伞盖上的胶质纹理和触须的透明质感清晰可见。"
+     }
+    },
+    "duels": {
+     "now:plain": [
+      {
+       "winner": "plain",
+       "why": "两张都画了深海里发光的蓝色水母，背景也够黑，没有硬伤。A 的水母占满画面，伞盖和触手细节丰富、发光强，很有冲击力，但触手一直延伸到画面底部，做手机壁纸时会被时钟和图标遮挡，显得拥挤。B 的水母较小，位于画面中偏上，四周大片留黑，完全符合“周围黑一点”，也给锁屏的时间和图标留出空间，更像壁纸，水母本身的发光和半透明质感也很好。按“直接拿去用”的标准，B 更贴合要求。"
+      },
+      {
+       "winner": "",
+       "why": "两张都画了一只发光的蓝色水母，背景够黑，没有硬伤。A 的水母较小，居中，四周留白多，上下都有空间，适合当手机壁纸放图标和时钟，也最符合“周围黑一点”。但它整体偏暗，细节较少。B 的水母更大，触手细节、发光和透明质感都更精致，画面更震撼，不过占满画面，触手被底边裁掉，作壁纸时图标会盖住主体。两者各有取舍，要求里强调“周围黑一点”，A 的构图更贴合，但 B 的画面质量明显更高，也依然够黑。整体差距不大。"
+      }
+     ],
+     "now:before": [
+      {
+       "winner": "",
+       "why": "两张都是深海里发光的蓝色水母，周围很黑，没有硬伤。A 的水母更大、更居中，触手一直延伸到画面底部，发光柔和，背景更干净，作为壁纸主体突出。B 的水母稍小，伞盖内部结构细节更丰富，背景有较多悬浮颗粒，触手也垂到底部。两者质量接近，没有明显优劣，差别主要是风格偏好。"
+      },
+      {
+       "winner": "now",
+       "why": "两张都画出了深海里发光的水母，背景也都很黑，没有硬伤。A 的水母居中，伞盖和触手细节丰富，发光明显，但有不少悬浮颗粒，背景略显杂。B 的背景更干净更黑，水母发光柔和通透，触手细长，更接近“周围黑一点”的要求，做手机壁纸时画面干净、不抢图标。两者质量相近，B 在要求的“黑”和壁纸可用性上略占优势，但差距很小。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张手机壁纸",
+      "背景是幽暗的深海",
+      "画面主角是一只发光的水母",
+      "四周几乎全黑"
+     ],
+     "now": [
+      "一张手机竖屏壁纸",
+      "背景是幽暗的深海",
+      "画面中央是一只发光的水母",
+      "四周几乎全黑"
+     ]
+    },
+    "judged": {
+     "intent": "image",
+     "style": "realistic",
+     "style_stated": false,
+     "use": "scenery",
+     "needs": [],
+     "aspect_ratio": "",
+     "brief": "手机壁纸 深海里一只发光的水母 周围黑一点"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 13.55,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": false,
+     "ocr": []
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 17.83,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": false,
+     "ocr": []
+    },
+    "now": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 13.64,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": false,
+     "ocr": []
+    }
+   },
+   {
+    "id": "n-image-3",
+    "text": "帮我整张图，东北农村的雪地里堆了个歪歪扭扭的雪人，旁边有只大鹅盯着它。",
+    "prompts": {
+     "before": {
+      "cards": [
+       "scene-description",
+       "style-realistic",
+       "model-gpt-image"
+      ],
+      "prompt": "一张写实风格的冬日乡村照片。背景是东北农村的雪地，远处有覆着厚雪的平房、木栅栏和光秃的杨树，天色是阴天的灰白。画面主角是一个堆得歪歪扭扭的雪人，身子一边鼓一边瘪，脑袋往一侧歪着，表面的雪粗糙，留着拍压的手印。雪人旁边站着一只白色大鹅，橙色的喙和脚掌，伸长脖子，侧着头盯着雪人。阴天的漫射光从左上方来，光线柔和，雪地上只有很淡的影子，能看清雪粒和鹅羽毛的细节。低机位平视的中景，标准焦段，雪人和大鹅清晰，背景的房子和树略微虚化。"
+     },
+     "now": {
+      "cards": [
+       "scene-description",
+       "style-realistic",
+       "model-gpt-image"
+      ],
+      "prompt": "一张写实风格的照片，拍的是东北农村冬天的院子：雪地铺得厚实平整，远处是红砖平房、木头栅栏和挂着冰溜子的屋檐，天色灰白，散射的阴天光从左上方柔和地落下来。画面主角是一个堆得歪歪扭扭的雪人，身子一边鼓一边瘪，脑袋歪向一侧，雪面粗糙，带着手拍出的印子和细碎的冰粒。雪人旁边站着一只白色大鹅，橙色的喙和脚掌在雪里很显眼，羽毛蓬松，伸长脖子歪着头，直勾勾地盯着雪人。中景平视拍摄，标准焦段，雪人和大鹅清晰，背景的房子和栅栏轻微虚化。"
+     }
+    },
+    "duels": {
+     "now:plain": [
+      {
+       "winner": "now",
+       "why": "两张都有雪人、大鹅和农村雪景，没有硬伤。A 的雪人头歪、身体不对称，确实“歪歪扭扭”，大鹅伸长脖子盯着雪人，互动感强，红砖房和冰柱也有北方味，画面干净自然。B 的东北农村氛围更浓（土石屋、挂辣椒、柴垛、围巾帽子），但雪人堆得比较规整，歪的感觉不明显；大鹅是灰鹅，视线朝向左侧，不太像在盯着雪人，而且身体被右边裁掉一部分。整体 A 更贴合“歪歪扭扭”和“盯着”这两个要点，所以 A 更好直接用。"
+      },
+      {
+       "winner": "now",
+       "why": "B 更贴合要求：雪人明显歪歪扭扭（身体和头都斜着），大鹅伸长脖子直直盯着雪人，互动感强，农村红砖房、木栅栏、冰挂也有东北味，画面干净自然。A 的雪人比较端正，不够歪；大鹅没有看雪人，而是朝向前方，“盯着”不明显；一条树枝手臂还像是穿过了围巾，略显别扭。A 的石头房和辣椒串很有农村味，但整体不如 B 贴题。"
+      }
+     ],
+     "now:before": [
+      {
+       "winner": "now",
+       "why": "两张都有雪人、大鹅和农村雪景，没有明显硬伤。A 里大鹅伸长脖子、嘴几乎凑到雪人脸前，明显在“盯着”雪人；雪人有胡萝卜鼻子和树枝手臂，造型歪斜得有趣，红砖房、木栅栏和冰溜子也很有东北农村味，画面干净清晰，拿来就能用。B 的雪人表面脏兮兮，眼睛和鼻子是三个怪异的圆点，不太像雪人的脸；大鹅看向远处或斜上方，没有盯着雪人，和要求不符。B 的氛围更写实，但脸部怪、鹅的视线不对，所以 A 更好。"
+      },
+      {
+       "winner": "now",
+       "why": "两张都有雪人和大鹅，没有硬伤。A 的雪人确实歪歪扭扭，质感粗糙，像手堆的，鹅也在看雪人，农村房子和木栅栏也对。但鹅的视线偏向前方，没有明显盯着雪人，雪人脸上的眼睛和鼻子也有点怪。B 的雪人比较标准圆润，只是头微微歪着，不够「歪歪扭扭」，但鹅的头凑近雪人，盯着它的神态很到位，有树枝手臂、冰锥和红砖房，东北农村味足，画面也更干净、有趣、好用。「盯着」这一点 B 更直接，「歪扭」这一点 A 更好，整体 B 稍好。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "背景是东北农村的雪地",
+      "背景是东北农村的雪地",
+      "一个堆得歪歪扭扭的雪人",
+      "雪人旁边站着一只白色大鹅",
+      "伸长脖子，侧着头盯着雪人"
+     ],
+     "now": [
+      "东北农村冬天的院子",
+      "雪地铺得厚实平整",
+      "一个堆得歪歪扭扭的雪人",
+      "雪人旁边站着一只白色大鹅",
+      "直勾勾地盯着雪人"
+     ]
+    },
+    "judged": {
+     "intent": "image",
+     "style": "realistic",
+     "style_stated": false,
+     "use": "scenery",
+     "needs": [],
+     "aspect_ratio": "",
+     "brief": "东北农村的雪地里堆了个歪歪扭扭的雪人，旁边有只大鹅盯着它。"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 15.04,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 14.21,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    },
+    "now": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 13.57,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        false
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    }
+   },
+   {
+    "id": "n-image-4",
+    "text": "做一张陶瓷咖啡杯的电商图，杯子是雾蓝色的，放在浅木桌上，边上散几颗咖啡豆。",
+    "prompts": {
+     "before": {
+      "cards": [
+       "scene-description",
+       "style-realistic",
+       "need-product",
+       "model-gpt-image"
+      ],
+      "prompt": "一张陶瓷咖啡杯的电商商品主图，写实摄影风格。背景是干净的浅米白色墙面，一张浅色原木桌面占据画面下部，木纹细腻清晰。画面中央是一只雾蓝色陶瓷咖啡杯，釉面哑光，带细微的釉色颗粒感，杯口边缘略露出陶胎的浅色。杯子旁边的桌面上随意散落几颗深棕色咖啡豆，豆子表面有油润光泽。柔和的自然光从左侧窗户方向照来，在杯身左侧形成一道柔和的高光，右侧有浅浅的阴影落在木桌上。镜头略高于桌面平视，中焦，杯子清晰，背景轻微虚化。杯子完整居中，不被任何东西遮挡。"
+     },
+     "now": {
+      "cards": [
+       "scene-description",
+       "style-realistic",
+       "need-product",
+       "model-gpt-image"
+      ],
+      "prompt": "一张陶瓷咖啡杯的电商商品主图，写实摄影风格。背景是一张浅色原木桌面，纹理清晰，后方是干净柔和的米白色墙面，虚化不抢眼。画面主角是一只雾蓝色陶瓷咖啡杯，放在画面中央偏前的位置，完整无遮挡，釉面细腻哑光，杯沿处露出一圈细微的釉色过渡。桌面上杯子旁边散落几颗深棕色烘焙咖啡豆，表面带油润光泽，只作陪衬。柔和的窗光从左侧斜照过来，在杯身左上方形成一道柔和高光，右侧留下浅浅的阴影，杯底在木桌上投出淡淡的影子。平视略俯的半身近景，中长焦拍摄，浅景深，杯子清晰锐利，背景柔和虚化。"
+     }
+    },
+    "duels": {
+     "now:plain": [
+      {
+       "winner": "plain",
+       "why": "两张都满足：雾蓝陶瓷杯、浅木桌、旁边散落咖啡豆，杯子形状正常，没有明显画坏。A 是干净的主图，杯子雾蓝哑光质感好，构图简洁，可直接做白底或主图使用，豆子只有四五颗，比较克制。B 加了文字和图标，文字「雾蓝·陶瓷咖啡杯」「简约生活 品味每一刻」「高温烧制 健康陶瓷 握感舒适」都没写错，图标也清晰，更像完整的电商详情/主图成品；场景有咖啡罐、书、绿植，氛围更丰富，咖啡豆更多，杯里还有咖啡。不过要求只让做一张杯子图，没要求加文案和卖点，B 额外加的内容有一定风险（书上的 KINFOLK 是品牌字样，罐中豆子也略杂），但整体没有硬伤。B 信息量更大、更贴近电商实际用途，更能直接拿去用；A 更干净但略显单薄。综合来看 B 略胜。"
+      },
+      {
+       "winner": "plain",
+       "why": "两张都满足：雾蓝陶瓷杯、浅木桌、旁边散落咖啡豆，没有明显硬伤。A 是完整的电商成品图，标题和卖点图标文字都正确无误，有咖啡液、玻璃罐和书本做场景，可以直接上架使用。B 是干净的主图，杯子质感很好，但构图空，没有文字，咖啡豆只有寥寥几颗，需要再加工。要求只说做电商图，A 更像成品，所以 A 更能直接拿去用。A 的咖啡豆较多，背景也稍杂，但仍然整洁，不算硬伤。"
+      }
+     ],
+     "now:before": [
+      {
+       "winner": "",
+       "why": "两张都没有硬伤：杯子是雾蓝色陶瓷，放在浅木桌上，旁边都散着咖啡豆。A 的杯子偏灰蓝，哑光质感好，景深虚化自然，有生活氛围，但咖啡豆只有四五颗，分布偏左，右侧只有一颗，背景角落有些杂乱的虚化物。B 的杯子是更清晰的雾蓝色，背景干净，咖啡豆散落更均匀，木桌纹理清楚，构图简洁，更像标准电商主图，但桌面接缝线略显生硬，整体比 A 平一些。两者各有优点，整体可用度相当。"
+      },
+      {
+       "winner": "",
+       "why": "两张都满足要求：雾蓝色陶瓷杯、浅木桌、旁边散落咖啡豆，也都没有明显硬伤。A 构图干净，杯子完整居中，咖啡豆分布在杯子两侧，背景简洁，适合做电商主图。B 的景深和氛围更好，但背景有模糊的杂物，左侧咖啡豆扎堆，杯子更偏灰蓝。两者的可用度差不多，A 更干净、更符合标准电商图，B 更有生活感，没有明显的优劣。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张陶瓷咖啡杯的电商商品主图",
+      "电商商品主图",
+      "一只雾蓝色陶瓷咖啡杯",
+      "一张浅色原木桌面占据画面下部",
+      "杯子旁边的桌面上随意散落几颗深棕色咖啡豆"
+     ],
+     "now": [
+      "一只雾蓝色陶瓷咖啡杯",
+      "电商商品主图",
+      "雾蓝色陶瓷咖啡杯",
+      "背景是一张浅色原木桌面",
+      "桌面上杯子旁边散落几颗深棕色烘焙咖啡豆"
+     ]
+    },
+    "judged": {
+     "intent": "image",
+     "style": "realistic",
+     "style_stated": false,
+     "use": "ecommerce",
+     "needs": [
+      "product"
+     ],
+     "aspect_ratio": "",
+     "brief": "陶瓷咖啡杯的电商图，杯子是雾蓝色的，放在浅木桌上，边上散几颗咖啡豆"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 14.79,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "雾蓝·陶瓷咖啡杯",
+        "简约生活 品味每一刻",
+        "高温烧制",
+        "健康陶瓷",
+        "握感舒适",
+        "KINFOLK"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "雾蓝·陶瓷咖啡杯",
+        "简约生活 品味每一刻",
+        "高温烧制",
+        "健康陶瓷",
+        "握感舒适",
+        "KINFOLK"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "雾蓝·陶瓷咖啡杯",
+        "简约生活 品味每一刻",
+        "高温烧制",
+        "健康陶瓷",
+        "握感舒适",
+        "KINFOLK"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 12.82,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    },
+    "now": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 13.93,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    }
+   },
+   {
+    "id": "n-image-5",
+    "text": "想象一下未来的菜市场长啥样，摊位上飘着会飞的小菜篮，热闹点。",
+    "prompts": {
+     "before": {
+      "cards": [
+       "scene-description",
+       "style-realistic",
+       "model-gpt-image"
+      ],
+      "prompt": "一张写实风格的未来城市场景照片。背景是一座热闹的未来菜市场，室内挑高，金属与玻璃顶棚透进上午偏左的柔和自然光，一排排摊位整齐延伸。画面主角是摊位上方悬浮飞行的小菜篮：银白色金属框架编织的篮身，底部亮着淡蓝色微光，篮里装着翠绿青菜、红番茄和橙色胡萝卜，在摊位之间来回穿梭。摊位上蔬果堆得满满当当，摊主和顾客挤来挤去、讨价还价，气氛热闹。中景视角，标准焦段，主体菜篮清晰，远处人群略带浅景深虚化。"
+     },
+     "now": {
+      "cards": [
+       "scene-description",
+       "style-realistic",
+       "model-gpt-image"
+      ],
+      "prompt": "一张写实风格的未来菜市场场景照片。场景是一条热闹的室内菜市场通道，两侧摊位整齐排列，摊台上堆满青菜、番茄、橙子和鲜鱼，金属货架带着柔和的灯带，顾客和摊主来来往往、讨价还价。主角是摊位上空飘着的一群会飞的小菜篮：浅色编织篮身，底部有小巧的银色悬浮装置，篮里装着蔬菜水果，在半空中错落悬停。顶棚的暖白灯光从上方柔和洒下，蔬果表面带着水珠和光泽。中景广角视角，略带景深，前景的菜篮清晰，背景的人群微微虚化，整体氛围热闹、有烟火气。"
+     }
+    },
+    "duels": {
+     "now:plain": [
+      {
+       "winner": "plain",
+       "why": "B 更符合要求：它是明显的未来菜市场，空中飘着带蓝色悬浮光环和电子价签的小菜篮，人多热闹，招牌「未来菜市场」「小白菜 ¥2.60」「西红柿 ¥3.58」等中文清晰无误。A 更像现实中的菜市场，篮子只是挂在天花板下方，底部有灯，不像会飞，未来感很弱，招牌文字也是乱码。B 的个别小字略有瑕疵，但整体更能直接用。"
+      },
+      {
+       "winner": "plain",
+       "why": "A 明显是未来感的菜市场：空中悬浮着带发光底座和电子价签的小菜篮，全息招牌（未来菜市场、今日特价等）文字基本清晰，人流热闹，贴合要求。B 更像现代传统菜市场，虽有几个底部带喷口的悬浮菜篮，但未来感弱，招牌文字模糊难辨，场景偏普通。A 的字也基本无错，整体更能直接用。"
+      }
+     ],
+     "now:before": [
+      {
+       "winner": "now",
+       "why": "要求是未来菜市场、摊位上飘着会飞的小菜篮、热闹。A 有多只竹篮悬在摊位上方，底下带发光推进器，数量多、有层次，市场也很热闹，但整体偏传统，未来感一般，篮子像吊灯，不太像在飞。B 的悬浮篮是金属网篮，底部蓝光推进器，未来感强，玻璃穹顶也很现代，人群也多，但只有一个主篮，另有几个很模糊的篮子，两个前景人物手势有点怪，像在隔空对话。整体看，A 的「多个飘着的小菜篮」和热闹感更贴合要求，画面完整自然；B 的未来感更突出，但飘篮单一，人物略别扭。A 稍微更能直接用。"
+      },
+      {
+       "winner": "now",
+       "why": "要求是未来菜市场、摊位上飘着会飞的小菜篮、热闹。A只有一个悬浮篮子，带蓝色推进灯，未来感强，但只有一个篮子，摊位上看不出“飘着”的小菜篮；两个人伸手的姿势有点怪，像在比划，市场热闹感一般。B有一整排悬浮的竹篮，底部带发光推进器，分布在各个摊位上空，直接对应“摊位上飘着会飞的小菜篮”；摊位上有鱼、蔬菜、橙子，摊主和顾客互动，暖色调，很热闹，复古与未来结合。B更贴合要求，画面也更丰富。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "背景是一座热闹的未来菜市场",
+      "一排排摊位整齐延伸",
+      "摊位上方悬浮飞行的小菜篮",
+      "摊主和顾客挤来挤去、讨价还价，气氛热闹"
+     ],
+     "now": [
+      "一张写实风格的未来菜市场场景照片",
+      "两侧摊位整齐排列",
+      "主角是摊位上空飘着的一群会飞的小菜篮",
+      "一条热闹的室内菜市场通道"
+     ]
+    },
+    "judged": {
+     "intent": "image",
+     "style": "realistic",
+     "style_stated": false,
+     "use": "scenery",
+     "needs": [],
+     "aspect_ratio": "",
+     "brief": "未来的菜市场，摊位上飘着会飞的小菜篮，热闹点"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 21.66,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "AI营养识别",
+        "精准推荐每一餐",
+        "从田间到餐桌",
+        "全程可追溯",
+        "未来菜市场",
+        "新鲜 / 低碳 / 智慧 / 共享",
+        "西红柿",
+        "¥3.58",
+        "小白菜",
+        "¥2.60",
+        "今日特价",
+        "有机菜花",
+        "¥1.50/500g"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "AI营养识别",
+        "精准推荐每一餐",
+        "从田间到餐桌",
+        "全程可追溯",
+        "未来菜市场",
+        "新鲜 / 低碳 / 智慧 / 共享",
+        "西红柿",
+        "¥3.58",
+        "小白菜",
+        "¥2.60",
+        "今日特价",
+        "有机菜花",
+        "¥1.50/500g"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "AI营养识别",
+        "精准推荐每一餐",
+        "从田间到餐桌",
+        "全程可追溯",
+        "未来菜市场",
+        "新鲜 / 低碳 / 智慧 / 共享",
+        "西红柿",
+        "¥3.58",
+        "小白菜",
+        "¥2.60",
+        "今日特价",
+        "有机菜花",
+        "¥1.50/500g"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 16.19,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "23",
+        "81"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "23"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "23",
+        "81"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    },
+    "now": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 16.9,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    }
+   },
+   {
+    "id": "n-image-6",
+    "text": "来个像素风的游戏场景，沙漠中间有座废弃的天文台，傍晚。",
+    "prompts": {
+     "before": {
+      "cards": [
+       "scene-description",
+       "style-anime",
+       "model-gpt-image"
+      ],
+      "prompt": "一张像素风的游戏场景图，带二维动漫画风。傍晚的沙漠一望无际，沙丘起伏，地平线上的夕阳把天空染成橙红到紫色的渐变，光从画面左侧低低地照过来，沙丘一面亮橙、一面落进蓝紫色的阴影。画面中央是唯一的主体：一座废弃的天文台，圆顶开裂、局部塌陷，露出锈红色的金属骨架，石砌外墙斑驳，半边被流沙掩埋。像素点阵清晰，边缘干净，用平涂色块上色，整体是暖橙与冷紫对比的色调。远景平视构图，天文台稍偏离中心，四周留出空旷的沙漠。"
+     },
+     "now": {
+      "cards": [
+       "scene-description",
+       "style-anime",
+       "model-gpt-image"
+      ],
+      "prompt": "一张像素风的游戏场景图，用作游戏关卡的场景画面。背景是傍晚的沙漠，连绵的沙丘向远处延伸，天空从地平线附近的橙红色过渡到上方的深紫蓝色，夕阳低垂在画面一侧的地平线上。画面主体是沙漠中央一座废弃的天文台：圆顶外壳有破损和缺口，露出里面锈蚀的望远镜支架，石砌墙面斑驳开裂，底部被沙子半掩。夕阳从侧面照来，天文台和沙丘的一侧被染成暖橙色，另一侧落在蓝紫色的阴影里，地面拖出长长的影子。像素颗粒清晰，色块分明，用有限的调色板平涂上色，横向构图，天文台位于画面中部。"
+     }
+    },
+    "duels": {
+     "now:plain": [
+      {
+       "winner": "plain",
+       "why": "两张都满足像素风、沙漠、废弃天文台、傍晚，没有硬伤。A 的天文台居中且是主体，穹顶裂开、露出生锈的望远镜机械，沙丘和夕阳的色彩很统一，但画面偏平，地面光影略单调。B 的天文台偏右，细节更丰富：仙人掌、骷髅头、告示牌、远处的台地，场景感和游戏感更强，傍晚氛围也更真实。B 告示牌上的字是模糊的乱码，不过体量很小，可视为背景细节。整体 B 更像可直接使用的游戏场景。A 的“沙漠中间”构图更贴题，但 B 更完整耐看。"
+      },
+      {
+       "winner": "now",
+       "why": "两张都满足像素风、沙漠、废弃天文台、傍晚。A 的像素感偏弱，更像做旧的绘画；穹顶开口的结构有点乱，望远镜只是斜插在里面，路牌上的字是乱码，细节杂（仙人掌、牛头骨）。B 的像素风更纯粹，穹顶裂开后露出锈蚀的望远镜机械，天文台明显位于一片空旷沙海中央，夕阳与星空渐变也更干净，更像可直接用的游戏场景。B 的穹顶结构略有些奇怪，但整体更统一、更有辨识度。"
+      }
+     ],
+     "now:before": [
+      {
+       "winner": "now",
+       "why": "两张都满足要求：像素风、沙漠、废弃天文台、傍晚，都没有硬伤。A 的穹顶裂开、里面有望远镜机构，建筑大而清楚，台阶、拱门和周围废墟石柱让它更像游戏场景，像素感也更强，细节更有故事性。B 更像渐变插画，像素感偏弱，建筑较小，沙丘与天空漂亮，但像素风格不够纯粹。整体 A 更贴合「像素风游戏场景」。"
+      },
+      {
+       "winner": "now",
+       "why": "两张都满足沙漠、废弃天文台、傍晚。B 的像素感更纯正，是真正的低分辨率像素画，有明显的像素块和分层色阶，更像游戏场景；穹顶裂开露出生锈的望远镜机械，台阶、拱门和前景的废墟石柱让天文台的身份和废弃感都很清楚，也有可探索的游戏感。A 画面干净好看，但更像经过像素化滤镜的插画，渐变过于平滑，穹顶破损处只露出铁架，天文台特征不如 B 明显。B 的构图和细节更适合直接做游戏素材。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一张像素风的游戏场景图",
+      "一张像素风的游戏场景图",
+      "傍晚的沙漠一望无际",
+      "一座废弃的天文台",
+      "傍晚的沙漠一望无际"
+     ],
+     "now": [
+      "一张像素风的游戏场景图",
+      "一张像素风的游戏场景图，用作游戏关卡的场景画面",
+      "画面主体是沙漠中央一座废弃的天文台",
+      "画面主体是沙漠中央一座废弃的天文台",
+      "背景是傍晚的沙漠"
+     ]
+    },
+    "judged": {
+     "intent": "image",
+     "style": "anime",
+     "style_stated": true,
+     "use": "scenery",
+     "needs": [],
+     "aspect_ratio": "",
+     "brief": "像素风的游戏场景，沙漠中间有座废弃的天文台，傍晚"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 16.53,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 16.97,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    },
+    "now": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 16.96,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    }
+   },
+   {
+    "id": "n-image-7",
+    "text": "画一幅国画吧，竹林深处一条小溪，溪边有两只白鹭，留白多一些。",
+    "prompts": {
+     "before": {
+      "cards": [
+       "scene-description",
+       "style-anime",
+       "model-gpt-image"
+      ],
+      "prompt": "一幅国画意境的二维手绘动漫插画，画面以大面积留白为主。背景是竹林深处，几丛青绿竹子从画面一侧斜伸进来，竹叶用清晰的墨色线条勾出，远处的竹影淡成浅灰。竹林间一条小溪蜿蜒流过，水面用几笔淡墨线表示波纹。溪边站着两只白鹭，羽毛洁白，细长的脖子和黑色长喙线条干净，一只低头望水，一只微微抬头。柔和的散射光从左上方落下，没有强烈的阴影。构图偏向一侧，空出大片素白纸面。上色用淡彩平涂，整体是墨绿、淡青和米白的素雅色调。"
+     },
+     "now": {
+      "cards": [
+       "scene-description",
+       "style-anime",
+       "model-gpt-image"
+      ],
+      "prompt": "一幅中国水墨国画，用作独立的观赏画作。背景是竹林深处，竹竿和竹叶用浓淡不同的墨色写出，近处墨重，远处渐淡，隐入雾气。一条小溪从竹林间蜿蜒流过，溪水用几笔淡墨勾出。画面主角是溪边的两只白鹭，一只低头望水，一只昂首站立，白羽以留白表现，细长的腿和喙用焦墨点出。宣纸质感，墨色晕染自然，整体以水墨为主、少量淡彩。构图上画面大面积留白，竹林和溪水偏居一侧，留出开阔空灵的空间。"
+     }
+    },
+    "duels": {
+     "now:plain": [
+      {
+       "winner": "now",
+       "why": "两张都画了竹、溪、两只白鹭，并且留白充足。A 的竹林层次深远，雾气朦胧，更贴合“竹林深处”；两只白鹭姿态自然，一只低头觅食，溪水蜿蜒向远处。题款“竹深鹭静图”也贴题，只是落款“戊戌春日写於滙逯”有个别字像是乱码。B 的竹子更清秀，构图也有留白，但白鹭很小，站在石头上，不在溪边水里，细节偏弱。B 的题诗字数多，有几个字像是错字或乱码，比如“虫鸣虚”“月写”，这是硬伤。整体上 A 更深远、更有国画味，白鹭也更突出。"
+      },
+      {
+       "winner": "now",
+       "why": "两张都有竹、溪、两只白鹭，也都留白。A 的白鹭很小、画得偏细线，溪水像一片宽阔湖面，竹林「深处」感较弱；题字清晰，但内容和「丙申夏月」之类略显随意。B 的竹林层层深入、雾气深远，白鹭大而生动（一只觅食、一只站立），溪流蜿蜒入远处，更贴合「竹林深处一条小溪」，右侧大面积留白。B 的题字「戊戌」略有笔误感，但整体不影响使用。B 的主体更突出，构图更完整。"
+      }
+     ],
+     "now:before": [
+      {
+       "winner": "now",
+       "why": "两张都有竹林、小溪、两只白鹭，留白也足够，没有明显的硬伤。A 是水墨写意，墨色浓淡和雾气层次很好，竹林深远，溪水蜿蜒入远处，也有题款和印章，很有国画的完整感。题字「竹深鷺静圖」基本能辨认，「戊戌春日寫於滄逮」个别字有些勉强，但作为落款不碍事。B 偏工笔淡彩，干净清雅，白鹭画得清楚，但溪流只是几条线条，水面表现偏弱，整体更像插画，竹林「深处」的感觉也不如 A。A 的意境和国画韵味更强，更能直接用。"
+      },
+      {
+       "winner": "now",
+       "why": "两张都有竹林、小溪、两只白鹭，也都留了白。A 的竹子偏绿，像工笔设色，溪水只是几道线条，显得单薄；竹林更像一排竹子而不是“深处”。B 的水墨更地道，雾气里的竹林有纵深，小溪蜿蜒入远处，白鹭一站一低头觅食，姿态自然，留白也大气。B 的题字有“戊戌春日写於滬遠”，字形基本成立，只有“滬遠”这种小瑕疵，作为国画的落款反而加分，也不影响使用。整体上 B 更完整、更有意境。"
+      }
+     ]
+    },
+    "said": {
+     "before": [
+      "一幅国画意境的二维手绘动漫插画",
+      "背景是竹林深处",
+      "竹林间一条小溪蜿蜒流过",
+      "溪边站着两只白鹭",
+      "画面以大面积留白为主"
+     ],
+     "now": [
+      "一幅中国水墨国画",
+      "背景是竹林深处",
+      "一条小溪从竹林间蜿蜒流过",
+      "画面主角是溪边的两只白鹭",
+      "构图上画面大面积留白"
+     ]
+    },
+    "judged": {
+     "intent": "image",
+     "style": "anime",
+     "style_stated": true,
+     "use": "scenery",
+     "needs": [],
+     "aspect_ratio": "",
+     "brief": "一幅国画，竹林深处一条小溪，溪边有两只白鹭，留白多一些。"
+    },
+    "plain": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 16.53,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "竹深樹密虫鳴處",
+        "時有微涼不是風",
+        "丙申夏月寫"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "竹深樹密虫鳴處",
+        "時有微涼不是風",
+        "丙申夏月寫"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "竹深树密虫鸣处",
+        "时有微凉不是风",
+        "丙申夏月写"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    },
+    "before": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 14.66,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": []
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    },
+    "now": {
+     "status": "succeeded",
+     "error": "",
+     "seconds": 17.93,
+     "size": "1024x1024",
+     "rounds": [
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "竹深鷺静圖",
+        "戌戌春日寫於滙邊"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "竹深鷺静圖",
+        "戌戌春日寫於瀡逹"
+       ]
+      },
+      {
+       "answers": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "broken": false,
+       "broken_what": "",
+       "texts": [
+        "竹深鷺静圖",
+        "戊戌春日寫於瀘逮"
+       ]
+      }
+     ],
+     "quality": true,
+     "ocr": []
+    }
+   }
+  ]
+ }
+}

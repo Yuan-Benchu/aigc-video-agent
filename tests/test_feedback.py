@@ -146,6 +146,20 @@ def test_pictures_and_clips_are_judged_by_how_many_rounds_they_took():
     assert rows["film"]["kept"] == 1
 
 
+def test_a_film_made_in_one_go_is_a_finished_film():
+    """一次出完：只有第一镜出图，整条一次交出去。后面几镜没出图不算没人要，也不用再接成片。"""
+    shots = [shot(1, candidates=["a"], batches=[["a"]], selected="a"), shot(2), shot(3)]
+    one_go = project("p", shots=shots, onetake={"videos": [{"task_id": "whole", "seconds": [3, 3, 3]}]})
+    made = {"a": "image-model", "whole": "video-model"}
+
+    rows = rows_of(projects=[one_go], providers=made)
+    assert (rows["script"]["shown"], rows["script"]["used"]) == (3, 3)
+    assert [(rows[key]["shown"], rows[key]["kept"]) for key in ("clip", "film")] == [(1, 1), (1, 1)]
+
+    failed = rows_of(projects=[one_go], providers=made, status={"whole": "failed"})
+    assert [(failed[key]["shown"], failed[key]["kept"]) for key in ("clip", "film")] == [(1, 0), (1, 0)]
+
+
 def test_the_recommended_model_counts_as_taken_only_when_it_was_used():
     plans = [plan("a", draft_kind="prompt", draft="一只猫", recommended={"image": "wan"}),
              plan("b", draft_kind="prompt", draft="一只狗", recommended={"image": "wan"}),
@@ -199,6 +213,7 @@ def test_from_a_sentence_to_the_numbers(tmp_path):
     with TestClient(create_app(settings_for(tmp_path, anthropic_api_key=API_KEY))) as client:
         client.app.state.intent_client, seen = fake_claude(staged(judged, outline, writer="大纲编写员"))
         first = client.post("/api/intent", data={"text": "生成一个小猫的短剧视频", "rewrite": "later"}).json()
+        judged.update(use="story")
         fixed = client.post("/api/intent/correct", data={"plan_id": first["plan_id"], "intent": "short_drama"}).json()
         asked = len(seen)
         request = fixed["rewrite_request"]
@@ -212,7 +227,8 @@ def test_from_a_sentence_to_the_numbers(tmp_path):
         refused = client.post("/api/intent/correct", data={"plan_id": first["plan_id"], "intent": "evaluate"})
         missing = client.post("/api/intent/correct", data={"plan_id": "nope", "intent": "film"})
 
-    assert first["intent"] == "ad_video" and asked == 1  # 改正类别不用再问一遍大模型
+    assert first["intent"] == "ad_video" and asked == 2  # 改正类别：把这一类告诉大模型，再想一遍
+    assert "<user_correction>short_drama（短剧视频生成）</user_correction>" in seen[1].content.decode("utf-8")
     assert fixed["intent"] == "short_drama" and fixed["scene"] == "short_drama" and fixed["tag_labels"]["use"] == "剧情故事"
     assert request["kind"] == "short_drama" and written["prompt"].splitlines()[0] == "片名：窗台"
     assert written["outline"]["turn"] == "狗把球叼回来"
@@ -222,9 +238,31 @@ def test_from_a_sentence_to_the_numbers(tmp_path):
 
 
 
-def test_the_page_shows_the_weak_spot_of_the_script_step():
-    """拆分镜最弱的是「点名的东西会漏」，离线那一格要看得到，不能只说没有重复。"""
-    from app.feedback.offline import offline_scores
+def test_the_film_step_says_how_many_frames_come_through_untouched():
+    """接成一条最要紧的是原片动没动过。页面上的数和 docs/film/joins.json 是同一份，以前的做法是多少也写。"""
+    from app.feedback.offline import FILM_RESULT, offline_scores
 
-    script = offline_scores()["script"]
-    assert 0 < script["good"] < script["total"] and "点名" in script["name"] and "重复" in script["detail"]
+    film, rows = offline_scores()["film"], json.loads(FILM_RESULT.read_text(encoding="utf-8"))["joins"]
+    alike = [row["new"] for row in rows if not row["differs"]]
+    assert (film["good"], film["total"]) == (sum(new["same"] for new in alike), sum(new["frames"] for new in alike))
+    assert "以前逐帧重写" in film["detail"] and "停下来问" in film["detail"]
+
+
+def test_the_script_step_says_how_much_of_what_was_asked_for_gets_filmed():
+    """拆分镜最要紧的是「点名的东西拍没拍到」，离线那一格要看得到，不能只说没有重复。"""
+    from app.feedback.offline import OUTLINE_RESULT, offline_scores
+
+    script, fresh = offline_scores()["script"], json.loads(OUTLINE_RESULT.read_text(encoding="utf-8"))["fresh"]
+    now, before = (fresh["versions"][fresh[which]]["shots"]["asked"] for which in ("current", "previous"))
+    assert [script["good"], script["total"]] == now and 0 < script["good"] <= script["total"]  # 现在这版在没看过的那份题上考的
+    assert "点名" in script["name"] and "重复" in script["detail"] and f"上一版是 {before[0]}/{before[1]}" in script["detail"]
+
+
+def test_the_prompt_step_says_how_rewriting_compares_with_the_users_own_words():
+    """改写到底有没有用，得和「原话直接出图」比。页面上赢的输的都写，数和存着的成绩是同一份。"""
+    from app.feedback.offline import REWRITE_RESULT, offline_scores
+
+    prompt, exam = offline_scores()["prompt"], json.loads(REWRITE_RESULT.read_text(encoding="utf-8"))["second"]["summary"]
+    assert (prompt["good"], prompt["total"]) == (exam["usable"]["now"], exam["total"])
+    for pair, whom in (("now:plain", "比原话"), ("now:before", "比上一版")):
+        assert "{} {good} 好 {same} 平 {bad} 差".format(whom, **exam["duels"][pair]) in prompt["detail"]

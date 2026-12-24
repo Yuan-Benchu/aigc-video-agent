@@ -12,6 +12,7 @@ store 填 False：不让对方把这次对话存下来。
 
 from __future__ import annotations
 
+import copy
 import time
 
 import httpx
@@ -49,13 +50,20 @@ class GPTClient:
             transport=transport,
         )
         self._retries = retries
+        self._timeout = self._http.timeout
+
+    def with_options(self, *, timeout: float, max_retries: int) -> GPTClient:
+        """同一条连接，换一种等法。名字和用法照 Anthropic 的 SDK 来，接力那边对两家用同一行代码。"""
+        other = copy.copy(self)
+        other._timeout, other._retries = httpx.Timeout(timeout), max_retries
+        return other
 
     def create(self, body: dict) -> httpx.Response:
         """发一次请求。值得重试的失败（连不上、限流、对方服务器出错）等一下再发，最多重发 retries 次。"""
         for attempt in range(self._retries + 1):
             is_last = attempt == self._retries
             try:
-                response = self._http.post("/responses", json=body)
+                response = self._http.post("/responses", json=body, timeout=self._timeout)
             except httpx.TransportError:
                 if is_last:
                     raise
@@ -118,13 +126,20 @@ def ask_gpt(client: GPTClient, model: str, instructions: str, message: str, sche
         raise IntentError("OpenAI 的接口太久没回话。") from error
     except httpx.TransportError as error:
         raise IntentError("没连上 OpenAI 的接口，检查网络。") from error
+    return read_payload(response, model), time.perf_counter() - started
+
+
+def read_payload(response: httpx.Response, model: str) -> dict:
+    """接口的回话 → 里面的 JSON。出错的、不是约定格式的，都翻成 IntentError。"""
     if response.status_code != 200:
         raise _failure(response, model)
     try:
         payload = response.json()
     except ValueError as error:
         raise IntentError("OpenAI 回的不是 JSON。") from error
-    return payload, time.perf_counter() - started
+    if not isinstance(payload, dict):
+        raise IntentError("OpenAI 回的不是约定的格式。")
+    return payload
 
 
 def usage_of(usage: dict | None) -> dict:
@@ -165,10 +180,11 @@ def classify_with_gpt(
     few_shot: bool = True,
     history: list[dict] | None = None,
     attachments: int = 0,
+    corrected: str = "",
 ) -> dict:
     """问一次 GPT：判断是哪件事、贴标签。参数和回的东西都和 classify_with_claude 一样。"""
     payload, seconds = ask_gpt(
-        client, model, system_prompt(few_shot), user_message(text, history or [], attachments), "intent", OUTPUT_SCHEMA
+        client, model, system_prompt(few_shot), user_message(text, history or [], attachments, corrected), "intent", OUTPUT_SCHEMA
     )
     extra = {"model": str(payload.get("model") or model), "usage": usage_of(payload.get("usage")), "seconds": round(seconds, 2)}
     answer, refused = answer_of(payload, "判断")

@@ -230,9 +230,11 @@ def test_every_page_opens_on_data_from_the_old_version(tmp_path):
     write_json(tmp_path / "evaluations" / "before.json", {"kind": "image", "checks": [], "metrics": {}, "task_id": "before"})
 
     with TestClient(create_app(settings_for(tmp_path)), raise_server_exceptions=False) as client:
-        ids = {"task_id": "before", "project_id": project["id"], "recut_id": "0" * 32}
+        ids = {"task_id": "before", "project_id": project["id"], "recut_id": "0" * 32, "conversation_id": "0" * 32, "name": "0" * 16 + ".png", "split_id": "0" * 32, "pick_id": "0" * 32}
         statuses = get_everything(client, ids)
-        assert statuses.pop("/api/recuts/{recut_id}") == 404  # 老数据里没有改片
+        # 老数据里没有改片，也没有存下来的对话，更没有正在拆的镜头，也没挑过片
+        for path in ("/api/recuts/{recut_id}", "/api/storyboards/splits/{split_id}", "/api/intent/conversations/{conversation_id}", "/api/intent/conversations/{conversation_id}/pictures/{name}", "/api/creative/{pick_id}/looks/{task_id}.jpg"):
+            assert statuses.pop(path) == 404
         assert {path: status for path, status in statuses.items() if status != 200} == {}
 
         # 老项目接着往下做：改字、出图、挑图、出视频

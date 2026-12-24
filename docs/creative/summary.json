@@ -1,0 +1,140 @@
+{
+ "writer": "gpt-6.2-sol",
+ "painter": "gpt-image-2",
+ "judges": [
+  "claude-haiku-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "sets": {
+  "practice": {
+   "questions": 8,
+   "chance": 0.2,
+   "methods": {
+    "ours": {
+     "label": "平台的做法",
+     "right": 8,
+     "range": [
+      0.676,
+      1.0
+     ],
+     "ours_better": 0,
+     "ours_worse": 0,
+     "luck": null
+    },
+    "told": {
+     "label": "给了人群，几条摆一起直接挑",
+     "right": 7,
+     "range": [
+      0.529,
+      0.978
+     ],
+     "ours_better": 1,
+     "ours_worse": 0,
+     "luck": 1.0
+    },
+    "blind": {
+     "label": "不给人群，让大模型看图挑",
+     "right": 4,
+     "range": [
+      0.215,
+      0.785
+     ],
+     "ours_better": 4,
+     "ours_worse": 0,
+     "luck": 0.125
+    },
+    "quality": {
+     "label": "只看画质评测分",
+     "right": 0,
+     "range": [
+      0.0,
+      0.324
+     ],
+     "ours_better": 8,
+     "ours_worse": 0,
+     "luck": 0.008
+    }
+   },
+   "ranked_again": 8,
+   "same_first": 8,
+   "gate": {
+    "typos": 4,
+    "caught": 4,
+    "fine": 16,
+    "wronged": 0
+   },
+   "pairs": 32,
+   "to_senior": 13,
+   "ties": 4,
+   "usd": {
+    "ours": 0.407,
+    "all": 0.763
+   }
+  },
+  "exam": {
+   "questions": 16,
+   "chance": 0.2,
+   "methods": {
+    "ours": {
+     "label": "平台的做法",
+     "right": 14,
+     "range": [
+      0.64,
+      0.965
+     ],
+     "ours_better": 0,
+     "ours_worse": 0,
+     "luck": null
+    },
+    "told": {
+     "label": "给了人群，几条摆一起直接挑",
+     "right": 16,
+     "range": [
+      0.806,
+      1.0
+     ],
+     "ours_better": 0,
+     "ours_worse": 2,
+     "luck": 0.5
+    },
+    "blind": {
+     "label": "不给人群，让大模型看图挑",
+     "right": 7,
+     "range": [
+      0.231,
+      0.668
+     ],
+     "ours_better": 8,
+     "ours_worse": 1,
+     "luck": 0.039
+    },
+    "quality": {
+     "label": "只看画质评测分",
+     "right": 1,
+     "range": [
+      0.011,
+      0.283
+     ],
+     "ours_better": 14,
+     "ours_worse": 1,
+     "luck": 0.001
+    }
+   },
+   "ranked_again": 8,
+   "same_first": 8,
+   "gate": {
+    "typos": 8,
+    "caught": 7,
+    "fine": 32,
+    "wronged": 3
+   },
+   "pairs": 60,
+   "to_senior": 10,
+   "ties": 18,
+   "usd": {
+    "ours": 0.428,
+    "all": 0.79
+   }
+  }
+ }
+}

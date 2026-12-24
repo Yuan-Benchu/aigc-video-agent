@@ -32,6 +32,7 @@ class Skill:
     styles: tuple[str, ...] = ()
     needs: tuple[str, ...] = ()
     models: tuple[str, ...] = ()  # 型号优缺点表（market.py）里的 id
+    alone: bool = False  # 对上了就只用这一张：别的卡片写的字体、留白、机位，会压住这个型号自己的设计
 
 
 SKILLS: tuple[Skill, ...] = (
@@ -242,6 +243,18 @@ SKILLS: tuple[Skill, ...] = (
         "gpt-image-2-prompting skill（它的出处：PixVerse 的 GPT Image 2 写法指南、wuyoscar/GPT-Image2-Skill）",
         models=("gpt-image-2",),
     ),
+    Skill(
+        "poster-gpt-image", "GPT Image 的海报写法", "它自己会排版、会配色：原话打底，只把要紧的几句说死。",
+        (
+            "照这个样子写成一段：一张〔热闹抢眼〕的〔促销海报〕：〔用户的原话，只改错别字、补标点，一个词不换〕。配〔一两样这个主题离不开的图案〕。图上的字：“……”“……”。除了这些字，不编别的价格、优惠、日期、电话、地址和店名；图标、箭头、贴纸这类装饰可以有。",
+            "成品和劲头跟着用途走：促销海报热闹抢眼，请柬雅致，表情包有梗，视频封面一眼看懂。画的就是成品本身，不画它贴在墙上、门上，或者拿在手里的样子；形状照他说的，横幅是横着的长条。",
+            "要写的字一行一对双引号。价目表、菜单、通知、节目单，标题就是它自己的名字，也写上。",
+            "字体、留白、机位、光线、「写实照片」都不写：标题字怎么做、颜色怎么配，留给它设计。写死了，海报就成了一张照片压一行黑体字。<style> 是平台归的类，也不写进去。",
+            "全文不超过 150 个字。",
+        ),
+        "本项目的对照（docs/benchmark/rewrite.json）：海报让它自己排版，盲比赢过把字体、留白写死的",
+        intents=("poster_image",), capabilities=("t2i",), models=("gpt-image-2",), alone=True,
+    ),
 )
 
 BY_ID = {skill.id: skill for skill in SKILLS}
@@ -270,6 +283,8 @@ def select_skills(intent_id: str, capability: str = "", style: str = "", needs: 
     if intent_id in FILM_IDS:
         # 这一步只写大纲。画风写进「调子」那一格就够了，构图、光线这些留到拆镜头和出图的时候
         chosen = [skill for skill in chosen if skill.intents == (intent_id,)]
+    if alone := [skill for skill in chosen if skill.alone]:
+        return alone
     # 超了就从需求那几张里往下减；型号那张留着，它说的是这次真正要用的型号
     for_model = [skill for skill in chosen if skill.models]
     others = [skill for skill in chosen if not skill.models]

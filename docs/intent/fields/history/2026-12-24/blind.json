@@ -1,0 +1,288 @@
+{
+  "sentences": 58,
+  "right": {
+    "uses_reference_image": {
+      "claude-haiku-5-5": 58,
+      "gpt-6-luna": 58,
+      "claude-opus-5-5": 58,
+      "relay": 58
+    },
+    "duration_seconds": {
+      "claude-haiku-5-5": 58,
+      "gpt-6-luna": 57,
+      "claude-opus-5-5": 58,
+      "relay": 57
+    },
+    "shot_count": {
+      "claude-haiku-5-5": 56,
+      "gpt-6-luna": 55,
+      "claude-opus-5-5": 55,
+      "relay": 55
+    },
+    "aspect_ratio": {
+      "claude-haiku-5-5": 58,
+      "gpt-6-luna": 58,
+      "claude-opus-5-5": 58,
+      "relay": 58
+    },
+    "style": {
+      "claude-haiku-5-5": 54,
+      "gpt-6-luna": 57,
+      "claude-opus-5-5": 58,
+      "relay": 57
+    },
+    "style_stated": {
+      "claude-haiku-5-5": 58,
+      "gpt-6-luna": 58,
+      "claude-opus-5-5": 58,
+      "relay": 58
+    },
+    "use": {
+      "claude-haiku-5-5": 43,
+      "gpt-6-luna": 57,
+      "claude-opus-5-5": 57,
+      "relay": 57
+    },
+    "needs": {
+      "claude-haiku-5-5": 50,
+      "gpt-6-luna": 58,
+      "claude-opus-5-5": 58,
+      "relay": 58
+    },
+    "brief": {
+      "claude-haiku-5-5": 58,
+      "gpt-6-luna": 48,
+      "claude-opus-5-5": 56,
+      "relay": 58
+    },
+    "whole": {
+      "claude-haiku-5-5": 33,
+      "gpt-6-luna": 43,
+      "claude-opus-5-5": 53,
+      "relay": 52
+    }
+  },
+  "versus": {
+    "before": "claude-opus-5-5",
+    "after": "relay",
+    "uses_reference_image": {
+      "gained": 0,
+      "lost": 0,
+      "luck": null
+    },
+    "duration_seconds": {
+      "gained": 0,
+      "lost": 1,
+      "luck": 1.0
+    },
+    "shot_count": {
+      "gained": 1,
+      "lost": 1,
+      "luck": 1.0
+    },
+    "aspect_ratio": {
+      "gained": 0,
+      "lost": 0,
+      "luck": null
+    },
+    "style": {
+      "gained": 0,
+      "lost": 1,
+      "luck": 1.0
+    },
+    "style_stated": {
+      "gained": 0,
+      "lost": 0,
+      "luck": null
+    },
+    "use": {
+      "gained": 1,
+      "lost": 1,
+      "luck": 1.0
+    },
+    "needs": {
+      "gained": 0,
+      "lost": 0,
+      "luck": null
+    },
+    "brief": {
+      "gained": 2,
+      "lost": 0,
+      "luck": 0.5
+    },
+    "whole": {
+      "gained": 3,
+      "lost": 4,
+      "luck": 1.0
+    }
+  },
+  "wrong": {
+    "claude-haiku-5-5": {
+      "b-ad-4": [
+        "use"
+      ],
+      "b-ad-2": [
+        "style",
+        "needs"
+      ],
+      "b-ad-6": [
+        "needs"
+      ],
+      "b-ad-8": [
+        "needs"
+      ],
+      "b-film-1": [
+        "style"
+      ],
+      "b-film-3": [
+        "needs"
+      ],
+      "b-film-5": [
+        "shot_count"
+      ],
+      "b-film-4": [
+        "needs"
+      ],
+      "b-film-8": [
+        "shot_count"
+      ],
+      "b-poster-1": [
+        "use"
+      ],
+      "b-poster-4": [
+        "use"
+      ],
+      "b-poster-3": [
+        "use"
+      ],
+      "b-poster-5": [
+        "style"
+      ],
+      "b-poster-6": [
+        "use"
+      ],
+      "b-poster-7": [
+        "use"
+      ],
+      "b-poster-9": [
+        "use"
+      ],
+      "b-image-1": [
+        "style"
+      ],
+      "b-image-9": [
+        "use",
+        "needs"
+      ],
+      "b-clip-1": [
+        "use"
+      ],
+      "b-clip-2": [
+        "use"
+      ],
+      "b-clip-3": [
+        "use",
+        "needs"
+      ],
+      "b-clip-5": [
+        "use"
+      ],
+      "b-clip-4": [
+        "use"
+      ],
+      "b-clip-6": [
+        "use",
+        "needs"
+      ],
+      "b-clip-8": [
+        "use"
+      ]
+    },
+    "gpt-6-luna": {
+      "b-ad-1": [
+        "shot_count"
+      ],
+      "b-ad-5": [
+        "shot_count"
+      ],
+      "b-ad-9": [
+        "brief"
+      ],
+      "b-drama-4": [
+        "brief"
+      ],
+      "b-drama-8": [
+        "brief"
+      ],
+      "b-film-1": [
+        "brief"
+      ],
+      "b-film-2": [
+        "brief"
+      ],
+      "b-film-7": [
+        "style"
+      ],
+      "b-film-4": [
+        "shot_count",
+        "brief"
+      ],
+      "b-film-9": [
+        "duration_seconds"
+      ],
+      "b-poster-5": [
+        "brief"
+      ],
+      "b-poster-8": [
+        "use"
+      ],
+      "b-image-3": [
+        "brief"
+      ],
+      "b-image-9": [
+        "brief"
+      ],
+      "b-clip-7": [
+        "brief"
+      ]
+    },
+    "claude-opus-5-5": {
+      "b-ad-1": [
+        "shot_count"
+      ],
+      "b-film-4": [
+        "shot_count"
+      ],
+      "b-film-8": [
+        "shot_count"
+      ],
+      "b-image-9": [
+        "use",
+        "brief"
+      ],
+      "b-clip-7": [
+        "brief"
+      ]
+    },
+    "relay": {
+      "b-ad-1": [
+        "shot_count"
+      ],
+      "b-ad-5": [
+        "shot_count"
+      ],
+      "b-film-7": [
+        "style"
+      ],
+      "b-film-4": [
+        "shot_count"
+      ],
+      "b-film-9": [
+        "duration_seconds"
+      ],
+      "b-poster-8": [
+        "use"
+      ]
+    }
+  }
+}

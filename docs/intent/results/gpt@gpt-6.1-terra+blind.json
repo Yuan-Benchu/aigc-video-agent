@@ -75,16 +75,16 @@
   "spend": {
     "calls": 100,
     "tokens": {
-      "input_tokens": 12629,
-      "output_tokens": 11443,
-      "cache_read_input_tokens": 405426,
+      "input_tokens": 24443,
+      "output_tokens": 14319,
+      "cache_read_input_tokens": 482112,
       "cache_creation_input_tokens": 0
     },
-    "usd_total": 0.0901,
-    "usd_per_call": 0.0009,
-    "usd_per_call_cold": 0.00475,
-    "seconds_median": 2.92,
-    "seconds_p90": 4.41
+    "usd_total": 0.1201,
+    "usd_per_call": 0.0012,
+    "usd_per_call_cold": 0.00578,
+    "seconds_median": 2.75,
+    "seconds_p90": 3.4
   },
   "answered_by_other_model": 0
 }

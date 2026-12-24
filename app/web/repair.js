@@ -1,8 +1,8 @@
-// 让它自己改到对：字没写对的图，让它自己看、自己想、自己重出。过程一步一步画在那张任务卡片下面。
+// 让它自己改到对：字没写对的图，先照规矩换个写字考过的型号重出，还不对再让大模型看着结果想。过程一步一步画在那张任务卡片下面。
 // 新出的图就是普通任务，会出现在生成记录里；这里只管开始和看过程。
 // 用到的接口：
 //   POST /api/tasks/{id}/repair   开始改。要给出该有的字、最多花多少钱
-//   GET  /api/repairs             每一次的全过程：想了什么、做了什么、看到什么、最后怎样
+//   GET  /api/repairs             每一次的全过程：每一步是谁定的、想了什么、做了什么、看到什么、最后怎样
 
 const REPAIR_POLL_MILLISECONDS = 1500;
 const REPAIR_OFFLINE_MILLISECONDS = 10000; // 连不上后端时，隔久一点再问
@@ -40,7 +40,7 @@ function askRepair(texts) {
     title: "让它自己改到对",
     body: [
       el("p", { text: `该有的字：${inQuotes(texts)}` }),
-      el("p", { className: "hint", text: `看图上读到了什么，想想哪里不对，再换个说法或换个型号重出。最多再出 ${repairRounds} 张，字对了就停。` }),
+      el("p", { className: "hint", text: `先照规矩：有写字考过、张张全对的型号，就换成其中最便宜的重出。没有，或者字还不对，再让大模型看着结果想，换个说法或换个型号。最多再出 ${repairRounds} 张，字对了就停。` }),
       el("div", { className: "field" }, el("label", { for: "repair-budget", text: "出图最多花多少钱（元）" }), budget),
     ],
     confirmLabel: "开始改",
@@ -96,10 +96,10 @@ async function refreshRepairs() {
   }
 }
 
-// 一步：想、做、看，各占一行。第一步只有「看」，看的是原来那张
+// 一步：想、做、看，各占一行。照规矩定的，「想」那一行写「规矩」。第一步只有「看」，看的是原来那张
 function renderRepairStep(step) {
   const made = latestTasks.find((task) => task.id === step.task_id);
-  const rows = [["想", step.thought], ["做", step.did], ["看", step.saw]].filter(([, text]) => text);
+  const rows = [[step.by === "rule" ? "规矩" : "想", step.thought], ["做", step.did], ["看", step.saw]].filter(([, text]) => text);
   return el("dl", {}, ...rows.flatMap(([name, text]) => [
     el("dt", { text: name }),
     el("dd", {}, text, name === "看" && made?.result_url ? el("a", { href: made.result_url, target: "_blank", text: "看这张" }) : null),
@@ -116,8 +116,9 @@ function renderRepair(taskId) {
 
   let ending = "";
   if (!running) {
-    const spent = made.length ? `又出了 ${made.length} 张${yuan ? `，花了 ${yuan.toFixed(2)} 元` : ""}。` : "";
-    ending = `${REPAIR_ENDINGS[record.status]}${record.error ? `：${record.error}` : "。"}${spent}`;
+    const spent = made.length ? `又出了 ${made.length} 张${yuan ? `，出图花了 ${yuan.toFixed(2)} 元` : ""}。` : "";
+    const fine = record.status === "passed" && !made.length; // 看图模型抄下来是对的：是认字程序看错了，没有重出
+    ending = fine ? "这张的字本来就对，没有重出。" : `${REPAIR_ENDINGS[record.status]}${record.error ? `：${record.error}` : "。"}${spent}`;
   } else if (!last) ending = "正在看图上的字…";
   else ending = last.did && !last.saw ? "正在出图…" : "正在想怎么改…";
 

@@ -11,6 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.config import PROJECT_ROOT, load_settings  # noqa: E402
+from app.connect.libtv import MCP_URL, LibTV  # noqa: E402
 from app.providers.catalog import build_model_listings  # noqa: E402
 
 
@@ -25,8 +26,10 @@ def main() -> None:
                              ("Gemini", settings.gemini_api_key)):
         print(f"意图识别 {name}：{'已配置' if configured else '未配置'}")
     print("型号：")
-    for listing in build_model_listings(settings):
-        state = "能用" if listing.available else f"还没填 {'、'.join(listing.missing_settings)}"
+    # 只看本机存没存着授权，不去连 LibTV
+    libtv = LibTV(settings.connect_dir or settings.data_dir / "connect", url=settings.libtv_url or MCP_URL)
+    for listing in build_model_listings(settings, libtv):
+        state = "能用" if listing.available else listing.not_ready or f"还没填 {'、'.join(listing.missing_settings)}"
         print(f"  {listing.provider.label}：{state}")
 
 

@@ -1,13 +1,28 @@
-"""本机页面的浏览器请求检查。服务仍应只监听回环地址。"""
+"""只认本机来的请求：看来访地址、Host 头，和浏览器说的来源。"""
 
 import re
+from ipaddress import ip_address
 
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.responses import PlainTextResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 
+def _from_this_machine(scope: Scope) -> bool:
+    """来访地址是不是这台电脑。Host 头是对方自己写的，只看它，局域网里的机器照样能冒充。"""
+    client = scope.get("client")
+    if client is None or client[0] == "testclient":  # 没有网络地址的，和进程内的测试
+        return True
+    try:
+        address = ip_address(client[0])
+    except ValueError:
+        return False
+    return (getattr(address, "ipv4_mapped", None) or address).is_loopback
+
+
 def _allowed(scope: Scope) -> bool:
+    if not _from_this_machine(scope):
+        return False
     headers = Headers(scope=scope)
     hosts = headers.getlist("host")
     if len(hosts) != 1:

@@ -1,4 +1,4 @@
-"""评测的接口：给生成完的任务打分、记人工判定、把所有结果汇总成成绩表。
+"""评测的接口：给生成完的任务打分、记人工判定、把所有结果汇总成成绩表；给切成几段的现成片子逐段认字。
 
 分数和人工判定都存成文件（一个任务一个 JSON），下次直接读。
 """
@@ -14,15 +14,18 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from app.evaluation.adherence import DEFAULT_JUDGE_MODEL, AdherenceError, calls_needed, look_with_model
 from app.evaluation.diversity import PURPOSES, judge_diversity, measure_diversity
 from app.evaluation.human import InvalidVerdict, make_verdict, measure_agreement, suggest_lines
-from app.evaluation.media import MediaReadError, read_clip
+from app.evaluation.media import Clip, MediaReadError, read_clip
 from app.evaluation.records import collect, evaluate_task_result, read_folder, read_json, write_json
 from app.evaluation.summary import DIMENSIONS, summarize, with_dimensions
-from app.evaluation.text import build_rapidocr_engine
+from app.evaluation.text import OcrEngine, build_rapidocr_engine, check_part, read_part, wrong_texts
+from app.evaluation.text_matching import normalize
 from app.evaluation.thresholds import ThresholdsError
+from app.storyboard.recut import _folder as recut_folder, _load as load_recut, _source as recut_source
 
 router = APIRouter(prefix="/api")
 
 TEXT_SEPARATORS = ",，\n"
+RECUT_TEXTS_FILE = "expected_texts.json"  # 放在这次改片自己的文件夹里：这条片子该有哪些字
 
 
 def split_expected_texts(raw: str) -> list[str]:
@@ -45,6 +48,17 @@ def _require_task(request: Request, task_id: str):
     if task is None:
         raise HTTPException(status_code=404, detail="没有这个任务")
     return task
+
+
+def _for_page(report: dict) -> dict:
+    return {**with_dimensions(report), "wrong_texts": wrong_texts(report)}
+
+
+async def _ocr_engine(state) -> OcrEngine:
+    """认字模型第一次用到才加载，之后一直用同一个。"""
+    if state.ocr_engine is None:
+        state.ocr_engine = await asyncio.to_thread(build_rapidocr_engine)
+    return state.ocr_engine
 
 
 @router.post("/tasks/{task_id}/evaluation")
@@ -81,15 +95,14 @@ async def evaluate_task(
 
     # 评测很吃 CPU：一次只跑一个，并且放到线程里跑，不堵住别的请求
     async with state.evaluation_lock:
-        if state.ocr_engine is None:
-            state.ocr_engine = await asyncio.to_thread(build_rapidocr_engine)
+        engine = await _ocr_engine(state)
         try:
             report = await asyncio.to_thread(
                 evaluate_task_result,
                 task,
                 expected_texts=expected_texts,
                 rigid_subject=rigid_subject,
-                ocr_engine=state.ocr_engine,
+                ocr_engine=engine,
                 model_judge=judge,
                 checklist=questions,
             )
@@ -101,7 +114,7 @@ async def evaluate_task(
             raise HTTPException(status_code=500, detail=str(error)) from error
 
     write_json(_report_path(request, task_id), report)
-    return {"evaluation": with_dimensions(report)}
+    return {"evaluation": _for_page(report)}
 
 
 @router.get("/tasks/{task_id}/evaluation")
@@ -109,7 +122,7 @@ def read_evaluation(task_id: str, request: Request) -> dict:
     path = _report_path(request, task_id)
     if not path.is_file():
         raise HTTPException(status_code=404, detail="这个任务还没评测过")
-    return {"evaluation": with_dimensions(read_json(path))}
+    return {"evaluation": _for_page(read_json(path))}
 
 
 @router.post("/tasks/{task_id}/verdict")
@@ -141,7 +154,7 @@ def _dimension_list() -> list[dict]:
 @router.get("/evaluations")
 def list_evaluations(request: Request) -> dict:
     """以前评过的全部结果。页面一打开就读它，刷新以后评测结果还在。"""
-    reports = {task_id: with_dimensions(report) for task_id, report in read_folder(request.app.state.evaluations_dir).items()}
+    reports = {task_id: _for_page(report) for task_id, report in read_folder(request.app.state.evaluations_dir).items()}
     return {"evaluations": reports, "dimensions": _dimension_list()}
 
 
@@ -188,3 +201,49 @@ def read_summary(request: Request) -> dict:
         "agreement": measure_agreement(pairs) if pairs else None,
         "line_suggestions": suggest_lines(pairs),
     }
+
+
+# ---- 改现成的片子：切开以后逐段认字，看该换哪一段 ----
+
+_PART_MEMORY: dict[tuple, dict] = {}  # 同一段、同样的字只认一遍：换掉一段以后，别的段不用重认
+
+
+def _read_shot(folder: Path, shot: dict) -> Clip:
+    """这一段现在的画面：换过就读传上来的那个文件，没换就从原片里拿那一截。
+
+    不读切出来的小文件：有的段切不出来；没有 ffmpeg 时小文件是重新编码过的，字会更糊。考的时候（validate_part_texts.py）也是从原片里拿。
+    """
+    if shot["replacement"]:
+        return read_clip(folder / shot["replacement"])
+    fps = shot.get("fps") or shot["frames"] / shot["seconds"]  # 以前的版本切的没记帧率
+    return read_part(recut_source(folder), shot["start_frame"], shot["frames"], fps)
+
+
+@router.post("/recuts/{recut_id}/texts")
+async def check_recut_texts(recut_id: str, request: Request, expected_text: str = Form(""), again: bool = Form(False)) -> dict:
+    """填上片子里应该出现的字，逐段认一遍：哪一段写错了，从这一段的第几秒开始错。只在本机认，不调模型。
+
+    again 是照上次填的再看一遍：刷新页面回来，或者刚换掉一段。
+    """
+    state, folder = request.app.state, recut_folder(request, recut_id)
+    saved = folder / RECUT_TEXTS_FILE
+    if again:
+        expected = read_json(saved)["expected"] if saved.is_file() else []
+    else:
+        expected = [text for text in dict.fromkeys(split_expected_texts(expected_text)) if normalize(text)]
+        write_json(saved, {"expected": expected})
+    shots = []
+    for shot in load_recut(folder)["shots"] if expected else []:
+        replaced_at = (folder / shot["replacement"]).stat().st_mtime_ns if shot["replacement"] else 0
+        key = (recut_id, shot["shot"], replaced_at, *expected)
+        if key not in _PART_MEMORY:
+            async with state.evaluation_lock:  # 一段一段地占着，片子长的时候别的评测也插得进来
+                engine = await _ocr_engine(state)
+                try:
+                    if key not in _PART_MEMORY:  # 接连换两段时两次请求会撞上，等的时候别人可能已经认过这一段了
+                        _PART_MEMORY[key] = await asyncio.to_thread(lambda: check_part(_read_shot(folder, shot), expected, engine))
+                except MediaReadError as error:
+                    raise HTTPException(status_code=422, detail=str(error)) from error
+        shots.append({"shot": shot["shot"], **_PART_MEMORY[key]})
+    seen = {text["target"] for shot in shots for text in shot["texts"]}
+    return {"texts": {"expected": expected, "shots": shots, "never_seen": [target for target in expected if target not in seen]}}

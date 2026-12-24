@@ -65,11 +65,23 @@ def read_clip(path: Path, max_frames: int = DEFAULT_MAX_FRAMES) -> Clip:
     raise MediaReadError(f"不认识的文件类型：{extension or '没有后缀'}")
 
 
-def _read_video(path: Path, max_frames: int) -> Clip:
+def open_video(path: Path) -> cv2.VideoCapture:
+    """打开一段视频。打不开的、里面没有画面的，当场报出来。
+
+    只有声音的 mp4，Windows 上 OpenCV 也说打得开，可是一去取帧就再也不回来。看宽是不是 0 就认得出。
+    不能看帧数：浏览器录的 webm 没写长度，帧数是个负数，画面好好的。
+    """
     capture = cv2.VideoCapture(str(path))
+    opened = capture.isOpened()
+    if not opened or capture.get(cv2.CAP_PROP_FRAME_WIDTH) <= 0:
+        capture.release()
+        raise MediaReadError(f"{'视频里没有画面' if opened else '视频打不开'}：{path.name}")
+    return capture
+
+
+def _read_video(path: Path, max_frames: int) -> Clip:
+    capture = open_video(path)
     try:
-        if not capture.isOpened():
-            raise MediaReadError(f"视频打不开：{path}")
         fps = float(capture.get(cv2.CAP_PROP_FPS)) or 0.0
         announced = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
         stride = max(1, math.ceil(announced / max_frames)) if announced > 0 else 1

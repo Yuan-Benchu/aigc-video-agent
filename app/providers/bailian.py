@@ -1,14 +1,17 @@
-"""阿里百炼的万相 wan3.0-video：文生视频和图生视频，按秒收费。
+"""阿里百炼的两个生视频型号，万相 wan3.0-video 和 HappyWan：文生视频和图生视频，按秒收费。同一个地址，只是型号名和几个参数不同。
 
 只能异步调用：提交后拿到一个任务号 task_id，再拿任务号去查，查到 SUCCEEDED 才有视频链接。
 任务号和视频链接都只留 24 小时。
 
-三个默认值会多花钱或让结果对不上，所以这里每次都明确写出来：
+几个默认值会多花钱或让结果对不上，所以这里每次都明确写出来：
 - resolution 不写就是 1080P（最贵的一档）。
 - audio 不写就带声音。
-- prompt_extend 不写就会自动改写提示词，生成的东西和你写的提示词就对不上了。
+- 万相的 prompt_extend 不写就会自动改写提示词，生成的东西和你写的提示词就对不上了。HappyWan 没有这个开关。
+- HappyWan 的 duration 不写就由它自己定几秒，最长 45 秒，一条能多花十几块。
+提示词太长时对方会悄悄截掉后面的，所以超了就不交。
 
 接口文档：https://help.aliyun.com/zh/model-studio/wan3-video-generation-api-reference
+          https://help.aliyun.com/zh/model-studio/happywan-video-generation-api-reference
 错误码：https://help.aliyun.com/zh/model-studio/error-code
 """
 
@@ -24,6 +27,7 @@ from app.providers.base import (
     RemoteState,
     SubmitOutcome,
     SubmitUncertainError,
+    refuse_long_prompt,
 )
 from app.providers.http_support import (
     ASYNC_CALL_TIMEOUT_SECONDS,
@@ -37,8 +41,7 @@ from app.providers.http_support import (
 )
 from app.tasks.models import Capability, ErrorKind
 
-MODEL = "wan3.0-video"
-# 接口还支持 1080P（每秒 1.2 元）和最长 30 秒。这里故意不放进选项，免得点错一次花几十块
+# 接口还支持 1080P（每秒 1.2 元），万相最长 30 秒、HappyWan 最长 45 秒。这里故意不放进选项，免得点错一次花几十块
 YUAN_PER_SECOND = {"480P": 0.3, "720P": 0.6}
 DURATIONS_SECONDS = (2, 3, 5, 10)
 TEXT_TO_VIDEO_RATIOS = ("16:9", "9:16", "1:1", "4:3", "3:4", "21:9")
@@ -62,7 +65,7 @@ ERROR_CODE_RULES: tuple[tuple[tuple[str, ...], ErrorKind, bool, str], ...] = (
         False,
         "额度用完了",
     ),
-    (("Arrearage",), ErrorKind.PROVIDER, False, "账户欠费或余额不足"),
+    (("Arrearage", "INSUFFICIENT_BALANCE"), ErrorKind.PROVIDER, False, "账户欠费或余额不足"),  # 后一个是 12-25 真碰到的，文档里没写
     (
         ("Throttling", "LimitRequests", "limit_requests", "rate_limit_exceeded"),
         ErrorKind.PROVIDER,
@@ -125,6 +128,8 @@ class Wan3VideoProvider:
     cost_note = "480P 每秒 0.3 元，720P 每秒 0.6 元。生成失败不收费"
     yuan_per_second = YUAN_PER_SECOND
     yuan_per_image = 0.0
+    model = "wan3.0-video"  # 百炼里的型号名
+    prompt_limit = 20_000
 
     def __init__(
         self,
@@ -151,20 +156,24 @@ class Wan3VideoProvider:
             ParamField("ratio", "画面比例", TEXT_TO_VIDEO_RATIOS, TEXT_TO_VIDEO_RATIOS[0]),
         )
 
+    def _own_parameters(self, request: GenerationRequest) -> dict:
+        """两个型号不一样的那几个参数。"""
+        return {"seed": request.seed, "prompt_extend": False}
+
     async def submit(self, request: GenerationRequest) -> SubmitOutcome:
+        refuse_long_prompt(request.prompt, self.prompt_limit)
         parameters = {
             "resolution": request.params["resolution"],
             "duration": request.params["duration"],
             "ratio": request.params.get("ratio", RATIO_FOLLOW_INPUT_IMAGE),
-            "seed": request.seed,
             "audio": False,
-            "prompt_extend": False,
             "watermark": False,
+            **self._own_parameters(request),
         }
-        body = {"model": MODEL, "input": {"prompt": request.prompt}, "parameters": parameters}
+        body = {"model": self.model, "input": {"prompt": request.prompt}, "parameters": parameters}
         # 存进记录的那一份单独建：下面往 body 里塞整段 base64 图片时，不会跟着进记录
         logged_request = {
-            "model": MODEL,
+            "model": self.model,
             "input": {"prompt": request.prompt},
             "parameters": parameters,
         }
@@ -252,6 +261,19 @@ class Wan3VideoProvider:
             result_bytes=video_bytes,
             result_extension=extension_from_url(video_url, default="mp4"),
         )
+
+
+class HappyWanVideoProvider(Wan3VideoProvider):
+    name = "bailian-happywan"
+    label = "HappyWan（阿里百炼，480P 每秒 0.3 元）"
+    model = "happywan"
+    prompt_limit = 25_000
+
+    def supports_seed(self, capability: Capability) -> bool:
+        return False  # 接口文档里没有 seed
+
+    def _own_parameters(self, request: GenerationRequest) -> dict:
+        return {"reference_task_type": "auto"}  # 文生视频、图生视频都只能填 auto
 
 
 def _failed_outcome(payload: dict, output: dict) -> QueryOutcome:

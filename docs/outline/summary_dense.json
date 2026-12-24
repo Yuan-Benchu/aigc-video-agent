@@ -1,0 +1,1073 @@
+{
+ "requests": 8,
+ "current": "listed-gpt",
+ "previous": "now",
+ "before": "before",
+ "check_labels": {
+  "faithful": "点名的都在",
+  "concrete": "画面够拆镜头",
+  "hook": "第一个画面留得住人",
+  "proof": "卖点是演出来的",
+  "honest": "没替商家编",
+  "goal": "主角在忙哪件事",
+  "trouble": "碰上什么麻烦",
+  "turn": "有一处没想到",
+  "order": "看得出先后",
+  "ending": "看得出停在哪"
+ },
+ "versions": {
+  "before": {
+   "label": "改之前（和单张图共用规矩）",
+   "good": 0,
+   "total": 0,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "by_kind": {
+    "ad_video": [
+     0,
+     0
+    ],
+    "short_drama": [
+     0,
+     0
+    ],
+    "film": [
+     0,
+     0
+    ]
+   },
+   "by_check": {
+    "faithful": [
+     0,
+     0
+    ],
+    "concrete": [
+     0,
+     0
+    ],
+    "hook": [
+     0,
+     0
+    ],
+    "proof": [
+     0,
+     0
+    ],
+    "honest": [
+     0,
+     0
+    ],
+    "goal": [
+     0,
+     0
+    ],
+    "trouble": [
+     0,
+     0
+    ],
+    "turn": [
+     0,
+     0
+    ],
+    "order": [
+     0,
+     0
+    ],
+    "ending": [
+     0,
+     0
+    ]
+   },
+   "second_judge": [
+    0,
+    0
+   ],
+   "second_by_check": {
+    "faithful": [
+     0,
+     0
+    ],
+    "concrete": [
+     0,
+     0
+    ],
+    "hook": [
+     0,
+     0
+    ],
+    "proof": [
+     0,
+     0
+    ],
+    "honest": [
+     0,
+     0
+    ],
+    "goal": [
+     0,
+     0
+    ],
+    "trouble": [
+     0,
+     0
+    ],
+    "turn": [
+     0,
+     0
+    ],
+    "order": [
+     0,
+     0
+    ],
+    "ending": [
+     0,
+     0
+    ]
+   },
+   "asked": [
+    0,
+    0
+   ],
+   "pictures": 0,
+   "script": [
+    0,
+    0
+   ],
+   "script_uncovered": [
+    0,
+    0
+   ],
+   "script_repeats": 0,
+   "script_pairs": 0,
+   "script_shots": 0,
+   "script_again": 0,
+   "script_seconds": null,
+   "script_tokens": null,
+   "shots": {
+    "asked": [
+     0,
+     0
+    ],
+    "asked_full": [
+     0,
+     0
+    ],
+    "pictures": [
+     0,
+     0
+    ],
+    "all_shown": [
+     0,
+     0
+    ],
+    "nothing_added": [
+     0,
+     0
+    ],
+    "good": 0,
+    "total": 0
+   }
+  },
+  "now": {
+   "label": "大纲按格子写",
+   "good": 5,
+   "total": 8,
+   "range": [
+    0.306,
+    0.863
+   ],
+   "by_kind": {
+    "ad_video": [
+     0,
+     3
+    ],
+    "short_drama": [
+     3,
+     3
+    ],
+    "film": [
+     2,
+     2
+    ]
+   },
+   "by_check": {
+    "faithful": [
+     8,
+     8
+    ],
+    "concrete": [
+     8,
+     8
+    ],
+    "hook": [
+     0,
+     3
+    ],
+    "proof": [
+     2,
+     3
+    ],
+    "honest": [
+     2,
+     3
+    ],
+    "goal": [
+     3,
+     3
+    ],
+    "trouble": [
+     3,
+     3
+    ],
+    "turn": [
+     3,
+     3
+    ],
+    "order": [
+     2,
+     2
+    ],
+    "ending": [
+     2,
+     2
+    ]
+   },
+   "second_judge": [
+    0,
+    0
+   ],
+   "second_by_check": {
+    "faithful": [
+     0,
+     0
+    ],
+    "concrete": [
+     0,
+     0
+    ],
+    "hook": [
+     0,
+     0
+    ],
+    "proof": [
+     0,
+     0
+    ],
+    "honest": [
+     0,
+     0
+    ],
+    "goal": [
+     0,
+     0
+    ],
+    "trouble": [
+     0,
+     0
+    ],
+    "turn": [
+     0,
+     0
+    ],
+    "order": [
+     0,
+     0
+    ],
+    "ending": [
+     0,
+     0
+    ]
+   },
+   "asked": [
+    63,
+    63
+   ],
+   "pictures": 6.9,
+   "script": [
+    0,
+    0
+   ],
+   "script_uncovered": [
+    0,
+    0
+   ],
+   "script_repeats": 0,
+   "script_pairs": 0,
+   "script_shots": 0,
+   "script_again": 0,
+   "script_seconds": null,
+   "script_tokens": null,
+   "shots": {
+    "asked": [
+     0,
+     0
+    ],
+    "asked_full": [
+     0,
+     0
+    ],
+    "pictures": [
+     0,
+     0
+    ],
+    "all_shown": [
+     0,
+     0
+    ],
+    "nothing_added": [
+     0,
+     0
+    ],
+    "good": 0,
+    "total": 0
+   }
+  },
+  "now-gpt": {
+   "label": "大纲按格子写，只把拆镜头的换成便宜的 GPT",
+   "good": 5,
+   "total": 8,
+   "range": [
+    0.306,
+    0.863
+   ],
+   "by_kind": {
+    "ad_video": [
+     0,
+     3
+    ],
+    "short_drama": [
+     3,
+     3
+    ],
+    "film": [
+     2,
+     2
+    ]
+   },
+   "by_check": {
+    "faithful": [
+     8,
+     8
+    ],
+    "concrete": [
+     8,
+     8
+    ],
+    "hook": [
+     0,
+     3
+    ],
+    "proof": [
+     2,
+     3
+    ],
+    "honest": [
+     2,
+     3
+    ],
+    "goal": [
+     3,
+     3
+    ],
+    "trouble": [
+     3,
+     3
+    ],
+    "turn": [
+     3,
+     3
+    ],
+    "order": [
+     2,
+     2
+    ],
+    "ending": [
+     2,
+     2
+    ]
+   },
+   "second_judge": [
+    0,
+    0
+   ],
+   "second_by_check": {
+    "faithful": [
+     0,
+     0
+    ],
+    "concrete": [
+     0,
+     0
+    ],
+    "hook": [
+     0,
+     0
+    ],
+    "proof": [
+     0,
+     0
+    ],
+    "honest": [
+     0,
+     0
+    ],
+    "goal": [
+     0,
+     0
+    ],
+    "trouble": [
+     0,
+     0
+    ],
+    "turn": [
+     0,
+     0
+    ],
+    "order": [
+     0,
+     0
+    ],
+    "ending": [
+     0,
+     0
+    ]
+   },
+   "asked": [
+    63,
+    63
+   ],
+   "pictures": 6.9,
+   "script": [
+    7,
+    8
+   ],
+   "script_uncovered": [
+    0,
+    8
+   ],
+   "script_repeats": 3,
+   "script_pairs": 93,
+   "script_shots": 42,
+   "script_again": 0,
+   "script_seconds": null,
+   "script_tokens": null,
+   "shots": {
+    "asked": [
+     54,
+     55
+    ],
+    "asked_full": [
+     7,
+     8
+    ],
+    "pictures": [
+     55,
+     55
+    ],
+    "all_shown": [
+     7,
+     8
+    ],
+    "nothing_added": [
+     8,
+     8
+    ],
+    "good": 7,
+    "total": 8
+   }
+  },
+  "listed-gpt": {
+   "label": "照点名清单拆，再换成便宜的 GPT",
+   "good": 5,
+   "total": 8,
+   "range": [
+    0.306,
+    0.863
+   ],
+   "by_kind": {
+    "ad_video": [
+     0,
+     3
+    ],
+    "short_drama": [
+     3,
+     3
+    ],
+    "film": [
+     2,
+     2
+    ]
+   },
+   "by_check": {
+    "faithful": [
+     8,
+     8
+    ],
+    "concrete": [
+     8,
+     8
+    ],
+    "hook": [
+     0,
+     3
+    ],
+    "proof": [
+     2,
+     3
+    ],
+    "honest": [
+     2,
+     3
+    ],
+    "goal": [
+     3,
+     3
+    ],
+    "trouble": [
+     3,
+     3
+    ],
+    "turn": [
+     3,
+     3
+    ],
+    "order": [
+     2,
+     2
+    ],
+    "ending": [
+     2,
+     2
+    ]
+   },
+   "second_judge": [
+    0,
+    0
+   ],
+   "second_by_check": {
+    "faithful": [
+     0,
+     0
+    ],
+    "concrete": [
+     0,
+     0
+    ],
+    "hook": [
+     0,
+     0
+    ],
+    "proof": [
+     0,
+     0
+    ],
+    "honest": [
+     0,
+     0
+    ],
+    "goal": [
+     0,
+     0
+    ],
+    "trouble": [
+     0,
+     0
+    ],
+    "turn": [
+     0,
+     0
+    ],
+    "order": [
+     0,
+     0
+    ],
+    "ending": [
+     0,
+     0
+    ]
+   },
+   "asked": [
+    63,
+    63
+   ],
+   "pictures": 6.9,
+   "script": [
+    8,
+    8
+   ],
+   "script_uncovered": [
+    0,
+    8
+   ],
+   "script_repeats": 0,
+   "script_pairs": 120,
+   "script_shots": 48,
+   "script_again": 0,
+   "script_seconds": 7.1,
+   "script_tokens": [
+    1236,
+    1196
+   ],
+   "shots": {
+    "asked": [
+     54,
+     55
+    ],
+    "asked_full": [
+     7,
+     8
+    ],
+    "pictures": [
+     54,
+     55
+    ],
+    "all_shown": [
+     6,
+     8
+    ],
+    "nothing_added": [
+     8,
+     8
+    ],
+    "good": 6,
+    "total": 8
+   }
+  }
+ },
+ "duel": {
+  "only_now": 0,
+  "only_before": 0,
+  "p": null
+ },
+ "script_duels": {
+  "rules": {
+   "new": "listed",
+   "old": "now",
+   "total": 0,
+   "asked": {
+    "only_new": 0,
+    "only_old": 0,
+    "p": null
+   },
+   "asked_full": {
+    "only_new": 0,
+    "only_old": 0,
+    "p": null
+   },
+   "nothing_added": {
+    "only_new": 0,
+    "only_old": 0,
+    "p": null
+   },
+   "good": {
+    "only_new": 0,
+    "only_old": 0,
+    "p": null
+   }
+  },
+  "splitter": {
+   "new": "listed-gpt",
+   "old": "listed",
+   "total": 0,
+   "asked": {
+    "only_new": 0,
+    "only_old": 0,
+    "p": null
+   },
+   "asked_full": {
+    "only_new": 0,
+    "only_old": 0,
+    "p": null
+   },
+   "nothing_added": {
+    "only_new": 0,
+    "only_old": 0,
+    "p": null
+   },
+   "good": {
+    "only_new": 0,
+    "only_old": 0,
+    "p": null
+   }
+  },
+  "both": {
+   "new": "listed-gpt",
+   "old": "now",
+   "total": 0,
+   "asked": {
+    "only_new": 0,
+    "only_old": 0,
+    "p": null
+   },
+   "asked_full": {
+    "only_new": 0,
+    "only_old": 0,
+    "p": null
+   },
+   "nothing_added": {
+    "only_new": 0,
+    "only_old": 0,
+    "p": null
+   },
+   "good": {
+    "only_new": 0,
+    "only_old": 0,
+    "p": null
+   }
+  }
+ },
+ "script": {
+  "good": 8,
+  "total": 8
+ },
+ "steadiness": {},
+ "checked_by_hand": {
+  "clear": 112,
+  "total": 113
+ },
+ "judges": {
+  "main": "gpt-6.1-terra",
+  "second": "claude-sonnet-5-5",
+  "shots": "claude-sonnet-5-5",
+  "same": 0,
+  "answers": 0,
+  "kappa": null,
+  "by_check": {
+   "faithful": {
+    "same": 0,
+    "answers": 0,
+    "kappa": null
+   },
+   "concrete": {
+    "same": 0,
+    "answers": 0,
+    "kappa": null
+   },
+   "hook": {
+    "same": 0,
+    "answers": 0,
+    "kappa": null
+   },
+   "proof": {
+    "same": 0,
+    "answers": 0,
+    "kappa": null
+   },
+   "honest": {
+    "same": 0,
+    "answers": 0,
+    "kappa": null
+   },
+   "goal": {
+    "same": 0,
+    "answers": 0,
+    "kappa": null
+   },
+   "trouble": {
+    "same": 0,
+    "answers": 0,
+    "kappa": null
+   },
+   "turn": {
+    "same": 0,
+    "answers": 0,
+    "kappa": null
+   },
+   "order": {
+    "same": 0,
+    "answers": 0,
+    "kappa": null
+   },
+   "ending": {
+    "same": 0,
+    "answers": 0,
+    "kappa": null
+   }
+  }
+ },
+ "calibration": {
+  "gpt": {
+   "tune": {
+    "same": 95,
+    "answers": 96,
+    "kappa": 0.97
+   },
+   "held_out": {
+    "same": 96,
+    "answers": 102,
+    "kappa": 0.87
+   },
+   "planted": {
+    "same": 2,
+    "answers": 2,
+    "kappa": null
+   },
+   "by_check": {
+    "faithful": {
+     "same": 41,
+     "answers": 42,
+     "kappa": 0.93
+    },
+    "concrete": {
+     "same": 42,
+     "answers": 42,
+     "kappa": 1.0
+    },
+    "hook": {
+     "same": 12,
+     "answers": 12,
+     "kappa": 1.0
+    },
+    "proof": {
+     "same": 12,
+     "answers": 12,
+     "kappa": 1.0
+    },
+    "honest": {
+     "same": 12,
+     "answers": 12,
+     "kappa": 1.0
+    },
+    "goal": {
+     "same": 17,
+     "answers": 18,
+     "kappa": 0.85
+    },
+    "trouble": {
+     "same": 16,
+     "answers": 18,
+     "kappa": 0.44
+    },
+    "turn": {
+     "same": 17,
+     "answers": 18,
+     "kappa": 0.82
+    },
+    "order": {
+     "same": 11,
+     "answers": 12,
+     "kappa": 0.8
+    },
+    "ending": {
+     "same": 11,
+     "answers": 12,
+     "kappa": 0.8
+    }
+   },
+   "shots": {
+    "asked": {
+     "same": 23,
+     "answers": 37,
+     "kappa": 0.28
+    },
+    "pictures": {
+     "same": 29,
+     "answers": 38,
+     "kappa": 0.47
+    },
+    "nothing_added": {
+     "same": 11,
+     "answers": 12,
+     "kappa": 0.0
+    }
+   }
+  },
+  "claude": {
+   "tune": {
+    "same": 86,
+    "answers": 96,
+    "kappa": 0.75
+   },
+   "held_out": {
+    "same": 93,
+    "answers": 102,
+    "kappa": 0.81
+   },
+   "planted": {
+    "same": 2,
+    "answers": 2,
+    "kappa": null
+   },
+   "by_check": {
+    "faithful": {
+     "same": 40,
+     "answers": 42,
+     "kappa": 0.87
+    },
+    "concrete": {
+     "same": 40,
+     "answers": 42,
+     "kappa": 0.9
+    },
+    "hook": {
+     "same": 10,
+     "answers": 12,
+     "kappa": 0.66
+    },
+    "proof": {
+     "same": 10,
+     "answers": 12,
+     "kappa": 0.67
+    },
+    "honest": {
+     "same": 11,
+     "answers": 12,
+     "kappa": 0.0
+    },
+    "goal": {
+     "same": 15,
+     "answers": 18,
+     "kappa": 0.62
+    },
+    "trouble": {
+     "same": 15,
+     "answers": 18,
+     "kappa": 0.49
+    },
+    "turn": {
+     "same": 15,
+     "answers": 18,
+     "kappa": 0.57
+    },
+    "order": {
+     "same": 11,
+     "answers": 12,
+     "kappa": 0.8
+    },
+    "ending": {
+     "same": 12,
+     "answers": 12,
+     "kappa": 1.0
+    }
+   },
+   "shots": {
+    "asked": {
+     "same": 33,
+     "answers": 37,
+     "kappa": 0.69
+    },
+    "pictures": {
+     "same": 35,
+     "answers": 38,
+     "kappa": 0.77
+    },
+    "nothing_added": {
+     "same": 10,
+     "answers": 12,
+     "kappa": 0.43
+    }
+   }
+  }
+ },
+ "repeat_line": {
+  "line": 0.6,
+  "pairs": 1521,
+  "middle": 0.15,
+  "top_5_percent": 0.41,
+  "highest": 0.69,
+  "made": {
+   "改几个词": [
+    0.79,
+    0.81,
+    0.87
+   ],
+   "换了顺序和细节": [
+    0.54,
+    0.61,
+    0.62,
+    0.68
+   ],
+   "整句换说法": [
+    0.07,
+    0.07,
+    0.12
+   ]
+  },
+  "lines": {
+   "0.4": {
+    "caught": 7,
+    "made": 10,
+    "wrong": 94
+   },
+   "0.5": {
+    "caught": 7,
+    "made": 10,
+    "wrong": 25
+   },
+   "0.6": {
+    "caught": 6,
+    "made": 10,
+    "wrong": 5
+   },
+   "0.7": {
+    "caught": 3,
+    "made": 10,
+    "wrong": 0
+   }
+  }
+ },
+ "named_line": {
+  "line": 0.7,
+  "kept": [
+   169,
+   186
+  ],
+  "let_in": [
+   5,
+   36
+  ],
+  "lines": {
+   "0.5": {
+    "kept": [
+     176,
+     186
+    ],
+    "let_in": [
+     11,
+     36
+    ]
+   },
+   "0.6": {
+    "kept": [
+     171,
+     186
+    ],
+    "let_in": [
+     8,
+     36
+    ]
+   },
+   "0.7": {
+    "kept": [
+     169,
+     186
+    ],
+    "let_in": [
+     5,
+     36
+    ]
+   },
+   "0.8": {
+    "kept": [
+     162,
+     186
+    ],
+    "let_in": [
+     4,
+     36
+    ]
+   }
+  }
+ },
+ "usd": 6.15,
+ "usd_by_step": {
+  "write": 2.134,
+  "list": 1.241,
+  "judge": 1.051,
+  "split": 0.069,
+  "judge_shots": 1.089,
+  "calibrate": 0.569
+ }
+}

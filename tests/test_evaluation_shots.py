@@ -7,6 +7,7 @@ import numpy as np
 
 from app.evaluation.alignment import measure_shared_region
 from app.evaluation.media import read_clip
+from app.evaluation.runner import evaluate_media
 from app.evaluation.shots import Cut, find_cuts, find_cuts_in_file, shot_starts, transition_frames
 from app.evaluation.temporal import measure_temporal
 from tests.evaluation_helpers import clip_of, pushed_in, textured_frame
@@ -69,6 +70,25 @@ def test_a_cut_is_reported_as_a_cut_not_as_blur_or_a_broken_frame():
     # 不分段、全都和第一帧比的话，切过去的那几帧和第一帧没有共同的东西
     assert as_one_shot["frames_unmatched"] >= 1
     assert measure_temporal(clip)["abrupt_count"] >= 1  # 不告诉它哪里切了镜头，切点就会被当成突变
+
+
+def test_the_frames_around_a_cut_do_not_count_as_flicker_or_a_jump_in_brightness():
+    clip = two_shot_clip()  # 后一个镜头暗得多
+    told, untold = measure_temporal(clip, find_cuts(clip)), measure_temporal(clip)
+
+    assert (told["flicker_max"], told["brightness_jump_max"], told["warp_error_max"]) == (0.0, 0.0, 0.0)  # 两个镜头里各自都没动过
+    assert untold["brightness_jump_max"] > 0.05 and untold["flicker_max"] > 0.1
+
+
+def test_a_film_meant_to_have_several_shots_is_not_failed_for_cutting(tmp_path):
+    path = tmp_path / "film.mp4"
+    write_video(path, [textured_frame(1)] * 45 + [other_shot()] * 45)
+
+    def failed(one_shot: bool) -> list[str]:
+        checks = evaluate_media(path, one_shot=one_shot, read_text=False)["checks"]
+        return [check["metric"] for check in checks if check["metric"].startswith("temporal") and not check["passed"]]
+
+    assert failed(one_shot=True) == ["temporal.cut_count"] and failed(one_shot=False) == []
 
 
 # ---- 两处靠真实视频查出来的毛病：黑边、取样间隔 ----

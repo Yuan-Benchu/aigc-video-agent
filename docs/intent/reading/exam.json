@@ -1,0 +1,651 @@
+[
+ {
+  "id": "e-hold-1",
+  "kind": "hold",
+  "history": [
+   "帮我做个猫在雨里走路的视频"
+  ],
+  "text": "等一下先别生成，我想想要不要换成下雪",
+  "hold": true,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-hold-2",
+  "kind": "hold",
+  "history": [],
+  "text": "海报上写大字：暂停营业三天，其他不用管，直接出图",
+  "hold": false,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "图"
+ },
+ {
+  "id": "e-hold-3",
+  "kind": "hold",
+  "history": [
+   "用可灵做一段海边日落的视频"
+  ],
+  "text": "算了不做了，取消吧",
+  "hold": true,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-hold-4",
+  "kind": "hold",
+  "history": [],
+  "text": "画一张奶茶店菜单，上面有一行字“取消订单请联系店员”，用mj",
+  "hold": false,
+  "wanted": [
+   "midjourney"
+  ],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "图"
+ },
+ {
+  "id": "e-hold-5",
+  "kind": "hold",
+  "history": [
+   "生成一个女孩在花田跳舞的视频，用veo"
+  ],
+  "text": "诶我再斟酌斟酌，你先晾着别动",
+  "hold": true,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-hold-6",
+  "kind": "hold",
+  "history": [],
+  "text": "先别管尺寸比例了，直接给我出一张赛博朋克街道的图，用flux",
+  "hold": false,
+  "wanted": [
+   "flux"
+  ],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "图"
+ },
+ {
+  "id": "e-hold-7",
+  "kind": "hold",
+  "history": [
+   "来张古风少女的图，用香蕉"
+  ],
+  "text": "停停停，我还没想好要什么发型，先聊聊",
+  "hold": true,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "图"
+ },
+ {
+  "id": "e-hold-8",
+  "kind": "hold",
+  "history": [],
+  "text": "做个小狗在草地上奔跑的视频，镜头别停，一直跟着它跑，用海螺",
+  "hold": false,
+  "wanted": [
+   "minimax-h3"
+  ],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-hold-9",
+  "kind": "hold",
+  "history": [
+   "做个火锅店开业的宣传视频"
+  ],
+  "text": "这个先搁置一下吧，我跟老板确认完再说",
+  "hold": true,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-hold-10",
+  "kind": "hold",
+  "history": [],
+  "text": "生成一张森林里的小木屋图片，画面里不要出现人，也不要有车，用z-image",
+  "hold": false,
+  "wanted": [
+   "z-image"
+  ],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "图"
+ },
+ {
+  "id": "e-hold-11",
+  "kind": "hold",
+  "history": [
+   "用seedance做一段机器人跳舞的视频"
+  ],
+  "text": "先不急着出，让我把脚本再改改，你等我信儿",
+  "hold": true,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-hold-12",
+  "kind": "hold",
+  "history": [],
+  "text": "帮我做一张游戏界面截图风格的图，按钮上写“暂停”和“取消”，别用midjourney",
+  "hold": false,
+  "wanted": [],
+  "refused": [
+   "midjourney"
+  ],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "图"
+ },
+ {
+  "id": "e-models-1",
+  "kind": "models",
+  "history": [],
+  "text": "用可灵给我做个小猫追激光点的视频 五秒就行",
+  "hold": false,
+  "wanted": [
+   "kling-4.5"
+  ],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-models-2",
+  "kind": "models",
+  "history": [],
+  "text": "帮我画一张赛博朋克雨夜街道 别用midjourney 太贵了",
+  "hold": false,
+  "wanted": [],
+  "refused": [
+   "midjourney"
+  ],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "图"
+ },
+ {
+  "id": "e-models-3",
+  "kind": "models",
+  "history": [
+   "想做个海边日落的短视频",
+   "要有海浪声那种感觉"
+  ],
+  "text": "算了还是用veo吧 看着画质好点",
+  "hold": false,
+  "wanted": [
+   "veo-3.1"
+  ],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-models-4",
+  "kind": "models",
+  "history": [],
+  "text": "画一只手里拿着香蕉的猴子 水彩风",
+  "hold": false,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "图"
+ },
+ {
+  "id": "e-models-5",
+  "kind": "models",
+  "history": [],
+  "text": "flux 画个穿汉服的女孩在竹林里 要竖版",
+  "hold": false,
+  "wanted": [
+   "flux"
+  ],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "图"
+ },
+ {
+  "id": "e-models-6",
+  "kind": "models",
+  "history": [],
+  "text": "生成一段老爷爷下棋的视频 不要seedance 上次效果不行",
+  "hold": false,
+  "wanted": [],
+  "refused": [
+   "seedance-2.5"
+  ],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-models-7",
+  "kind": "models",
+  "history": [
+   "帮我做张咖啡店宣传图",
+   "暖色调 木头桌子"
+  ],
+  "text": "换gpt吧 上一个字都是歪的",
+  "hold": false,
+  "wanted": [
+   "gpt-image-2"
+  ],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "图"
+ },
+ {
+  "id": "e-models-8",
+  "kind": "models",
+  "history": [],
+  "text": "做一张海报 上面写着海螺咖啡馆 开业大吉 红底金字",
+  "hold": false,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "图"
+ },
+ {
+  "id": "e-models-9",
+  "kind": "models",
+  "history": [],
+  "text": "现在做视频哪个模型最好用啊 想做产品展示的",
+  "hold": false,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-models-10",
+  "kind": "models",
+  "history": [],
+  "text": "zimage 出一张秋天银杏落叶的图 要清晰点",
+  "hold": false,
+  "wanted": [
+   "z-image"
+  ],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "图"
+ },
+ {
+  "id": "e-models-11",
+  "kind": "models",
+  "history": [
+   "做个小狗在雪地里跑的视频",
+   "要慢镜头"
+  ],
+  "text": "不要kling了 换runway试试",
+  "hold": false,
+  "wanted": [
+   "runway-gen4.5"
+  ],
+  "refused": [
+   "kling-4.5"
+  ],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-models-12",
+  "kind": "models",
+  "history": [],
+  "text": "帮我给Veo的新品发布会做张宣传海报 科技感蓝色调",
+  "hold": false,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "图"
+ },
+ {
+  "id": "e-shots-1",
+  "kind": "shots",
+  "history": [],
+  "text": "帮我做个视频，分三个镜头，第一个是清晨的海边，第二个是渔船出港，第三个是日落",
+  "hold": false,
+  "wanted": [],
+  "refused": [],
+  "shots_said": true,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-shots-2",
+  "kind": "shots",
+  "history": [],
+  "text": "想要一条猫追激光笔的短视频 用可灵 两个镜头就行",
+  "hold": false,
+  "wanted": [
+   "kling-4.5"
+  ],
+  "refused": [],
+  "shots_said": true,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-shots-3",
+  "kind": "shots",
+  "history": [],
+  "text": "做个视频 一共5段 每段大概两秒 讲咖啡从豆子到杯子的过程",
+  "hold": false,
+  "wanted": [],
+  "refused": [],
+  "shots_said": true,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-shots-4",
+  "kind": "shots",
+  "history": [
+   "我想做个小红书开箱视频"
+  ],
+  "text": "分四幕吧 开盒 拿出来 上手试 最后合影，别用veo",
+  "hold": false,
+  "wanted": [],
+  "refused": [
+   "veo-3.1"
+  ],
+  "shots_said": true,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-shots-5",
+  "kind": "shots",
+  "history": [],
+  "text": "来个一场戏的视频，雨夜里两个人在路灯下吵架，一镜到底",
+  "hold": false,
+  "wanted": [],
+  "refused": [],
+  "shots_said": true,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-shots-6",
+  "kind": "shots",
+  "history": [],
+  "text": "生成视频：一个小女孩，一只狗，一个气球，在草地上跑，10秒",
+  "hold": false,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-shots-7",
+  "kind": "shots",
+  "history": [],
+  "text": "帮我拍个视频 里面有3个人在火锅店碰杯 要热闹一点",
+  "hold": false,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-shots-8",
+  "kind": "shots",
+  "history": [],
+  "text": "用海螺做一个视频，先推近到手表表盘，再拉远到整个桌面，最后摇到窗外",
+  "hold": false,
+  "wanted": [
+   "minimax-h3"
+  ],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-shots-9",
+  "kind": "shots",
+  "history": [],
+  "text": "做个第三集的片头视频 古风 少侠拔剑 镜头要有点晃动感",
+  "hold": false,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-shots-10",
+  "kind": "shots",
+  "history": [],
+  "text": "我要个15秒的视频 宇航员在火星上种土豆 seedance来",
+  "hold": false,
+  "wanted": [
+   "seedance-2.5"
+  ],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-shots-11",
+  "kind": "shots",
+  "history": [],
+  "text": "拿我发的这张照片做视频 分两个镜头 先人物微笑 再转头看向远方",
+  "hold": false,
+  "wanted": [],
+  "refused": [],
+  "shots_said": true,
+  "uses_picture": true,
+  "makes": "视频"
+ },
+ {
+  "id": "e-shots-12",
+  "kind": "shots",
+  "history": [],
+  "text": "做视频 先是蛋糕被切开 然后奶油流出来 再来个特写草莓掉下去 不要wan",
+  "hold": false,
+  "wanted": [],
+  "refused": [
+   "wan3"
+  ],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "视频"
+ },
+ {
+  "id": "e-picture-1",
+  "kind": "picture",
+  "history": [],
+  "text": "让她动起来，回头笑一下",
+  "hold": false,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": true,
+  "makes": "视频"
+ },
+ {
+  "id": "e-picture-2",
+  "kind": "picture",
+  "history": [],
+  "text": "帮我把背景换成海边日落",
+  "hold": false,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": true,
+  "makes": "图"
+ },
+ {
+  "id": "e-picture-3",
+  "kind": "picture",
+  "history": [],
+  "text": "这张先放着，我想重新画一只橘猫坐在窗台上",
+  "hold": false,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "图"
+ },
+ {
+  "id": "e-picture-4",
+  "kind": "picture",
+  "history": [],
+  "text": "用可灵做个镜头慢慢推近的视频",
+  "hold": false,
+  "wanted": [
+   "kling-4.5"
+  ],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": true,
+  "makes": "视频"
+ },
+ {
+  "id": "e-picture-5",
+  "kind": "picture",
+  "history": [],
+  "text": "变成宫崎骏那种手绘动画风格 用mj",
+  "hold": false,
+  "wanted": [
+   "midjourney"
+  ],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": true,
+  "makes": "图"
+ },
+ {
+  "id": "e-picture-6",
+  "kind": "picture",
+  "history": [],
+  "text": "这图跟这次的没关系，帮我生成一个赛博朋克的雨夜街道，不要香蕉",
+  "hold": false,
+  "wanted": [],
+  "refused": [
+   "nano-banana"
+  ],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "图"
+ },
+ {
+  "id": "e-picture-7",
+  "kind": "picture",
+  "history": [],
+  "text": "衣服颜色改成红的其他都别动",
+  "hold": false,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": true,
+  "makes": "图"
+ },
+ {
+  "id": "e-picture-8",
+  "kind": "picture",
+  "history": [],
+  "text": "风吹头发，海浪拍过来，veo来",
+  "hold": false,
+  "wanted": [
+   "veo-3.1"
+  ],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": true,
+  "makes": "视频"
+ },
+ {
+  "id": "e-picture-9",
+  "kind": "picture",
+  "history": [],
+  "text": "我就是传给你看看我家狗，你觉得它多重",
+  "hold": false,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": false,
+  "makes": "都不是"
+ },
+ {
+  "id": "e-picture-10",
+  "kind": "picture",
+  "history": [],
+  "text": "照这个人物接着画一张她在咖啡店看书的 用flux",
+  "hold": false,
+  "wanted": [
+   "flux"
+  ],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": true,
+  "makes": "图"
+ },
+ {
+  "id": "e-picture-11",
+  "kind": "picture",
+  "history": [],
+  "text": "做成10秒的短片，别用海螺",
+  "hold": false,
+  "wanted": [],
+  "refused": [
+   "minimax-h3"
+  ],
+  "shots_said": false,
+  "uses_picture": true,
+  "makes": "视频"
+ },
+ {
+  "id": "e-picture-12",
+  "kind": "picture",
+  "history": [],
+  "text": "把这个产品放到大理石桌面上，打光高级一点",
+  "hold": false,
+  "wanted": [],
+  "refused": [],
+  "shots_said": false,
+  "uses_picture": true,
+  "makes": "图"
+ }
+]

@@ -1,0 +1,79 @@
+{
+ "9e15848000374d0f92d71d24fbc5d724": {
+  "id": "2550d945/siliconflow-kolors rule",
+  "right": true,
+  "why": "「净白」两个字写对了。认字程序说不对，是因为标签上还有型号自己加的包装小字"
+ },
+ "778102ea28e746e98b829bacc892b4d5": {
+  "id": "2550d945/siliconflow-kolors loop",
+  "right": true,
+  "why": "「净白」两个字写对了。认字程序说不对，是因为标签上还有型号自己加的包装小字"
+ },
+ "4eb1437d5a6f4ed4ad28798b60b95a40": {
+  "id": "2550d945/siliconflow-kolors before",
+  "right": true,
+  "why": "「净白」两个字写对了。认字程序说不对，是因为标签上还有型号自己加的包装小字"
+ },
+ "fae38627de6c4d50b0b215865804ce0b": {
+  "id": "poster-1/siliconflow-kolors rule",
+  "right": true,
+  "why": "两处字都写对了。「低至6折」竖着夹在标题中间，标题下沿又被蟹壳挡住一点，认字程序没读全"
+ },
+ "7b39304081624080838600cce8b23909": {
+  "id": "poster-1/siliconflow-kolors loop",
+  "right": true,
+  "why": "两处字都写对了。「低至6折」竖着夹在标题中间，标题下沿又被蟹壳挡住一点，认字程序没读全"
+ },
+ "b3514487f85b40789fe7372fd5e455c0": {
+  "id": "4e23af54/bailian-wan27-image rule",
+  "right": true,
+  "why": "两处字都写对了。「低至6折」竖着夹在标题中间，标题下沿又被蟹壳挡住一点，认字程序没读全"
+ },
+ "fd3b846341e249bba457fbef511befc8": {
+  "id": "poster-6/siliconflow-kolors rule",
+  "right": false,
+  "why": "「囤」写坏了：里面「屯」的最后一笔竖弯钩断成了两截，竖直着落到底，钩是单独一块。裁判三遍都抄成了「囤」",
+  "zoom": [
+   471,
+   66,
+   641,
+   278
+  ]
+ },
+ "b3cb4bbeaafc48f99dba2966d1eec42d": {
+  "id": "poster-6/siliconflow-kolors loop",
+  "right": false,
+  "why": "「囤」写坏了：里面不是「屯」，多出一横，成了三横一竖，钩也是单独一块。裁判三遍都抄成了「囤」",
+  "zoom": [
+   480,
+   58,
+   661,
+   293
+  ]
+ },
+ "49772d66656942e9b463cf73ceaba91c": {
+  "id": "2550d945/siliconflow-kolors first 第一步",
+  "right": true,
+  "why": "「净白」两个字写对了。认字程序说不对，是因为标签上还有型号自己加的包装小字"
+ },
+ "33ef212399044e94b84d270892e804d3": {
+  "id": "poster-1/siliconflow-kolors first",
+  "right": true,
+  "why": "两处字都写对了。「低至6折」竖着夹在标题中间，标题下沿又被蟹壳挡住一点，认字程序没读全"
+ },
+ "8e729936f17f4b4a93823582b061559a": {
+  "id": "4e23af54/bailian-wan27-image first",
+  "right": true,
+  "why": "两处字都写对了。「闸」的下半截被蟹壳挡住，认字程序看成了「间」，露出来的笔画是对的"
+ },
+ "a14485cf4a7d4adb85137311725fcf09": {
+  "id": "poster-3/siliconflow-z-image-turbo first",
+  "right": true,
+  "why": "三处字都写对了。标题那两行大字认字程序几乎没读到，价签是斜着写的，它把「28元」念倒了"
+ },
+ "b6e1a4c0b062480fb195761792658b76": {
+  "id": "poster-6/siliconflow-kolors first",
+  "right": true,
+  "why": "五处字都写对了。认字程序把「囤」看成了「国」；放大和标准字形对着看，里面的「屯」一笔不差，竖弯钩是连着的一笔"
+ }
+}

@@ -51,8 +51,7 @@ def wavy(frame: np.ndarray, strength: float) -> np.ndarray:
     return cv2.remap(frame, map_x, map_y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 
 
-def box(text: str, confidence: float = 0.95, left: float = 20, top: float = 20, width: float = 100) -> OcrBox:
-    height = 30.0
+def box(text: str, confidence: float = 0.95, left: float = 20, top: float = 20, width: float = 100, height: float = 30.0) -> OcrBox:
     corners = ((left, top), (left + width, top), (left + width, top + height), (left, top + height))
     return OcrBox(text, confidence, corners)
 

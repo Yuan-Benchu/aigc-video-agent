@@ -9,6 +9,8 @@
 没接进本平台的型号也在表里：这样能告诉用户「市面上最合适的是谁、平台里现在能用的最合适的是谁」。
 
 每条还可以有 aliases：用户点名这个型号时的叫法。话里点了名的，choose.py 会优先用它。
+点没点名由做判断的大模型看整段对话来定（model_names 把这张表写进它的提示词）；
+下面按叫法去找的 model_preferences 只在大模型都没回来、改由本机兜底时用。
 """
 
 from __future__ import annotations
@@ -33,6 +35,24 @@ ARENA_TIERS = ((10, 0.5), (20, 0.25))  # （名次不超过，加多少分）
 @lru_cache(maxsize=1)
 def load_market() -> tuple[dict, ...]:
     return tuple(json.loads(MARKET_PATH.read_text(encoding="utf-8"))["models"])
+
+
+MODEL_IDS: tuple[str, ...] = tuple(entry["id"] for entry in load_market())
+
+
+def model_names() -> str:
+    """写进提示词的型号表：英文名、正式名字、是出图还是出视频、平时怎么叫。"""
+    lines = []
+    for entry in load_market():
+        makes = "出视频" if any(capability in ("t2v", "i2v") for capability in entry["capabilities"]) else "出图"
+        called = f"，也叫 {'、'.join(entry['aliases'])}" if entry.get("aliases") else ""
+        lines.append(f"  {entry['id']}：{entry['name']}，{makes}{called}")
+    return "\n".join(lines)
+
+
+def name_of(ids: list[str]) -> str:
+    """几个型号的正式名字，连成一句。"""
+    return "、".join(entry["name"] for entry in load_market() if entry["id"] in ids)
 
 
 def market_id_of(provider_id: str) -> str:

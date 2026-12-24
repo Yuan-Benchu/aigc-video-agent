@@ -1,0 +1,98 @@
+{
+  "method": "claude",
+  "method_label": "Claude（清单加例句）",
+  "model": "claude-opus-5-5",
+  "paper": "blind",
+  "asked_now": 100,
+  "errors": 0,
+  "cases": 100,
+  "correct": 99,
+  "accuracy": 0.99,
+  "accuracy_range": [
+    0.946,
+    0.998
+  ],
+  "per_intent": {
+    "ad_video": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "short_drama": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "film": {
+      "cases": 10,
+      "recall": 0.9,
+      "precision": 1.0
+    },
+    "poster_image": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "image": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "video_clip": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "recut": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "evaluate": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "clarify": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 0.909
+    },
+    "out_of_scope": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    }
+  },
+  "confusions": [
+    {
+      "expected": "film",
+      "predicted": "clarify",
+      "count": 1
+    }
+  ],
+  "wrongly_refused": 0.0,
+  "wrongly_asked": 0.013,
+  "reference": {
+    "cases": 0,
+    "accuracy": null
+  },
+  "wrong_ids": [
+    "b-film-6"
+  ],
+  "spend": {
+    "calls": 100,
+    "tokens": {
+      "input_tokens": 5530,
+      "output_tokens": 21747,
+      "cache_read_input_tokens": 764800,
+      "cache_creation_input_tokens": 0
+    },
+    "usd_total": 0.61,
+    "usd_per_call": 0.0061,
+    "usd_per_call_cold": 0.04281,
+    "seconds_median": 3.15,
+    "seconds_p90": 3.96
+  },
+  "answered_by_other_model": 0
+}

@@ -227,6 +227,18 @@ def test_bailian_server_side_timeout_is_uncertain_so_it_is_never_resent():
         submit(bailian_provider(WAN27_IMAGE, server), Capability.TEXT_TO_IMAGE, {"size": "1K"})
 
 
+@pytest.mark.parametrize("spec", [WAN27_IMAGE, QWEN_IMAGE_2])
+def test_a_prompt_the_other_side_would_cut_short_is_not_sent(spec):
+    """百炼写明超长会「自动截断」。悄悄少掉半截的提示词，出来的图就和写的对不上了。"""
+    server = bailian_server()
+    provider = bailian_provider(spec, server)
+    request = generation_request(Capability.TEXT_TO_IMAGE, {"size": spec.sizes[0]}, None)
+    object.__setattr__(request, "prompt", "字" * (provider.prompt_limit + 1))
+    with pytest.raises(ProviderError, match="没有提交"):
+        asyncio.run(provider.submit(request))
+    assert server.requests == []
+
+
 def test_bailian_success_without_an_image_is_an_error_not_a_crash():
     server = bailian_server(200, {"output": {"choices": []}})
 

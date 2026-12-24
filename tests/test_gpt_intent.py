@@ -112,6 +112,9 @@ def test_a_gpt_refusal_counts_as_out_of_scope_and_broken_answers_are_errors():
     chatty, _ = fake_gpt(gpt_reply("我觉得是图片"))
     with pytest.raises(IntentError, match="GPT 回的不是约定的格式"):
         classify_with_gpt("画只猫", client=chatty)
+    a_list, _ = fake_gpt(httpx.Response(200, json=[1, 2]))
+    with pytest.raises(IntentError, match="OpenAI 回的不是约定的格式"):
+        classify_with_gpt("画只猫", client=a_list)
 
 
 @pytest.mark.parametrize(
@@ -214,7 +217,7 @@ def test_with_only_the_openai_key_gpt_judges_and_rewrites_and_gpt_image_can_be_c
     # 这个场景测过：GPT Image 2 低档和中档都是 6/6，选便宜的低档
     model = result["route"]["model"]
     assert model["id"] == "openai-gpt-image-2-low" and model["basis"] == "scene" and model["market_id"] == "gpt-image-2"
-    assert "GPT Image 的写法" in [skill["name"] for skill in result["skills"]]
+    assert [skill["name"] for skill in result["skills"]] == ["GPT Image 的海报写法"]
     assert insisted.status_code == 400 and "ANTHROPIC_API_KEY" in insisted.json()["detail"]
 
 
@@ -228,7 +231,8 @@ def test_claude_judges_first_and_gpt_takes_over_when_claude_fails(tmp_path):
         taken_over = client.post("/api/intent", data={"text": "画只猫"}).json()
 
     assert [brain["id"] for brain in meta["brains"]] == ["claude", "gpt"]
-    assert len(asked_claude) == 1 and len(asked_gpt) == 2  # Claude 没成，判断和改写都交给了 GPT
+    # Claude 便宜的、贵的都没成。GPT 这边：接力里先判一次，再用贵的判一次、改写一次
+    assert len(asked_claude) == 2 and len(asked_gpt) == 3
     assert taken_over["method"] == "gpt" and taken_over["rewritten"] is True
     assert "Claude 回的不是约定的格式" in taken_over["note"] and "改由 GPT 来判" in taken_over["note"]
 

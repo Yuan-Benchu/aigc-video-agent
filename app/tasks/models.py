@@ -42,7 +42,7 @@ TERMINAL_STATUSES = (
 
 
 class ErrorKind(str, Enum):
-    """失败原因的大类。前三类是书面学习计划第 2 周验收要求能区分的。"""
+    """失败原因的大类：先分清是程序、提示词还是模型的问题，才知道该改哪儿。"""
 
     PROGRAM = "program"  # 程序错误：参数错、密钥错、代码问题
     PROMPT = "prompt"  # 提示词问题：被内容审核拦截等

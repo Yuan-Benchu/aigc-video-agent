@@ -6,11 +6,11 @@
   "asked_now": 100,
   "errors": 0,
   "cases": 100,
-  "correct": 100,
-  "accuracy": 1.0,
+  "correct": 99,
+  "accuracy": 0.99,
   "accuracy_range": [
-    0.963,
-    1.0
+    0.946,
+    0.998
   ],
   "per_intent": {
     "ad_video": {
@@ -25,7 +25,7 @@
     },
     "film": {
       "cases": 10,
-      "recall": 1.0,
+      "recall": 0.9,
       "precision": 1.0
     },
     "poster_image": {
@@ -56,7 +56,7 @@
     "clarify": {
       "cases": 10,
       "recall": 1.0,
-      "precision": 1.0
+      "precision": 0.909
     },
     "out_of_scope": {
       "cases": 10,
@@ -64,27 +64,35 @@
       "precision": 1.0
     }
   },
-  "confusions": [],
+  "confusions": [
+    {
+      "expected": "film",
+      "predicted": "clarify",
+      "count": 1
+    }
+  ],
   "wrongly_refused": 0.0,
-  "wrongly_asked": 0.0,
+  "wrongly_asked": 0.013,
   "reference": {
     "cases": 0,
     "accuracy": null
   },
-  "wrong_ids": [],
+  "wrong_ids": [
+    "b-film-6"
+  ],
   "spend": {
     "calls": 100,
     "tokens": {
       "input_tokens": 5530,
-      "output_tokens": 16948,
-      "cache_read_input_tokens": 602496,
-      "cache_creation_input_tokens": 25104
+      "output_tokens": 22617,
+      "cache_read_input_tokens": 769800,
+      "cache_creation_input_tokens": 0
     },
-    "usd_total": 0.6071,
-    "usd_per_call": 0.00607,
-    "usd_per_call_cold": 0.03499,
-    "seconds_median": 3.08,
-    "seconds_p90": 4.31
+    "usd_total": 0.6284,
+    "usd_per_call": 0.00628,
+    "usd_per_call_cold": 0.04323,
+    "seconds_median": 2.37,
+    "seconds_p90": 3.98
   },
   "answered_by_other_model": 0
 }

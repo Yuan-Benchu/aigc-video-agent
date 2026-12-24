@@ -17,15 +17,21 @@ from app.agent.routes import router as agent_router
 from app.benchmark.routes import router as benchmark_router
 from app.benchmark.store import BenchmarkStore
 from app.config import Settings, load_settings
+from app.connect.libtv import MCP_URL, LibTV
+from app.connect.routes import router as connect_router
+from app.creative.routes import router as creative_router
 from app.feedback.routes import router as feedback_router
 from app.feedback.store import FeedbackStore
 from app.local_access import LocalAccessMiddleware
 from app.evaluation.routes import router as evaluation_router
 from app.intent.claude import build_client
+from app.intent.conversations import Conversations, router as conversations_router
 from app.intent.gpt import GPTClient
 from app.intent.gemini import GeminiClient
 from app.intent.routes import router as intent_router
 from app.providers.catalog import ModelListing, build_model_listings
+from app.storyboard.lossless import NO_FFMPEG, find_ffmpeg
+from app.storyboard.onetake_routes import router as onetake_router
 from app.storyboard.recut import router as recut_router
 from app.storyboard.routes import router as storyboard_router
 from app.storyboard.workflow import StoryboardStore, StoryboardWorkflow
@@ -63,11 +69,12 @@ def create_app(
     settings: Settings | None = None, model_listings: list[ModelListing] | None = None
 ) -> FastAPI:
     settings = settings or load_settings()
-    model_listings = model_listings or build_model_listings(settings)
+    libtv = LibTV(settings.connect_dir or settings.data_dir / "connect", url=settings.libtv_url or MCP_URL)
+    model_listings = model_listings or build_model_listings(settings, libtv)
     usable_providers = {
         listing.provider.name: listing.provider
         for listing in model_listings
-        if listing.available
+        if not listing.missing_settings  # LibTV 的型号开机时多半还没连上，也要放进来：连上就能用，不用重启
     }
 
     @asynccontextmanager
@@ -79,14 +86,18 @@ def create_app(
         app.state.task_store = store
         app.state.task_service = service
         app.state.model_listings = model_listings
+        app.state.libtv = libtv  # 页面上的「连接 LibTV」按钮和它的几个型号用的是同一个
         app.state.storyboard_workflow = StoryboardWorkflow(
             StoryboardStore(settings.storyboards_dir), service, store, settings.files_dir
         )
         app.state.feedback_store = FeedbackStore(settings.database_path)
+        app.state.conversations = Conversations(settings.data_dir / "conversations")
         app.state.benchmark_store = BenchmarkStore(settings.data_dir / "benchmark")
         app.state.repairs_dir = settings.data_dir / "repairs"
+        app.state.creative_dir = settings.data_dir / "creative"
         app.state.files_dir = settings.files_dir
         app.state.background_jobs = set()
+        app.state.splits = {}  # 让模型拆镜头的那几次：{点击的编号: 哪一份、谁在办}。只在内存里，平台一关就没了
         app.state.evaluations_dir = settings.evaluations_dir
         app.state.verdicts_dir = settings.verdicts_dir
         app.state.evaluation_lock = asyncio.Lock()
@@ -104,6 +115,10 @@ def create_app(
         app.state.gemini_client = GeminiClient(settings.gemini_api_key) if settings.gemini_api_key else None
         app.state.gemini_model = settings.gemini_intent_model
         app.state.intent_brain = settings.intent_brain
+        # 接成一条、切开现成的片子靠 ffmpeg 原样搬数据；没有它只能重新编码，页面要先说清楚
+        app.state.ffmpeg = find_ffmpeg()
+        if app.state.ffmpeg is None:
+            logger.warning(NO_FFMPEG)
 
         # 重启恢复：上次没走完的任务，按规则各归各位
         for task_id in service.recover_after_restart():
@@ -118,6 +133,7 @@ def create_app(
             poller.cancel()
             with suppress(asyncio.CancelledError):
                 await poller
+            await libtv.close()
             if app.state.gemini_client is not None:
                 app.state.gemini_client.close()
             app.state.feedback_store.close()
@@ -128,11 +144,15 @@ def create_app(
     app.include_router(tasks_router)
     app.include_router(evaluation_router)
     app.include_router(storyboard_router)
+    app.include_router(onetake_router)
     app.include_router(recut_router)
     app.include_router(intent_router)
+    app.include_router(conversations_router)
     app.include_router(feedback_router)
     app.include_router(benchmark_router)
     app.include_router(agent_router)
+    app.include_router(connect_router)
+    app.include_router(creative_router)
     settings.files_dir.mkdir(parents=True, exist_ok=True)
     app.mount("/files", StaticFiles(directory=settings.files_dir), name="files")
     app.mount("/", AlwaysFreshStaticFiles(directory=WEB_DIR, html=True), name="web")

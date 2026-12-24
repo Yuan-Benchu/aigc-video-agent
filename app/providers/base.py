@@ -20,6 +20,7 @@ class GenerationRequest:
     seed: int
     params: dict
     input_image_path: str | None
+    task_id: str = ""  # 平台这边的任务号。按积分收的型号拿它当凭证：同一条任务怎么重来，对方都只算一次
 
 
 @dataclass(frozen=True)
@@ -69,6 +70,12 @@ class QueryOutcome:
     error_message: str | None = None
 
 
+def refuse_long_prompt(prompt: str, limit: int) -> None:
+    """提示词超过型号的上限就不交。有的平台会自己悄悄截掉后面的，出来的东西就和写的对不上了。"""
+    if len(prompt) > limit:
+        raise ProviderError(ErrorKind.PROMPT, f"提示词有 {len(prompt):,} 字，这个型号最多收 {limit:,} 字。没有提交，删短了再来", retryable=False)
+
+
 class ProviderError(Exception):
     """模型接口明确告诉我们出错了。retryable 表示等一会儿再试有没有意义。"""
 
@@ -93,6 +100,13 @@ class Provider(Protocol):
     yuan_per_second: dict[str, float]  # 按清晰度的每秒单价；不按秒收费的型号留空
     yuan_per_image: float  # 每张图的单价；免费或不按张收费的型号是 0
     # 有的型号改图时，传上去的原图另外收钱：这时再写一个 yuan_per_input_image（每张原图多少钱），不收的不用写
+    # 下面三个也是有才写，多数型号没有：
+    # credits_per_second（按清晰度，每秒几积分）：按积分收的型号写它，上面两个「元」留空。
+    #   积分不折成元，也不和元相加：一积分合多少元，要看用户买的是哪一档会员
+    # not_ready（一句给人看的话）：光有密钥还不够、要先在页面上连好账号的型号写它，连好了是空的
+    # prompt_limit（字数）：提示词有上限的型号写它
+    # look_again(平台的任务号)：提交时断了、不知道交没交成的，能去对方那边找回来的型号写它。
+    #   只查不交。找到了回 provider_task_id，没找到就抛 ProviderError，说清找过哪里
 
     def supports_seed(self, capability: Capability) -> bool:
         """这个能力的接口能不能指定 seed。不能的话页面要置灰并说明。"""

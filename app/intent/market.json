@@ -2,7 +2,7 @@
   "checked": "2026-12-06",
   "how_to_read": [
     "styles 和 needs 里的「强 / 中 / 弱」是厂商文档和提示词教程里的说法，加上少量自己跑过的记录，不是统一条件下的评测。没写的格子就是没查到依据。",
-    "measured 里列的格子是本平台自己试出来的（每格后面写着试了几条、结果怎样），样本都很少。别的格子都是资料上的说法。",
+    "measured 里列的格子是本平台自己试出来的（每格后面写着试了几条、结果怎样）。别的格子都是资料上的说法。",
     "arena 是 Artificial Analysis 公开盲测榜的名次（2026-12-06 读的）。它只说明大家更爱看谁出的，不分画风；榜上前十几名的分差在误差范围内。",
     "资料多的型号格子填得多，容易占便宜。实测和这张表冲突时，听实测的。",
     "价格、时长、分辨率各渠道不一样，facts 里写的是资料里最常见的说法，用之前到官方页面再核一遍。",
@@ -14,7 +14,7 @@
       "name": "通义万相 wan3.0",
       "vendor": "阿里",
       "aliases": ["万相", "wan3", "wan 3"],
-      "provider_ids": ["bailian-wan3-video"],
+      "provider_ids": ["bailian-wan3-video", "libtv-wan-3"],
       "capabilities": ["t2v", "i2v"],
       "facts": "一次 2 到 30 秒，480P 到 1080P。",
       "arena": {"t2v": {"board": "盲测榜文生视频", "rank": 1}, "i2v": {"board": "盲测榜图生视频", "rank": 16}},
@@ -33,7 +33,7 @@
       ],
       "sources": [
         "本项目实测：docs/text_ladder（字号阶梯）",
-        "作者在别的项目里跑过的记录（样本很少）",
+        "作者在别的项目里跑过的记录",
         "阿里云官方发布博文：https://www.alibabacloud.com/blog/wan3-0-30-second-ai-video-generation-from-any-input_603452",
         "https://artificialanalysis.ai/video/leaderboard/image-to-video"
       ]
@@ -43,7 +43,7 @@
       "name": "MiniMax H3（海螺 3.0）",
       "vendor": "MiniMax",
       "aliases": ["海螺", "minimax", "h3"],
-      "provider_ids": ["siliconflow-minimax-h3"],
+      "provider_ids": ["siliconflow-minimax-h3", "libtv-minimax-h3"],
       "capabilities": ["t2v", "i2v"],
       "facts": "一次 4 到 15 秒，带原生立体声，支持首帧、尾帧、首尾帧。",
       "arena": {"t2v": {"board": "盲测榜文生视频", "rank": 3}, "i2v": {"board": "盲测榜图生视频", "rank": 7}},
@@ -65,8 +65,64 @@
         "minimax-h3 skill（接入说明）",
         "minimax-h3-creative-director skill（官方手册摘要）",
         "universal-video-prompt-skill 的实测档案",
-        "作者在别的项目里跑过的记录（样本很少）",
+        "作者在别的项目里跑过的记录",
         "https://artificialanalysis.ai/video/leaderboard/image-to-video"
+      ]
+    },
+    {
+      "id": "kling-4.5",
+      "name": "可灵 4.5 Preview",
+      "vendor": "快手",
+      "aliases": ["可灵", "kling"],
+      "provider_ids": ["libtv-kling-4-5"],
+      "capabilities": ["t2v", "i2v"],
+      "facts": "一次 3 到 45 秒，480P 或 1080P，带原生声音。图生视频只收首帧或首尾帧，没有多图参考。",
+      "styles": {"anime": "强"},
+      "needs": {"identity": "中", "big_motion": "强", "multi_shot": "中", "long": "强", "audio": "中"},
+      "pros": [
+        "打斗这类大动作是长处：两家做过同题对比，打斗那几题都把它排第一（每题只跑一次）。",
+        "二维动漫画风守得住，首帧图里的人物、兵器和场景基本不走样。",
+        "一次能出到 45 秒。"
+      ],
+      "cons": [
+        "声音关不掉，不要的话得在剪辑时静音。",
+        "没有多图参考，要靠好几张图保住人脸的活不合适。",
+        "写了一镜到底，30 秒以上也可能自己切镜头。",
+        "镜头快速移动时，衣服和发型偶尔会变。"
+      ],
+      "sources": [
+        "Atlas Cloud 二维动漫 8 题同题对比（卖这几个型号的接口，每题只跑一次，裁判是大模型）：https://www.atlascloud.ai/blog/tips/kling-4-5-vs-happywan-vs-seedance-2-5-2d-animation-review",
+        "Stork.ai 打斗同题对比：https://www.stork.ai/blog/kling-45-preview-wins-on-action-not-every-test",
+        "BeatAPI 汇总的 Higgsfield 动画分榜：https://beatapi.io/blog/kling-4-5-preview-vs-happywan",
+        "Artificial Analysis 盲测榜 2026-12-16 还没收录它，所以不写名次",
+        "作者在别的项目里跑过的记录"
+      ]
+    },
+    {
+      "id": "happywan",
+      "name": "HappyWan",
+      "vendor": "阿里",
+      "aliases": ["happywan", "happy wan"],
+      "provider_ids": ["bailian-happywan", "libtv-happywan"],
+      "capabilities": ["t2v", "i2v"],
+      "facts": "一次 2 到 45 秒，480P 到 1080P，提示词最多 25,000 字，声音能开关。",
+      "styles": {"anime": "中"},
+      "needs": {"identity": "中", "big_motion": "中", "long": "强", "audio": "中", "camera": "强"},
+      "pros": [
+        "一次能出到 45 秒，写明一镜到底时不容易自己切镜头。",
+        "跟拍、环绕这类运镜走得稳，烟尘、气浪、光效有分量。",
+        "提示词能写到 25,000 字，长的分镜稿放得下。"
+      ],
+      "cons": [
+        "快速转身、大幅度的人体动作有时会一顿一顿。",
+        "一条里塞太多件事会自己切镜头，十秒里放三件以内更稳。",
+        "画面里的小字不可靠。"
+      ],
+      "sources": [
+        "LibTV 的型号说明（时长、清晰度、提示词上限，2026-12-17 读的）",
+        "Atlas Cloud 二维动漫 8 题同题对比（卖这几个型号的接口，每题只跑一次，裁判是大模型）：https://www.atlascloud.ai/blog/tips/kling-4-5-vs-happywan-vs-seedance-2-5-2d-animation-review",
+        "BeatAPI 汇总的 Higgsfield 动画分榜：https://beatapi.io/blog/kling-4-5-preview-vs-happywan",
+        "作者在别的项目里跑过的记录"
       ]
     },
     {
@@ -144,7 +200,7 @@
         "只给首帧时，动作一大后半段画风会跑。",
         "手、字、人物长相有漂移的风险。"
       ],
-      "sources": ["grok-media skill", "model-adaptation skill 的型号档案", "作者在别的项目里跑过的记录（样本很少）"]
+      "sources": ["grok-media skill", "model-adaptation skill 的型号档案", "作者在别的项目里跑过的记录"]
     },
     {
       "id": "veo-3.1",
@@ -259,7 +315,7 @@
         "baoyu-image-gen skill 的百炼接入说明",
         "阿里云百炼生图型号选型 skill（2026-07 核对）",
         "https://www.alibabacloud.com/help/en/model-studio/qwen-image-2-0",
-        "本仓库 README 的成绩表和作者自己的试验记录（实测，样本很少）"
+        "本仓库 README 的成绩表和作者自己的试验记录（实测）"
       ]
     },
     {
@@ -287,7 +343,7 @@
         "七个画风都没查到可靠的对比。"
       ],
       "sources": [
-        "本仓库 README 的成绩表和作者自己的试验记录（实测，样本很少）"
+        "本仓库 README 的成绩表和作者自己的试验记录（实测）"
       ]
     },
     {
@@ -319,7 +375,7 @@
       "sources": [
         "baoyu-image-gen skill 的百炼接入说明",
         "阿里云百炼生图型号选型 skill（2026-07 核对）",
-        "本仓库 README 的成绩表和作者自己的试验记录（实测，样本很少）"
+        "本仓库 README 的成绩表和作者自己的试验记录（实测）"
       ]
     },
     {
@@ -349,7 +405,7 @@
       "sources": [
         "阿里云百炼生图型号选型 skill（2026-07 核对）",
         "Higgsfield 平台的图像型号说明",
-        "本仓库 README 的成绩表和作者自己的试验记录（实测，样本很少）"
+        "本仓库 README 的成绩表和作者自己的试验记录（实测）"
       ]
     },
     {
@@ -378,7 +434,7 @@
         "作者自己看图的评价是不好看。评测只管坏没坏、对不对，不管好不好看。"
       ],
       "sources": [
-        "本仓库 README 的成绩表和作者自己的试验记录（实测，样本很少）",
+        "本仓库 README 的成绩表和作者自己的试验记录（实测）",
         "本仓库 docs/prompt_comparison（同一句话两种写法的对比）"
       ]
     },
@@ -416,7 +472,7 @@
         "Higgsfield 平台的图像型号说明",
         "https://artificialanalysis.ai/image/leaderboard/text-to-image",
         "https://developers.openai.com/api/docs/guides/image-generation",
-        "本仓库作者 2026-12-09 真调的两次（实测，样本很少）"
+        "本仓库作者 2026-12-09 真调的两次（实测）"
       ]
     },
     {

@@ -1,0 +1,202 @@
+{
+  "sentences": 66,
+  "right": {
+    "uses_reference_image": {
+      "claude-haiku-5-5": 66,
+      "gpt-6-luna": 66,
+      "claude-opus-5-5": 66
+    },
+    "duration_seconds": {
+      "claude-haiku-5-5": 66,
+      "gpt-6-luna": 66,
+      "claude-opus-5-5": 66
+    },
+    "shot_count": {
+      "claude-haiku-5-5": 65,
+      "gpt-6-luna": 66,
+      "claude-opus-5-5": 66
+    },
+    "aspect_ratio": {
+      "claude-haiku-5-5": 66,
+      "gpt-6-luna": 66,
+      "claude-opus-5-5": 66
+    },
+    "style": {
+      "claude-haiku-5-5": 62,
+      "gpt-6-luna": 64,
+      "claude-opus-5-5": 64
+    },
+    "style_stated": {
+      "claude-haiku-5-5": 65,
+      "gpt-6-luna": 66,
+      "claude-opus-5-5": 65
+    },
+    "use": {
+      "claude-haiku-5-5": 60,
+      "gpt-6-luna": 62,
+      "claude-opus-5-5": 65
+    },
+    "needs": {
+      "claude-haiku-5-5": 63,
+      "gpt-6-luna": 64,
+      "claude-opus-5-5": 65
+    },
+    "brief": {
+      "claude-haiku-5-5": 66,
+      "gpt-6-luna": 65,
+      "claude-opus-5-5": 66
+    },
+    "whole": {
+      "claude-haiku-5-5": 52,
+      "gpt-6-luna": 57,
+      "claude-opus-5-5": 61
+    }
+  },
+  "versus": {
+    "before": "gpt-6-luna",
+    "after": "claude-haiku-5-5",
+    "uses_reference_image": {
+      "gained": 0,
+      "lost": 0,
+      "luck": null
+    },
+    "duration_seconds": {
+      "gained": 0,
+      "lost": 0,
+      "luck": null
+    },
+    "shot_count": {
+      "gained": 0,
+      "lost": 1,
+      "luck": 1.0
+    },
+    "aspect_ratio": {
+      "gained": 0,
+      "lost": 0,
+      "luck": null
+    },
+    "style": {
+      "gained": 0,
+      "lost": 2,
+      "luck": 0.5
+    },
+    "style_stated": {
+      "gained": 0,
+      "lost": 1,
+      "luck": 1.0
+    },
+    "use": {
+      "gained": 3,
+      "lost": 5,
+      "luck": 0.727
+    },
+    "needs": {
+      "gained": 1,
+      "lost": 2,
+      "luck": 1.0
+    },
+    "brief": {
+      "gained": 1,
+      "lost": 0,
+      "luck": 1.0
+    },
+    "whole": {
+      "gained": 5,
+      "lost": 10,
+      "luck": 0.302
+    }
+  },
+  "wrong": {
+    "claude-haiku-5-5": {
+      "ad-1": [
+        "shot_count"
+      ],
+      "drama-4": [
+        "style"
+      ],
+      "film-6": [
+        "needs"
+      ],
+      "film-7": [
+        "style_stated"
+      ],
+      "clip-1": [
+        "use"
+      ],
+      "clip-3": [
+        "use"
+      ],
+      "clip-4": [
+        "needs"
+      ],
+      "clip-7": [
+        "use"
+      ],
+      "clip-6": [
+        "use",
+        "needs"
+      ],
+      "h-poster-1": [
+        "use"
+      ],
+      "h-poster-5": [
+        "style"
+      ],
+      "h-image-1": [
+        "style"
+      ],
+      "h-image-5": [
+        "style"
+      ],
+      "h-clip-2": [
+        "use"
+      ]
+    },
+    "gpt-6-luna": {
+      "film-1": [
+        "brief"
+      ],
+      "poster-2": [
+        "use"
+      ],
+      "poster-3": [
+        "use"
+      ],
+      "clip-5": [
+        "needs"
+      ],
+      "clip-6": [
+        "needs"
+      ],
+      "h-poster-1": [
+        "use"
+      ],
+      "h-poster-4": [
+        "use"
+      ],
+      "h-image-1": [
+        "style"
+      ],
+      "h-image-5": [
+        "style"
+      ]
+    },
+    "claude-opus-5-5": {
+      "film-7": [
+        "style_stated"
+      ],
+      "clip-6": [
+        "needs"
+      ],
+      "h-poster-7": [
+        "use"
+      ],
+      "h-image-1": [
+        "style"
+      ],
+      "h-image-5": [
+        "style"
+      ]
+    }
+  }
+}

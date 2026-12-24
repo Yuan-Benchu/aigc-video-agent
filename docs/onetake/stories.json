@@ -1,0 +1,8 @@
+[
+ {"round": 1, "id": "n-ad-1", "kind": "ad_video", "seconds": [8, 8, 7, 7]},
+ {"round": 1, "id": "n-drama-1", "kind": "short_drama", "seconds": [3, 3, 3, 3, 3, 3]},
+ {"round": 1, "id": "n-film-1", "kind": "film", "seconds": [2, 2, 2, 2, 2, 2]},
+ {"round": 2, "id": "n-ad-2", "kind": "ad_video", "seconds": [3, 3, 3, 2, 2, 2]},
+ {"round": 2, "id": "n-drama-2", "kind": "short_drama", "seconds": [5, 5, 5, 5, 5, 5]},
+ {"round": 2, "id": "n-film-2", "kind": "film", "seconds": [4, 4, 4, 4]}
+]

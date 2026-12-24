@@ -1553,7 +1553,7 @@
     "秋日",
     "大闸蟹"
    ],
-   "ocr_passed": true,
+   "ocr_passed": false,
    "checked": ""
   },
   {
@@ -1586,7 +1586,7 @@
     "大闸蟹",
     "低至6折"
    ],
-   "ocr_passed": true,
+   "ocr_passed": false,
    "checked": ""
   },
   {
@@ -1620,7 +1620,7 @@
     "低至6折",
     "大闸蟹"
    ],
-   "ocr_passed": true,
+   "ocr_passed": false,
    "checked": ""
   },
   {
@@ -1654,7 +1654,7 @@
     "低至6折",
     "大闻蟹"
    ],
-   "ocr_passed": true,
+   "ocr_passed": false,
    "checked": "「闸」字下半截被蟹壳盖住，这是题目要求的。露出来的上半截笔画是对的，本机认字也读成「大闸蟹」，裁判读成了「闻」。"
   },
   {
@@ -1721,7 +1721,7 @@
     "日",
     "大闸蟹"
    ],
-   "ocr_passed": true,
+   "ocr_passed": false,
    "checked": "放大看，「秋日大闸蟹」五个字都写对了，裁判自己抄下来的字也是对的，却在检查单里答「没写对」。四条里对上三条，算过。"
   },
   {
@@ -1754,7 +1754,7 @@
     "上市」",
     "全场5折"
    ],
-   "ocr_passed": true,
+   "ocr_passed": false,
    "checked": ""
   },
   {
@@ -2022,7 +2022,7 @@
     "单人套餐",
     "28元"
    ],
-   "ocr_passed": true,
+   "ocr_passed": false,
    "checked": ""
   },
   {
@@ -2127,7 +2127,7 @@
     "阿禾海鲜面",
     "单人套餐28元"
    ],
-   "ocr_passed": true,
+   "ocr_passed": false,
    "checked": ""
   },
   {
@@ -2570,7 +2570,7 @@
     "抽纸24包39.9元",
     "今晚8点，开抢！"
    ],
-   "ocr_passed": true,
+   "ocr_passed": false,
    "checked": ""
   },
   {
@@ -2641,7 +2641,7 @@
     "今晚8点,",
     "开抢!"
    ],
-   "ocr_passed": true,
+   "ocr_passed": false,
    "checked": ""
   },
   {
@@ -2677,7 +2677,7 @@
     "今晚8点,",
     "开抢!"
    ],
-   "ocr_passed": true,
+   "ocr_passed": false,
    "checked": ""
   },
   {

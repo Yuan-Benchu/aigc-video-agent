@@ -116,12 +116,11 @@ def test_film_or_single_clip(text, intent):
     assert classify_by_rules(text)["intent"] == intent
 
 
-def test_the_prompt_covers_the_same_gaps():
+def test_the_prompt_asks_the_model_to_work_out_what_the_person_wants():
     prompt = system_prompt(few_shot=False)
-    for words in ("叫法本身就算数", "从头到尾只有一个画面", "没说拍什么", "有人物也一样", "好几段", "先看主角是谁"):
-        assert words in prompt
-    # 硬规定由代码加，提示词里不再要求模型照着贴，不然改正类别时分不清哪些是句子里说的
-    assert "时一定有" not in prompt
+    assert "揣摩他真正想得到什么" in prompt and "不要看某个词出没出现" in prompt
+    assert "叫法本身就算数" not in prompt  # 不再给它一张「出现哪个词就判哪一类」的表
+    assert list(OUTPUT_SCHEMA["properties"])[:2] == ["reason", "intent"]  # 先想明白，再定类别
     kinds = [item["intent"] for item in load_examples()]
     assert {kinds.count(kind) for kind in kinds} == {3}
 
@@ -325,7 +324,7 @@ def test_the_check_on_the_page_uses_the_outline(client):
     assert made["storyboard"]["script_check"]["uncovered"] == ["想要什么", "转折", "结尾"]
 
 
-def test_every_generating_kind_keeps_its_own_tags():
+def test_what_the_model_filled_in_is_not_changed_here():
     for kind in GENERATING_IDS:
-        judged = read_judgement(json.dumps(answer(kind, style="anime", use="other")), "Claude", {})
-        assert judged["own_tags"] == {"style": "anime", "style_stated": False, "use": "other", "needs": []}
+        judged = read_judgement(json.dumps(answer(kind, style="anime", use="other", duration_seconds=30, uses_reference_image=True)), "Claude", {})
+        assert (judged["style"], judged["style_stated"], judged["use"], judged["needs"]) == ("anime", False, "other", [])

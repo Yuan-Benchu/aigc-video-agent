@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import time
 import uuid
 from collections.abc import Callable
@@ -65,6 +66,7 @@ def write_json(path: Path, content: dict) -> None:
 
 
 JUDGED_GROUPS = ("adherence", "defects")  # 看图模型给的那几块结果
+SHOT_TITLE = re.compile(r"^镜头[一二三四五六七八九十\d]+\s*[（(]\s*\d", re.MULTILINE)  # 「镜头二（3–6 秒）」。写了两个以上，就是让型号自己切的片子
 
 
 def evaluate_task_result(
@@ -81,6 +83,7 @@ def evaluate_task_result(
         input_image_path=Path(task.input_image_path) if task.input_image_path else None,
         expected_texts=expected_texts,
         rigid_subject=rigid_subject,
+        one_shot=len(SHOT_TITLE.findall(task.prompt)) < 2,
         ocr_engine=ocr_engine,
         model_judge=model_judge,
     )

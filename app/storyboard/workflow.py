@@ -20,8 +20,9 @@ from pathlib import Path
 
 from app.evaluation.records import read_folder, read_json, write_json
 from app.intent.outline import title_of
-from app.storyboard.film import FilmError, assemble
-from app.storyboard.planner import image_prompt, video_prompt
+from app.storyboard.film import assemble
+from app.storyboard.lossless import FilmError, NeedsRewrite, Piece
+from app.storyboard.planner import image_prompt, portrait_prompt, video_prompt
 from app.tasks.models import Capability, Task, TaskStatus
 from app.tasks.service import MAX_SEED, TaskService
 from app.tasks.store import TaskStore
@@ -101,13 +102,17 @@ class StoryboardWorkflow:
             "kind": kind,
             "scene": scene,
             "plan_id": plan_id,
+            "split_key": plan.get("split_key", ""),  # 让模型拆的，记下拆的是哪一份、拆成几镜：同一份不拆第二遍
             "models": models or {},
             "film_params": film_params or {},
+            "named": plan.get("named", []),  # 用户点名要拍的。每一镜拍了其中哪几样，记在那一镜的 named 里
+            "checked": plan.get("checked", False),  # 上面这些有没有另请一家对着原文核过
             "subject": plan.get("subject", ""),
             "style": plan.get("style", ""),
             "planned_by": plan.get("model", "自己写的"),
             "plan_tokens": plan.get("tokens_in", 0) + plan.get("tokens_out", 0),
             "material_image_path": str(material_path) if material_path else None,
+            "portraits": [], "portrait": None,  # 定妆照：出过哪几张，挑中了哪一张
             "created_at": self._clock(),
             "shots": [
                 {
@@ -139,6 +144,41 @@ class StoryboardWorkflow:
         self._store.save(project)
         return project
 
+    # ---- 可以跳过的一步：先定主角。出几张定妆照，挑一张当素材图，后面每一镜都照着它出 ----
+
+    def add_portraits(self, project_id: str, *, model: str, count: int, params: dict, request_id: str) -> tuple[dict, list[str]]:
+        """返回（项目，这次新建、需要提交的任务号）。"""
+        project = self.require(project_id)
+        self._not_uploaded(project)
+        if not project["subject"]:
+            raise WorkflowError("先在「主体外观」里写上主角长什么样，定妆照照着它画")
+        task_ids, new_task_ids = self._make_images(
+            project, model=model, capability=Capability.TEXT_TO_IMAGE, prompt=portrait_prompt(project),
+            count=count, seed=None, params=params, material=None, request_id=request_id,
+        )
+        made = project.setdefault("portraits", [])
+        made += [task_id for task_id in task_ids if task_id not in made]
+        self._store.save(project)
+        return project, new_task_ids
+
+    def choose_portrait(self, project_id: str, task_id: str) -> dict:
+        """挑一张当素材图。挑错了再挑别的；task_id 留空，就是不用定妆照了。"""
+        project = self.require(project_id)
+        self._not_uploaded(project)
+        if task_id and task_id not in project.get("portraits", []):
+            raise WorkflowError("这张图不是这个项目的定妆照")
+        task = self._task_store.get(task_id) if task_id else None
+        if task_id and (task is None or task.status is not TaskStatus.SUCCEEDED):
+            raise WorkflowError("这张定妆照还没生成好，不能选")
+        # 直接指到那条任务的图上，不另存一份：任务的文件不会改也不会删
+        project["portrait"], project["material_image_path"] = (task.id, task.result_path) if task else (None, None)
+        self._store.save(project)
+        return project
+
+    def _not_uploaded(self, project: dict) -> None:
+        if project["material_image_path"] and not project.get("portrait"):
+            raise WorkflowError("这个项目传过素材图，每一镜都照着它出，不用再定主角")
+
     # ---- 第三步：给一个镜头出几张候选分镜图 ----
 
     def add_candidates(
@@ -156,40 +196,54 @@ class StoryboardWorkflow:
         """返回（项目，这次新建、需要提交的任务号）。同一个 request_id 再来一次不会多建。"""
         project = self.require(project_id)
         shot = _shot(project, index)
-        if not 1 <= count <= MAX_CANDIDATES_PER_REQUEST:
-            raise WorkflowError(f"一次出 1 到 {MAX_CANDIDATES_PER_REQUEST} 张")
-        material = None
+        material, portrait = None, project.get("portrait") if use_material else None
         if use_material:
             if not project["material_image_path"]:
-                raise WorkflowError("这个项目没有上传素材图，不能照素材图出")
+                raise WorkflowError("这个项目没有上传素材图，也没有定妆照，不能照着图出")
             material_path = Path(project["material_image_path"])
             material = (material_path.read_bytes(), material_path.suffix.lstrip("."))
+        task_ids, new_task_ids = self._make_images(
+            project, model=model, capability=Capability.IMAGE_TO_IMAGE if use_material else Capability.TEXT_TO_IMAGE,
+            prompt=image_prompt(project, shot, like_portrait=bool(portrait)),
+            count=count, seed=seed, params=params, material=material, request_id=request_id,
+        )
+        shot["candidates"] += [task_id for task_id in task_ids if task_id not in shot["candidates"]]
+        if new_task_ids:
+            shot.setdefault("batches", []).append(new_task_ids)
+            if portrait:  # 换了定妆照以后，看得出哪一镜的图还是照旧的出的
+                shot.setdefault("drawn_from", {}).update(dict.fromkeys(new_task_ids, portrait))
+        self._store.save(project)
+        return project, new_task_ids
+
+    def _make_images(
+        self, project: dict, *, model: str, capability: Capability, prompt: str, count: int, seed: int | None,
+        params: dict, material: tuple[bytes, str] | None, request_id: str,
+    ) -> tuple[list[str], list[str]]:
+        """建几条出图的任务。返回（这几张的任务号，其中这次新建的）。"""
+        if not 1 <= count <= MAX_CANDIDATES_PER_REQUEST:
+            raise WorkflowError(f"一次出 1 到 {MAX_CANDIDATES_PER_REQUEST} 张")
         # 每张候选用不同的 seed（挨着的几个数），这样几张图不一样，又都能照 seed 再出一次
         first_seed = seed if seed is not None else random.randrange(0, MAX_SEED + 1 - count)
         # 同一次点击因为断网又发了一遍：沿用上次抽到的 seed，任务系统才认得出这是同一个请求
         sent_before = self._task_store.get_by_request_id(f"{request_id}:0")
         if sent_before is not None and seed is None:
             first_seed = sent_before.seed
-        new_task_ids = []
+        task_ids, new_task_ids = [], []
         for offset in range(count):
             task, created = self._tasks.create_task(
                 model=model,
-                capability=Capability.IMAGE_TO_IMAGE if use_material else Capability.TEXT_TO_IMAGE,
-                prompt=image_prompt(project, shot),
+                capability=capability,
+                prompt=prompt,
                 seed=first_seed + offset,
                 params=params,
                 input_image=material,
                 request_id=f"{request_id}:{offset}",
                 scene=project.get("scene", ""),
             )
-            if task.id not in shot["candidates"]:
-                shot["candidates"].append(task.id)
+            task_ids.append(task.id)
             if created:
                 new_task_ids.append(task.id)
-        if new_task_ids:
-            shot.setdefault("batches", []).append(new_task_ids)
-        self._store.save(project)
-        return project, new_task_ids
+        return task_ids, new_task_ids
 
     # ---- 挑之前可以先问问看图模型（只是参考意见，存下来给页面显示） ----
 
@@ -257,14 +311,17 @@ class StoryboardWorkflow:
 
     # ---- 第六步：把每一镜最新的那段视频按顺序接成一条 ----
 
-    def make_film(self, project_id: str) -> dict:
+    def make_film(self, project_id: str, rewrite: bool = False) -> dict:
+        """有几帧非重新编码不可、又没人点头（rewrite）时不接，原样抛出 NeedsRewrite，让页面去问。"""
         project = self.require(project_id)
         clips = latest_videos(project, self.tasks_of(project))
         if len(clips) < 2:
             raise WorkflowError("至少要有两镜出了视频，才用得着接成一条")
         output = self._files_dir / f"storyboard_{project_id}_film.mp4"
         try:
-            film = assemble([Path(task.result_path) for _, task in clips], output)
+            film = assemble([Piece(Path(task.result_path), name=f"镜头 {index}") for index, task in clips], output, rewrite=rewrite)
+        except NeedsRewrite:
+            raise
         except FilmError as error:
             raise WorkflowError(str(error)) from error
         project = self.require(project_id)  # 接的那几秒里项目可能被改过，重新读一次再记
@@ -291,7 +348,7 @@ class StoryboardWorkflow:
 
     def tasks_of(self, project: dict) -> dict[str, Task]:
         """项目里用到的所有任务，按任务号查。状态都从任务表现读，这里不存第二份。"""
-        task_ids = [task_id for shot in project["shots"] for task_id in shot["candidates"] + shot["videos"]]
+        task_ids = [task_id for shot in project["shots"] for task_id in shot["candidates"] + shot["videos"]] + project.get("portraits", [])
         found = (self._task_store.get(task_id) for task_id in task_ids)
         return {task.id: task for task in found if task is not None}
 

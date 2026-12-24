@@ -1,10 +1,14 @@
-"""中文更正、排除和并列请求。只调用本机规则，不请求任何真实模型。"""
+"""听懂用户归大模型，本机不插嘴；大模型都没回来时，本机规则怎么认中文里的更正、排除和并列请求。不请求任何真实模型。"""
+
+import json
 
 import pytest
 
 from app.intent.choose import choose_model, parameter_adjustments
-from app.intent.market import model_preferences, named_in
+from app.intent.claude import read_judgement, system_prompt
+from app.intent.market import MODEL_IDS, model_preferences, named_in
 from app.intent.routes import recognize
+from tests.test_intent import answer
 
 
 def local(*turns):
@@ -40,40 +44,57 @@ def test_exclusion_cannot_be_overridden_by_default_or_fallback():
     assert picked["id"] == "siliconflow-kolors"
 
 
-def test_a_clear_hold_stops_before_using_a_client():
-    """明确喊停的话在本机先拦下，不花接口的钱。client 是 None，真去调就会出错。"""
-    result = recognize("先别生成，配色还得改", "gpt", None, "")
-    assert result["intent"] == "clarify" and result["question"] and not result["prompt"]
-    assert result["method"] == "rules"
-
-
-def _fake_judge(intent, asked):
-    def judge(text, **_):
-        asked.append(text)
-        return {"intent": intent, "reason": "", "brief": "", "prompt": "", "uses_reference_image": False,
-                "question": "先做哪一个？" if intent == "clarify" else "", "duration_seconds": 0, "aspect_ratio": "",
-                "style": "", "style_stated": False, "use": "", "needs": []}
-    return judge
-
-
-@pytest.mark.parametrize("message", ["做一张海报和一段视频", "生成图片或视频", "画一只猫，并生成视频"])
-def test_two_outputs_are_judged_by_the_chosen_model(message, monkeypatch):
-    """选了 Claude 或 GPT，是不是「一次要了两样」由它来判；本机只在它决定反问时补上两个选项按钮。"""
+def judged_by(monkeypatch, **fields):
+    """冒充 GPT 回一份判断，看平台是不是原样照用。"""
     asked = []
-    monkeypatch.setattr("app.intent.routes.classify_with_gpt", _fake_judge("clarify", asked))
-    result = recognize(message, "gpt", object(), "some-model")
-    assert asked == [message] and result["method"] == "gpt"
-    assert result["question"] == "先做哪一个？" and result["choices"] == ["先做图片", "先做视频"]
+
+    def judge(text, **sent):
+        asked.append((text, sent))
+        return read_judgement(json.dumps(answer(**fields)), "GPT", {})
+
+    monkeypatch.setattr("app.intent.routes.classify_with_gpt", judge)
+    return asked
 
 
-def test_local_rules_do_not_answer_for_the_chosen_model(monkeypatch):
-    """本机规则会把「风格和这段视频一样」当成两件事。选了大模型时，这个误判不能盖过模型的判断。"""
-    message = "做一张海报，风格和这段视频一样"
-    assert local(message)["intent"] == "clarify"
-    asked = []
-    monkeypatch.setattr("app.intent.routes.classify_with_gpt", _fake_judge("poster_image", asked))
+@pytest.mark.parametrize(("message", "fields"), [
+    # 关键词规则会拦下来、会当成点名、会当成两件事的话，都要问大模型，它怎么说就怎么算
+    ("画一块牌子，写「先别生成」", {"intent": "poster_image", "hold": False}),
+    ("等会儿，我跟老板对一下再说", {"intent": "clarify", "hold": True, "question": "好，先停着。对完想改哪儿？"}),
+    ("用香蕉摆个笑脸，拍一张", {"intent": "image", "models_wanted": []}),
+    ("别再给我香蕉那个了，换个会写字的", {"intent": "image", "models_refused": ["nano-banana"]}),
+    ("做一张海报，风格和这段视频一样", {"intent": "poster_image"}),
+    ("一张海报一段视频都要", {"intent": "clarify", "question": "先做哪一个？", "choices": ["先做海报", "先做视频"]}),
+])
+def test_the_model_reads_between_the_lines_and_nothing_here_overrules_it(message, fields, monkeypatch):
+    asked = judged_by(monkeypatch, **fields)
     result = recognize(message, "gpt", object(), "some-model")
-    assert asked == [message] and result["intent"] == "poster_image" and "choices" not in result
+    assert [text for text, _ in asked] == [message] and result["method"] == "gpt"
+    expected = answer(**fields)
+    assert {cell: result[cell] for cell in ("intent", "hold", "question", "choices")} == {cell: expected[cell] for cell in ("intent", "hold", "question", "choices")}
+    assert (result["named_models"], result["excluded_models"]) == (expected["models_wanted"], expected["models_refused"])
+
+
+def test_a_picture_sent_along_is_used_only_when_the_model_says_so(monkeypatch):
+    asked = judged_by(monkeypatch, intent="image", uses_reference_image=False)
+    assert recognize("这张先放着，另外画只柴犬", "gpt", object(), "m", None, 1)["uses_reference_image"] is False
+    assert asked[0][1]["attachments"] == 1  # 传没传图告诉它了
+
+
+def test_answers_are_checked_for_shape_only():
+    said = read_judgement(json.dumps(answer(
+        "image", brief="猫", question="多余的问题", choices=["甲", "乙"], shots_said=True,
+        models_wanted=["kolors", "flux"], models_refused=["flux"],
+    )), "GPT", {})
+    assert said["question"] == "" and said["choices"] == [] and said["shots_said"] is False  # 没反问就没有问题和按钮；没有镜头数，就谈不上谁说的
+    assert said["named_models"] == ["kolors"] and said["excluded_models"] == ["flux"]
+    asks = read_judgement(json.dumps(answer("clarify", question="要图还是视频？", choices=[" 图 ", "", "图", "视频"])), "GPT", {})
+    assert asks["choices"] == ["图", "视频"]
+    assert read_judgement(json.dumps(answer("clarify", question="拍什么？", choices=["海边"])), "GPT", {})["choices"] == []  # 只有一个就不用选
+
+
+def test_every_model_in_the_table_is_shown_to_the_judge():
+    prompt = system_prompt(few_shot=False)
+    assert all(f"  {model}：" in prompt for model in MODEL_IDS) and "可图 Kolors，出图，也叫 可图" in prompt
 
 
 def test_changes_update_the_task_and_keep_subject_and_latest_slots():

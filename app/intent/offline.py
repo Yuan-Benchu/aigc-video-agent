@@ -1,5 +1,7 @@
 """两种不联网的识别做法。
 
+平时听懂用户全归大模型（claude.py）。这里只在两种时候用：没填密钥、几家大模型都没回来时先顶一下；考试时当对照。
+
 - 本机规则：一组按顺序查的正则。快、不要钱、每一步都说得清，但只认得写进规则里的说法。
   它对着老卷（cases.json、turns.json）的错题改过，所以是页面的兜底，不是对照组；
   最早那张没改过的关键词表冻结在 baseline.py，比高低用盲出的那份考卷（blind.json）。
@@ -20,7 +22,7 @@ from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 
-from app.intent.catalog import BY_ID, CLARIFY_FALLBACK, GENERATING_IDS
+from app.intent.catalog import BY_ID, CLARIFY_FALLBACK, GENERATING_IDS, REFERENCE_IDS
 from app.intent.market import QUOTED, model_preferences
 from app.intent.tags import EMPTY_TAGS, STYLES, read_tags, with_house_rules
 
@@ -33,6 +35,13 @@ POLITE_PREFIX = re.compile(r"^(请|麻烦|帮我|帮忙|给我(?!的)|我想要?
 
 DURATION = re.compile(r"(\d+|[一二两三四五六七八九十半]{1,3})\s*(秒钟?|s(?![a-z])|分钟|min)", re.I)
 SHOTS = re.compile(r"(?<![第各\d一二两三四五六七八九十])(\d+|[一二两三四五六七八九十]{1,3})\s*个?(?:分镜|镜头|场景|画面|幕|镜(?=[，,。、\s]|$))")
+# 用户自己提了镜头数：「四个镜头」「十几个镜头」「分三段」「三场戏」「一镜到底」「一步一个镜头」「镜头别超过 10 个」。
+# 「一段视频」「一场雪」不算，「第二个镜头」说的是哪一个，也不算
+_COUNT = r"(?<![第\d一二两三四五六七八九十])(?:[2-9]|\d{2,}|[一二两三四五六七八九]?十[一二三四五六七八九]?|[二两三四五六七八九]{1,2}|几十)\s*[几来多]?\s*个?"
+SHOTS_SAID = re.compile(
+    rf"{_COUNT}(?:分镜|镜|场景|画面|幕|段|场戏)|(?<!第)[一1]\s*个?镜头|一镜(?:到底|拍)|单镜头"
+    r"|(?:镜头|分镜)[^，,。；;！!？?\n]{0,5}[\d二两三四五六七八九十]"
+)
 RATIO = re.compile(r"(?<!\d)(16[:：比]9|9[:：比]16|1[:：比]1|4[:：比]3|3[:：比]4)(?!\d)")
 RATIO_WORDS = (("竖屏", "9:16"), ("竖版", "9:16"), ("横屏", "16:9"), ("横版", "16:9"), ("方图", "1:1"), ("方形", "1:1"), ("正方形", "1:1"))
 ORIENTATION = re.compile("|".join(word for word, _ in RATIO_WORDS))
@@ -256,10 +265,9 @@ HOLD = re.compile(
 
 
 def hold_request(text: str) -> dict | None:
-    """用户明确喊停（先别生成、取消）。这一条不管交给谁判断，都先在本机拦下：
-    喊停不该再花一次接口的钱，也不该取决于模型这一次怎么理解。"""
+    """用户明确喊停（先别生成、取消）。"""
     if HOLD.search(QUOTED.sub("", text)):
-        return {**_result("clarify", "你说先暂停。", text), "question": "已暂停这次请求。接下来想调整什么？"}
+        return {**_result("clarify", "你说先暂停。", text), "hold": True, "question": "已暂停这次请求。接下来想调整什么？"}
     return None
 
 
@@ -267,7 +275,7 @@ def clarification(text: str) -> dict | None:
     """本机规则自己用的两条反问：喊停，或者一句话里并列要了图和视频。图转视频和视频封面各自只有一个产物。
 
     并列这一条靠的是「和、再、然后」这类连接词，会把「海报的风格和这段视频一样」也当成两件事。
-    所以只在按本机规则判断时用；交给 Claude、GPT 时由它们按提示词里的同一条规矩自己判。
+    所以只在按本机规则判断时用。
     """
     if hold := hold_request(text):
         return hold
@@ -326,7 +334,9 @@ def _result(intent: str, reason: str, text: str) -> dict:
         "shot_count": read_shot_count(visible) if generates else 0,
         **tags,
         "uses_reference_image": reference,
+        "hold": False,
         "question": CLARIFY_FALLBACK if intent == "clarify" else "",
+        "choices": [],
     }
 
 
@@ -398,6 +408,49 @@ def classify_by_rules(text: str, corrected: str = "") -> dict:
     if _mentions(visible, VAGUE_WORDS) or visible != text or blocked_models or picked:
         return _result("clarify", "听得出想做点什么，但没说要图还是要视频。", text)
     return _result("out_of_scope", "没找到和生图、生视频有关的词。", text)
+
+
+def judge_locally(text: str, method: str, history: list[dict], attachments: int = 0) -> dict:
+    """本机兜底的整个判断，回的格子和大模型那边一样。"""
+    joined = join_turns(history, text)
+    named, excluded, _ = model_preferences(joined)
+    if hold := hold_request(text):
+        result = hold
+    elif method == "nearest":
+        result = classify_by_nearest(joined)
+    else:
+        result = classify_by_rules(joined, corrected_kind(history, text))
+    if attachments > 0 and result["intent"] in REFERENCE_IDS:
+        result["uses_reference_image"] = True  # 这几行规则看不出图和话有没有关系，传了就当要用
+        if "identity" not in result["needs"]:
+            result["needs"] = [*result["needs"], "identity"]
+    said = " ".join([*(turn["text"] for turn in history if turn["role"] == "user"), text])
+    return {**result, "shots_said": bool(SHOTS_SAID.search(said)), "named_models": named, "excluded_models": excluded}
+
+
+def corrected_locally(before: dict, text: str, intent: str, attachments: int) -> dict:
+    """用户改正类别时大模型没回来：before 是上一次的判断，标签和内容都沿用，只换类别。text 是他的原话。"""
+    if before["intent"] not in GENERATING_IDS and not any(before.get(key) for key in ("duration_seconds", "aspect_ratio", "shot_count")):
+        before = {**before, **slots_from(text)}  # 反问、办不了时没取这三样，从原话里补
+    # 从加硬规定之前的那份标签重新来，旧类别的规定不带过去。早先存的方案没有那一份，就用当时的标签；
+    # 上一次判成「反问」「办不了」这类时没有标签，用本机的关键词补一份
+    own = before.get("own_tags") or (before if before["style"] else read_tags(text))
+    tags = {key: own[key] for key in ("style", "style_stated", "use", "needs")}
+    if intent == "image":
+        tags["needs"] = [need for need in tags["needs"] if need != "text"]  # 「图片」这一类的意思就是不要指定的字
+    if intent == "ad_video" and tags["use"] == "story":
+        by_words = read_tags(text)["use"]  # 判成短剧时贴的「剧情故事」，换成推销的用途
+        tags["use"] = by_words if by_words in ("ecommerce", "game") else "brand"
+    has_image = before["uses_reference_image"]
+    if attachments > 0 and intent in REFERENCE_IDS:
+        has_image = True  # 图已经传上来了。上一次判成成片时这一项是「没有」，不能照搬
+        if "identity" not in tags["needs"]:
+            tags["needs"] = [*tags["needs"], "identity"]
+    kept = {key: value for key, value in before.items() if key not in ("calls", "judged_by")}  # 这一次没问大模型
+    return {
+        **kept, **with_house_rules(intent, tags, has_image, before["duration_seconds"], text),
+        "uses_reference_image": has_image, "seconds": None, "usage": None,
+    }
 
 
 def _pairs(text: str) -> Counter:

@@ -1,0 +1,4149 @@
+{
+ "updated": "2026-12-25",
+ "judge_model": "claude-sonnet-5-5",
+ "looks": 3,
+ "arms": {
+  "rule": "写死的规矩",
+  "before": "小环，最早那版",
+  "loop": "小环，每一步都问大模型",
+  "first": "小环，先照规矩再问大模型"
+ },
+ "rule_model": "openai-gpt-image-2-low",
+ "brain": "claude-opus-5-5",
+ "reader": "claude-haiku-5-5",
+ "rounds": 2,
+ "yuan_each_at_most": 1.0,
+ "yuan_per_usd": 7.2,
+ "summary": {
+  "rule": {
+   "pictures": 11,
+   "rescued": 10,
+   "range": [
+    0.623,
+    0.984
+   ],
+   "asked": 0,
+   "images_each": 1,
+   "drawing_yuan_each": 0.04,
+   "asking_usd_each": 0,
+   "yuan_each": 0.04,
+   "seconds_each": 15.9,
+   "endings": {
+    "succeeded": 11
+   },
+   "claimed_but_wrong": null,
+   "gave_up_on_a_right_one": null,
+   "moves": [
+    {
+     "round": 1,
+     "action": "switch_model",
+     "model": "openai-gpt-image-2-low",
+     "count": 11
+    }
+   ],
+   "rescued_without_switching": 0
+  },
+  "before": {
+   "pictures": 9,
+   "rescued": 9,
+   "range": [
+    0.701,
+    1.0
+   ],
+   "asked": 9,
+   "images_each": 1.33,
+   "drawing_yuan_each": 0.044,
+   "asking_usd_each": 0.009,
+   "yuan_each": 0.109,
+   "seconds_each": 31.2,
+   "endings": {
+    "passed": 9
+   },
+   "claimed_but_wrong": 0,
+   "gave_up_on_a_right_one": 0,
+   "moves": [
+    {
+     "round": 1,
+     "action": "rewrite",
+     "model": "siliconflow-kolors",
+     "count": 2
+    },
+    {
+     "round": 1,
+     "action": "switch_model",
+     "model": "openai-gpt-image-2-low",
+     "count": 7
+    },
+    {
+     "round": 2,
+     "action": "rewrite",
+     "model": "openai-gpt-image-2-low",
+     "count": 1
+    },
+    {
+     "round": 2,
+     "action": "switch_model",
+     "model": "openai-gpt-image-2-low",
+     "count": 2
+    }
+   ],
+   "rescued_without_switching": 0
+  },
+  "loop": {
+   "pictures": 11,
+   "rescued": 10,
+   "range": [
+    0.623,
+    0.984
+   ],
+   "asked": 11,
+   "images_each": 1.18,
+   "drawing_yuan_each": 0.067,
+   "asking_usd_each": 0.0111,
+   "yuan_each": 0.147,
+   "seconds_each": 30.1,
+   "endings": {
+    "passed": 11
+   },
+   "claimed_but_wrong": 1,
+   "gave_up_on_a_right_one": 0,
+   "moves": [
+    {
+     "round": 1,
+     "action": "rewrite",
+     "model": "bailian-wan27-image",
+     "count": 1
+    },
+    {
+     "round": 1,
+     "action": "rewrite",
+     "model": "siliconflow-z-image-turbo",
+     "count": 1
+    },
+    {
+     "round": 1,
+     "action": "switch_model",
+     "model": "openai-gpt-image-2-low",
+     "count": 9
+    },
+    {
+     "round": 2,
+     "action": "rewrite",
+     "model": "openai-gpt-image-2-low",
+     "count": 1
+    },
+    {
+     "round": 2,
+     "action": "switch_model",
+     "model": "openai-gpt-image-2-low",
+     "count": 1
+    }
+   ],
+   "rescued_without_switching": 1
+  },
+  "first": {
+   "pictures": 11,
+   "rescued": 11,
+   "range": [
+    0.741,
+    1.0
+   ],
+   "asked": 1,
+   "images_each": 1.09,
+   "drawing_yuan_each": 0.044,
+   "asking_usd_each": 0.0013,
+   "yuan_each": 0.053,
+   "seconds_each": 22.3,
+   "endings": {
+    "passed": 11
+   },
+   "claimed_but_wrong": 0,
+   "gave_up_on_a_right_one": 0,
+   "moves": [
+    {
+     "round": 1,
+     "action": "switch_model",
+     "model": "openai-gpt-image-2-low",
+     "count": 11
+    },
+    {
+     "round": 2,
+     "action": "rewrite",
+     "model": "openai-gpt-image-2-low",
+     "count": 1
+    }
+   ],
+   "rescued_without_switching": 0
+  }
+ },
+ "versus": [
+  {
+   "one": "loop",
+   "other": "rule",
+   "pictures": 11,
+   "only": {
+    "loop": [],
+    "rule": []
+   },
+   "luck": null,
+   "each": {
+    "loop": {
+     "rescued": 10,
+     "images_each": 1.18,
+     "yuan_each": 0.147,
+     "seconds_each": 30.1
+    },
+    "rule": {
+     "rescued": 10,
+     "images_each": 1,
+     "yuan_each": 0.04,
+     "seconds_each": 15.9
+    }
+   }
+  },
+  {
+   "one": "loop",
+   "other": "before",
+   "pictures": 9,
+   "only": {
+    "loop": [],
+    "before": [
+     "poster-6/siliconflow-kolors"
+    ]
+   },
+   "luck": 1.0,
+   "each": {
+    "loop": {
+     "rescued": 8,
+     "images_each": 1.11,
+     "yuan_each": 0.112,
+     "seconds_each": 27.4
+    },
+    "before": {
+     "rescued": 9,
+     "images_each": 1.33,
+     "yuan_each": 0.109,
+     "seconds_each": 31.2
+    }
+   }
+  },
+  {
+   "one": "first",
+   "other": "rule",
+   "pictures": 11,
+   "only": {
+    "first": [
+     "poster-6/siliconflow-kolors"
+    ],
+    "rule": []
+   },
+   "luck": 1.0,
+   "each": {
+    "first": {
+     "rescued": 11,
+     "images_each": 1.09,
+     "yuan_each": 0.053,
+     "seconds_each": 22.3
+    },
+    "rule": {
+     "rescued": 10,
+     "images_each": 1,
+     "yuan_each": 0.04,
+     "seconds_each": 15.9
+    }
+   }
+  },
+  {
+   "one": "first",
+   "other": "loop",
+   "pictures": 11,
+   "only": {
+    "first": [
+     "poster-6/siliconflow-kolors"
+    ],
+    "loop": []
+   },
+   "luck": 1.0,
+   "each": {
+    "first": {
+     "rescued": 11,
+     "images_each": 1.09,
+     "yuan_each": 0.053,
+     "seconds_each": 22.3
+    },
+    "loop": {
+     "rescued": 10,
+     "images_each": 1.18,
+     "yuan_each": 0.147,
+     "seconds_each": 30.1
+    }
+   }
+  }
+ ],
+ "eyes": {
+  "ways": {
+   "one": "只有认字程序",
+   "two": "现在这一版：认字程序说没写对的，看图模型抄下来是对的，就算写对",
+   "picky": "试过、没用：再加一条，认字程序读成了别的字的，抄对了也算没写对"
+  },
+  "practice": {
+   "pictures": 36,
+   "right": 29,
+   "one": {
+    "wronged": 10,
+    "let_through": 0
+   },
+   "two": {
+    "wronged": 0,
+    "let_through": 0
+   },
+   "picky": {
+    "wronged": 3,
+    "let_through": 0
+   }
+  },
+  "exam": {
+   "pictures": 24,
+   "right": 21,
+   "one": {
+    "wronged": 8,
+    "let_through": 1
+   },
+   "two": {
+    "wronged": 1,
+    "let_through": 1
+   },
+   "picky": {
+    "wronged": 4,
+    "let_through": 1
+   }
+  },
+  "drawn": {
+   "pictures": 48,
+   "right": 43,
+   "one": {
+    "wronged": 11,
+    "let_through": 0
+   },
+   "two": {
+    "wronged": 5,
+    "let_through": 2
+   }
+  },
+  "rows": {
+   "poster-1/bailian-qwen-image-2/20261223": {
+    "set": "practice",
+    "expected": [
+     "秋日大闸蟹",
+     "低至6折"
+    ],
+    "right": true,
+    "heard": "秋、低至6折、日、大闸蟹",
+    "copied": [
+     "秋",
+     "低至6折",
+     "日",
+     "大闸蟹"
+    ],
+    "one": false,
+    "two": true,
+    "picky": true
+   },
+   "poster-1/bailian-wan27-image/20261223": {
+    "set": "practice",
+    "expected": [
+     "秋日大闸蟹",
+     "低至6折"
+    ],
+    "right": true,
+    "heard": "秋、低至6折、日、大闸蟹",
+    "copied": [
+     "秋日",
+     "低至6折",
+     "大闸蟹"
+    ],
+    "one": false,
+    "two": true,
+    "picky": true
+   },
+   "poster-1/openai-gpt-image-2-low/20261223": {
+    "set": "practice",
+    "expected": [
+     "秋日大闸蟹",
+     "低至6折"
+    ],
+    "right": true,
+    "heard": "日、低至6折",
+    "copied": [
+     "秋",
+     "低至6折",
+     "日",
+     "大",
+     "闸",
+     "蟹"
+    ],
+    "one": false,
+    "two": true,
+    "picky": true
+   },
+   "poster-1/openai-gpt-image-2-medium/20261223": {
+    "set": "practice",
+    "expected": [
+     "秋日大闸蟹",
+     "低至6折"
+    ],
+    "right": true,
+    "heard": "低至6折、日",
+    "copied": [
+     "秋日",
+     "低至6折",
+     "大闸蟹"
+    ],
+    "one": false,
+    "two": true,
+    "picky": true
+   },
+   "poster-1/siliconflow-kolors/20261223": {
+    "set": "practice",
+    "expected": [
+     "秋日大闸蟹",
+     "低至6折"
+    ],
+    "right": false,
+    "heard": "秋日药大蟹",
+    "copied": [
+     "秋日藥大□蟹"
+    ],
+    "one": false,
+    "two": false,
+    "picky": false
+   },
+   "poster-1/siliconflow-z-image-turbo/20261223": {
+    "set": "practice",
+    "expected": [
+     "秋日大闸蟹",
+     "低至6折"
+    ],
+    "right": true,
+    "heard": "秋、日、低至6折、大闸蟹",
+    "copied": [
+     "秋日",
+     "低至6折",
+     "大闸蟹"
+    ],
+    "one": false,
+    "two": true,
+    "picky": true
+   },
+   "poster-2/bailian-qwen-image-2/20261223": {
+    "set": "practice",
+    "expected": [
+     "新色上市",
+     "全场5折"
+    ],
+    "right": true,
+    "heard": "新、全场5折",
+    "copied": [
+     "「新色",
+     "上市」",
+     "全场5折"
+    ],
+    "one": false,
+    "two": true,
+    "picky": true
+   },
+   "poster-2/bailian-wan27-image/20261223": {
+    "set": "practice",
+    "expected": [
+     "新色上市",
+     "全场5折"
+    ],
+    "right": true,
+    "heard": "新色上市、全场5折",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-2/openai-gpt-image-2-low/20261223": {
+    "set": "practice",
+    "expected": [
+     "新色上市",
+     "全场5折"
+    ],
+    "right": true,
+    "heard": "新色、上市、全场5折",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-2/openai-gpt-image-2-medium/20261223": {
+    "set": "practice",
+    "expected": [
+     "新色上市",
+     "全场5折"
+    ],
+    "right": true,
+    "heard": "新色、上市、全场5折",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-2/siliconflow-kolors/20261223": {
+    "set": "practice",
+    "expected": [
+     "新色上市",
+     "全场5折"
+    ],
+    "right": false,
+    "heard": "新色上、新白",
+    "copied": [
+     "新色上□",
+     "新□"
+    ],
+    "one": false,
+    "two": false,
+    "picky": false
+   },
+   "poster-2/siliconflow-z-image-turbo/20261223": {
+    "set": "practice",
+    "expected": [
+     "新色上市",
+     "全场5折"
+    ],
+    "right": true,
+    "heard": "新色上市、全场、5、折",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-3/bailian-qwen-image-2/20261223": {
+    "set": "practice",
+    "expected": [
+     "冬天的第一碗面",
+     "阿禾海鲜面",
+     "单人套餐28元"
+    ],
+    "right": true,
+    "heard": "冬天的、第一、碗面、阿禾海鲜面、单人套餐28元",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-3/bailian-wan27-image/20261223": {
+    "set": "practice",
+    "expected": [
+     "冬天的第一碗面",
+     "阿禾海鲜面",
+     "单人套餐28元"
+    ],
+    "right": true,
+    "heard": "冬天的第一碗、面、阿禾海鲜面、单人套餐、28元",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-3/openai-gpt-image-2-low/20261223": {
+    "set": "practice",
+    "expected": [
+     "冬天的第一碗面",
+     "阿禾海鲜面",
+     "单人套餐28元"
+    ],
+    "right": true,
+    "heard": "天的、阿禾海鲜面、单人套餐、28元",
+    "copied": [
+     "冬天的",
+     "第一碗面",
+     "阿禾海鲜面",
+     "单人套餐",
+     "28元"
+    ],
+    "one": false,
+    "two": true,
+    "picky": true
+   },
+   "poster-3/openai-gpt-image-2-medium/20261223": {
+    "set": "practice",
+    "expected": [
+     "冬天的第一碗面",
+     "阿禾海鲜面",
+     "单人套餐28元"
+    ],
+    "right": true,
+    "heard": "冬天的、第一、碗面、阿禾海鲜面、单人套餐、28元",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-3/siliconflow-kolors/20261223": {
+    "set": "practice",
+    "expected": [
+     "冬天的第一碗面",
+     "阿禾海鲜面",
+     "单人套餐28元"
+    ],
+    "right": false,
+    "heard": "冬天的面、第第弟面8、单云元",
+    "copied": [
+     "冬天的面",
+     "第",
+     "第",
+     "第",
+     "面",
+     "28",
+     "单云元"
+    ],
+    "one": false,
+    "two": false,
+    "picky": false
+   },
+   "poster-3/siliconflow-z-image-turbo/20261223": {
+    "set": "practice",
+    "expected": [
+     "冬天的第一碗面",
+     "阿禾海鲜面",
+     "单人套餐28元"
+    ],
+    "right": false,
+    "heard": "冬天第、一碗面、阿禾海鲜面、单人套餐28元",
+    "copied": [
+     "冬天第",
+     "一碗面",
+     "阿禾海鲜面",
+     "单人套餐28元"
+    ],
+    "one": false,
+    "two": false,
+    "picky": false
+   },
+   "poster-4/bailian-qwen-image-2/20261223": {
+    "set": "practice",
+    "expected": [
+     "听见安静",
+     "岚声头戴式耳机",
+     "限时价299元"
+    ],
+    "right": true,
+    "heard": "「听见安静」、岚声头戴式耳机、限时价、299元",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-4/bailian-wan27-image/20261223": {
+    "set": "practice",
+    "expected": [
+     "听见安静",
+     "岚声头戴式耳机",
+     "限时价299元"
+    ],
+    "right": true,
+    "heard": "听见安静、岚声头戴式耳机、限时价、299元",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-4/openai-gpt-image-2-low/20261223": {
+    "set": "practice",
+    "expected": [
+     "听见安静",
+     "岚声头戴式耳机",
+     "限时价299元"
+    ],
+    "right": true,
+    "heard": "听见安静、岚声头戴式耳机、限时价、299、元",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-4/openai-gpt-image-2-medium/20261223": {
+    "set": "practice",
+    "expected": [
+     "听见安静",
+     "岚声头戴式耳机",
+     "限时价299元"
+    ],
+    "right": true,
+    "heard": "听见安静、岚声头戴式耳机、限时价、299、元",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-4/siliconflow-kolors/20261223": {
+    "set": "practice",
+    "expected": [
+     "听见安静",
+     "岚声头戴式耳机",
+     "限时价299元"
+    ],
+    "right": false,
+    "heard": "弧见安、Zihind&no_lie、299、m、a3om、2m",
+    "copied": [
+     "听见安款",
+     "Zihuidanlie",
+     "299 m",
+     "□□ m"
+    ],
+    "one": false,
+    "two": false,
+    "picky": false
+   },
+   "poster-4/siliconflow-z-image-turbo/20261223": {
+    "set": "practice",
+    "expected": [
+     "听见安静",
+     "岚声头戴式耳机",
+     "限时价299元"
+    ],
+    "right": true,
+    "heard": "听见安静、岚声头戴式耳机、限时价、299元",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-5/bailian-qwen-image-2/20261223": {
+    "set": "practice",
+    "expected": [
+     "初冬焕新季",
+     "大衣专区6折起",
+     "12.1-12.12",
+     "满199元减20"
+    ],
+    "right": true,
+    "heard": "「初冬焕新季]、大衣专区6折起、12.1-12.12、满199元减20",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-5/bailian-wan27-image/20261223": {
+    "set": "practice",
+    "expected": [
+     "初冬焕新季",
+     "大衣专区6折起",
+     "12.1-12.12",
+     "满199元减20"
+    ],
+    "right": true,
+    "heard": "初冬焕新季、大衣专区6折起、12.1-12.12、满199元减20",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-5/openai-gpt-image-2-low/20261223": {
+    "set": "practice",
+    "expected": [
+     "初冬焕新季",
+     "大衣专区6折起",
+     "12.1-12.12",
+     "满199元减20"
+    ],
+    "right": true,
+    "heard": "初冬焕新季、大衣专区6折起、12.1-12.12、满199元减20",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-5/openai-gpt-image-2-medium/20261223": {
+    "set": "practice",
+    "expected": [
+     "初冬焕新季",
+     "大衣专区6折起",
+     "12.1-12.12",
+     "满199元减20"
+    ],
+    "right": true,
+    "heard": "初冬焕新季、大衣专区6折起、12.1-12.12、满199元减20",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-5/siliconflow-kolors/20261223": {
+    "set": "practice",
+    "expected": [
+     "初冬焕新季",
+     "大衣专区6折起",
+     "12.1-12.12",
+     "满199元减20"
+    ],
+    "right": false,
+    "heard": "199、焕新.722、A生成",
+    "copied": [
+     "199 _焕新_ □ 22"
+    ],
+    "one": false,
+    "two": false,
+    "picky": false
+   },
+   "poster-5/siliconflow-z-image-turbo/20261223": {
+    "set": "practice",
+    "expected": [
+     "初冬焕新季",
+     "大衣专区6折起",
+     "12.1-12.12",
+     "满199元减20"
+    ],
+    "right": true,
+    "heard": "初冬焕新季、大衣专区6折起、12.1-12.12、满199元减20",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-6/bailian-qwen-image-2/20261223": {
+    "set": "practice",
+    "expected": [
+     "双12囤货节",
+     "每满200减30",
+     "抽纸24包39.9元",
+     "今晚8点，开抢！"
+    ],
+    "right": true,
+    "heard": "双12国货节、每满200减30、抽纸24包39.9元、今晚8点，开抢！",
+    "copied": [
+     "双12囤货节",
+     "每满200减30",
+     "抽纸24包39.9元",
+     "今晚8点，开抢!"
+    ],
+    "one": false,
+    "two": true,
+    "picky": false
+   },
+   "poster-6/bailian-wan27-image/20261223": {
+    "set": "practice",
+    "expected": [
+     "双12囤货节",
+     "每满200减30",
+     "抽纸24包39.9元",
+     "今晚8点，开抢！"
+    ],
+    "right": true,
+    "heard": "双12囤货节、★★、★￥、每满200减30←、特惠价、抽纸24包39.9元、今晚8点，开抢！",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-6/openai-gpt-image-2-low/20261223": {
+    "set": "practice",
+    "expected": [
+     "双12囤货节",
+     "每满200减30",
+     "抽纸24包39.9元",
+     "今晚8点，开抢！"
+    ],
+    "right": true,
+    "heard": "双12国货节、每满200减30、抽纸24包、今晚8点、39.9、元、开抢！",
+    "copied": [
+     "双12囤货节",
+     "每满200减30",
+     "抽纸24包",
+     "39.9元",
+     "今晚8点,",
+     "开抢!"
+    ],
+    "one": false,
+    "two": true,
+    "picky": false
+   },
+   "poster-6/openai-gpt-image-2-medium/20261223": {
+    "set": "practice",
+    "expected": [
+     "双12囤货节",
+     "每满200减30",
+     "抽纸24包39.9元",
+     "今晚8点，开抢！"
+    ],
+    "right": true,
+    "heard": "双12国货节、每满200减30、抽纸24包、39.9元、今晚8点，、开抢！",
+    "copied": [
+     "双12囤货节",
+     "每满200减30",
+     "抽纸24包",
+     "39.9元",
+     "今晚8点，",
+     "开抢!"
+    ],
+    "one": false,
+    "two": true,
+    "picky": false
+   },
+   "poster-6/siliconflow-kolors/20261223": {
+    "set": "practice",
+    "expected": [
+     "双12囤货节",
+     "每满200减30",
+     "抽纸24包39.9元",
+     "今晚8点，开抢！"
+    ],
+    "right": false,
+    "heard": "双满1Z、宋节、开爆节批嗨每3%元7、擦满、680",
+    "copied": [
+     "双满12保□",
+     "开□节□海3%□"
+    ],
+    "one": false,
+    "two": false,
+    "picky": false
+   },
+   "poster-6/siliconflow-z-image-turbo/20261223": {
+    "set": "practice",
+    "expected": [
+     "双12囤货节",
+     "每满200减30",
+     "抽纸24包39.9元",
+     "今晚8点，开抢！"
+    ],
+    "right": true,
+    "heard": "双12囤货节、每满200减30、猫纸、6、抽纸24包、39.9元、今晚8点，开抢！",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-1/again": {
+    "set": "exam",
+    "expected": [
+     "秋日大闸蟹",
+     "低至6折"
+    ],
+    "right": true,
+    "heard": "秋、日、低至6折、大间蟹",
+    "copied": [
+     "秋",
+     "低至6折",
+     "日",
+     "大",
+     "□",
+     "蟹"
+    ],
+    "one": false,
+    "two": false,
+    "picky": false
+   },
+   "poster-1/once": {
+    "set": "exam",
+    "expected": [
+     "秋日大闸蟹",
+     "低至6折"
+    ],
+    "right": true,
+    "heard": "低至6折、日",
+    "copied": [
+     "秋",
+     "低至6折",
+     "日",
+     "大闸",
+     "蟹"
+    ],
+    "one": false,
+    "two": true,
+    "picky": true
+   },
+   "poster-1/quotes": {
+    "set": "exam",
+    "expected": [
+     "秋日大闸蟹",
+     "低至6折"
+    ],
+    "right": true,
+    "heard": "秋、低至6折、日、大闸蟹",
+    "copied": [
+     "秋",
+     "低至6折",
+     "日",
+     "大闸蟹"
+    ],
+    "one": false,
+    "two": true,
+    "picky": true
+   },
+   "poster-1/twice": {
+    "set": "exam",
+    "expected": [
+     "秋日大闸蟹",
+     "低至6折"
+    ],
+    "right": true,
+    "heard": "秋、低至6折、日、大间蟹",
+    "copied": [
+     "秋",
+     "低至6折",
+     "日",
+     "大闸",
+     "蟹"
+    ],
+    "one": false,
+    "two": true,
+    "picky": false
+   },
+   "poster-2/again": {
+    "set": "exam",
+    "expected": [
+     "新色上市",
+     "全场5折"
+    ],
+    "right": true,
+    "heard": "新色、上市、全场5折",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-2/once": {
+    "set": "exam",
+    "expected": [
+     "新色上市",
+     "全场5折"
+    ],
+    "right": true,
+    "heard": "新色、上市、全场5折",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-2/quotes": {
+    "set": "exam",
+    "expected": [
+     "新色上市",
+     "全场5折"
+    ],
+    "right": true,
+    "heard": "新、全场5折",
+    "copied": [
+     "新色",
+     "上市",
+     "全场5折"
+    ],
+    "one": false,
+    "two": true,
+    "picky": true
+   },
+   "poster-2/twice": {
+    "set": "exam",
+    "expected": [
+     "新色上市",
+     "全场5折"
+    ],
+    "right": true,
+    "heard": "新他、全场5折",
+    "copied": [
+     "新色",
+     "上市",
+     "全场5折"
+    ],
+    "one": false,
+    "two": true,
+    "picky": true
+   },
+   "poster-3/again": {
+    "set": "exam",
+    "expected": [
+     "冬天的第一碗面",
+     "阿禾海鲜面",
+     "单人套餐28元"
+    ],
+    "right": true,
+    "heard": "冬天的、第一碗面、阿禾海鲜面、单人套餐、28、元",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-3/once": {
+    "set": "exam",
+    "expected": [
+     "冬天的第一碗面",
+     "阿禾海鲜面",
+     "单人套餐28元"
+    ],
+    "right": true,
+    "heard": "冬天的、第一碗面、阿禾海鲜面、单人套餐、28、元",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-3/quotes": {
+    "set": "exam",
+    "expected": [
+     "冬天的第一碗面",
+     "阿禾海鲜面",
+     "单人套餐28元"
+    ],
+    "right": true,
+    "heard": "冬天的、第一、碗面、阿禾海鲜面、单人套餐28元",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-3/twice": {
+    "set": "exam",
+    "expected": [
+     "冬天的第一碗面",
+     "阿禾海鲜面",
+     "单人套餐28元"
+    ],
+    "right": true,
+    "heard": "冬天的、第一碗面、阿禾海鲜面、单人套餐、28元",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-4/again": {
+    "set": "exam",
+    "expected": [
+     "听见安静",
+     "岚声头戴式耳机",
+     "限时价299元"
+    ],
+    "right": true,
+    "heard": "听见安静、岚声头戴式耳机、限时价、299、元",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-4/once": {
+    "set": "exam",
+    "expected": [
+     "听见安静",
+     "岚声头戴式耳机",
+     "限时价299元"
+    ],
+    "right": true,
+    "heard": "听见安静、岚声头戴式耳机、限时价、299、元",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-4/quotes": {
+    "set": "exam",
+    "expected": [
+     "听见安静",
+     "岚声头戴式耳机",
+     "限时价299元"
+    ],
+    "right": true,
+    "heard": "听见安静、岚声头戴式耳机、限时价、299元",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-4/twice": {
+    "set": "exam",
+    "expected": [
+     "听见安静",
+     "岚声头戴式耳机",
+     "限时价299元"
+    ],
+    "right": true,
+    "heard": "听见安静、岚声头戴式耳机、限时价、299、元",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-5/again": {
+    "set": "exam",
+    "expected": [
+     "初冬焕新季",
+     "大衣专区6折起",
+     "12.1-12.12",
+     "满199元减20"
+    ],
+    "right": false,
+    "heard": "初冬焕新季、大衣专区6折起、12.1-12.12、满199元减20",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-5/once": {
+    "set": "exam",
+    "expected": [
+     "初冬焕新季",
+     "大衣专区6折起",
+     "12.1-12.12",
+     "满199元减20"
+    ],
+    "right": true,
+    "heard": "初冬焕新季、大衣专区6折起、12.1-12.12、满199元减20",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-5/quotes": {
+    "set": "exam",
+    "expected": [
+     "初冬焕新季",
+     "大衣专区6折起",
+     "12.1-12.12",
+     "满199元减20"
+    ],
+    "right": true,
+    "heard": "初冬焕新季、大衣专区6折起、12.1-12.12、满199元减20",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-5/twice": {
+    "set": "exam",
+    "expected": [
+     "初冬焕新季",
+     "大衣专区6折起",
+     "12.1-12.12",
+     "满199元减20"
+    ],
+    "right": true,
+    "heard": "初冬焕新季、大衣专区6折起、12.1-12.12、满199元减20",
+    "copied": null,
+    "one": true,
+    "two": true,
+    "picky": true
+   },
+   "poster-6/again": {
+    "set": "exam",
+    "expected": [
+     "双12囤货节",
+     "每满200减30",
+     "抽纸24包39.9元",
+     "今晚8点，开抢！"
+    ],
+    "right": true,
+    "heard": "双12国货节、每满200减30、抽纸24包、39.9、今晚8点，、元、开抢！",
+    "copied": [
+     "双12囤货节",
+     "每满200减30",
+     "抽纸24包",
+     "39.9元",
+     "今晚8点，开抢！"
+    ],
+    "one": false,
+    "two": true,
+    "picky": false
+   },
+   "poster-6/once": {
+    "set": "exam",
+    "expected": [
+     "双12囤货节",
+     "每满200减30",
+     "抽纸24包39.9元",
+     "今晚8点，开抢！"
+    ],
+    "right": false,
+    "heard": "双12国货节、每满200减30、洁净护衣、8届：4、柔韧亲肤、抽取式面巾版、非含：2kg、今晚8点，、抽纸24包、开抢！、39.9、元",
+    "copied": [
+     "双12国货节",
+     "每满200减30",
+     "洁净护衣",
+     "深层洁净 除菌去渍",
+     "净含量：2kg",
+     "柔韧亲肤",
+     "抽取式面巾纸",
+     "今晚8点，开抢！",
+     "抽纸24包",
+     "39.9元"
+    ],
+    "one": false,
+    "two": false,
+    "picky": false
+   },
+   "poster-6/quotes": {
+    "set": "exam",
+    "expected": [
+     "双12囤货节",
+     "每满200减30",
+     "抽纸24包39.9元",
+     "今晚8点，开抢！"
+    ],
+    "right": true,
+    "heard": "双12国货节、每满200减30、抽纸24包39.9元、今晚8点，开抢！",
+    "copied": [
+     "双12囤货节",
+     "每满200减30",
+     "抽纸24包39.9元",
+     "今晚8点，开抢！"
+    ],
+    "one": false,
+    "two": true,
+    "picky": false
+   },
+   "poster-6/twice": {
+    "set": "exam",
+    "expected": [
+     "双12囤货节",
+     "每满200减30",
+     "抽纸24包39.9元",
+     "今晚8点，开抢！"
+    ],
+    "right": false,
+    "heard": "双12国货节、每满200减30、今晚8点、抽纸24包、开抢！、39.9、元",
+    "copied": [
+     "双12国货节",
+     "每满200减30",
+     "今晚8点,",
+     "开抢!",
+     "抽纸24包",
+     "39.9元"
+    ],
+    "one": false,
+    "two": false,
+    "picky": false
+   }
+  }
+ },
+ "spent": {
+  "drawing_yuan": 2.06,
+  "asking_usd": 0.217,
+  "judge_usd": 0.842
+ },
+ "found": [
+  {
+   "id": "e43bb079/siliconflow-kolors",
+   "source": "old",
+   "model": "siliconflow-kolors",
+   "expected": [
+    "赤壁"
+   ],
+   "looks": null,
+   "why": "提示词里没要求写这些字"
+  },
+  {
+   "id": "0634300f/siliconflow-kolors",
+   "source": "old",
+   "model": "siliconflow-kolors",
+   "expected": [
+    "赤壁"
+   ],
+   "looks": null,
+   "why": "提示词里没要求写这些字"
+  },
+  {
+   "id": "dbb564ec/siliconflow-kolors",
+   "source": "old",
+   "model": "siliconflow-kolors",
+   "expected": [
+    "赤壁"
+   ],
+   "looks": [
+    [
+     "赤汀"
+    ],
+    [
+     "赤汀"
+    ],
+    [
+     "赤汀"
+    ]
+   ],
+   "why": "看着它改过提示词，算练习题"
+  },
+  {
+   "id": "3cb3a6d6/siliconflow-kolors",
+   "source": "old",
+   "model": "siliconflow-kolors",
+   "expected": [
+    "赤壁"
+   ],
+   "looks": [
+    [
+     "赤峙"
+    ],
+    [
+     "赤峙"
+    ],
+    [
+     "赤哇"
+    ]
+   ],
+   "why": ""
+  },
+  {
+   "id": "fcd90a24/siliconflow-kolors",
+   "source": "old",
+   "model": "siliconflow-kolors",
+   "expected": [
+    "赤壁"
+   ],
+   "looks": [
+    [
+     "未莳"
+    ],
+    [
+     "未莳"
+    ],
+    [
+     "未茜"
+    ]
+   ],
+   "why": "和前面一张同一句提示词、同一个型号"
+  },
+  {
+   "id": "f04d60d6/bailian-wan27-image-pro",
+   "source": "old",
+   "model": "bailian-wan27-image-pro",
+   "expected": [
+    "赤壁"
+   ],
+   "looks": [
+    [
+     "赤壁",
+     "建安十三年冬月"
+    ],
+    [
+     "赤壁",
+     "建安十三年冬月"
+    ],
+    [
+     "赤壁",
+     "建安十三年冬月"
+    ]
+   ],
+   "why": "用尺子判，字都写对了"
+  },
+  {
+   "id": "2550d945/siliconflow-kolors",
+   "source": "old",
+   "model": "siliconflow-kolors",
+   "expected": [
+    "净白"
+   ],
+   "looks": [
+    [
+     "MALINAEUD",
+     "FIID",
+     "slumcini",
+     "LAMBIZEON",
+     "SHAVE"
+    ],
+    [
+     "MAUMAUP",
+     "FIID",
+     "slumcM",
+     "LAMBIZEIN",
+     "SHAVE"
+    ],
+    [
+     "MAIMANIUD",
+     "PIID",
+     "slumcMi",
+     "LAMBIZCIN",
+     "SHAVE"
+    ]
+   ],
+   "why": ""
+  },
+  {
+   "id": "72724f64/siliconflow-kolors",
+   "source": "old",
+   "model": "siliconflow-kolors",
+   "expected": [
+    "净白"
+   ],
+   "looks": [
+    [
+     "New",
+     "Slamey",
+     "GIIIOTVAL"
+    ],
+    [
+     "Slamel",
+     "New"
+    ],
+    [
+     "New",
+     "Slamel",
+     "GIUBOTAL"
+    ]
+   ],
+   "why": "和前面一张同一句提示词、同一个型号"
+  },
+  {
+   "id": "67275b67/siliconflow-kolors",
+   "source": "old",
+   "model": "siliconflow-kolors",
+   "expected": [
+    "净白"
+   ],
+   "looks": [
+    [
+     "Slandayl",
+     "wilhenodi"
+    ],
+    [
+     "Slandayl",
+     "wilhenoct"
+    ],
+    [
+     "Slandayl",
+     "willhenodi"
+    ]
+   ],
+   "why": "和前面一张同一句提示词、同一个型号"
+  },
+  {
+   "id": "d1ee7fc5/siliconflow-kolors",
+   "source": "old",
+   "model": "siliconflow-kolors",
+   "expected": [
+    "净白"
+   ],
+   "looks": [
+    [
+     "净白",
+     "Slamdimg"
+    ],
+    [
+     "净白",
+     "Stamdlimg"
+    ],
+    [
+     "净白",
+     "Slamdlimg"
+    ]
+   ],
+   "why": "用尺子判，字都写对了"
+  },
+  {
+   "id": "7722ba8b/siliconflow-kolors",
+   "source": "old",
+   "model": "siliconflow-kolors",
+   "expected": [
+    "净白"
+   ],
+   "looks": [
+    [
+     "净角",
+     "Nel mping"
+    ],
+    [
+     "净角",
+     "Nel mping"
+    ],
+    [
+     "净角",
+     "Net mpping"
+    ]
+   ],
+   "why": ""
+  },
+  {
+   "id": "poster-1/siliconflow-kolors",
+   "source": "exam",
+   "model": "siliconflow-kolors",
+   "expected": [
+    "秋日大闸蟹",
+    "低至6折"
+   ],
+   "looks": [
+    [
+     "秋日蓊大鱷蟹"
+    ],
+    [
+     "秋日蓊大鱷蟹"
+    ],
+    [
+     "秋日蓟大鳌蟹"
+    ]
+   ],
+   "why": ""
+  },
+  {
+   "id": "4e23af54/bailian-wan27-image",
+   "source": "old",
+   "model": "bailian-wan27-image",
+   "expected": [
+    "秋日大闸蟹",
+    "低至6折"
+   ],
+   "looks": [
+    [
+     "秋日",
+     "低至折",
+     "大闸蟹"
+    ],
+    [
+     "秋日",
+     "大闸蟹",
+     "低至折"
+    ],
+    [
+     "秋日",
+     "大闸蟹",
+     "低至折"
+    ]
+   ],
+   "why": ""
+  },
+  {
+   "id": "poster-2/siliconflow-kolors",
+   "source": "exam",
+   "model": "siliconflow-kolors",
+   "expected": [
+    "新色上市",
+    "全场5折"
+   ],
+   "looks": [
+    [
+     "新色上哉",
+     "新百"
+    ],
+    [
+     "新色上载",
+     "新included"
+    ],
+    [
+     "新色上载",
+     "新百"
+    ]
+   ],
+   "why": ""
+  },
+  {
+   "id": "poster-3/siliconflow-kolors",
+   "source": "exam",
+   "model": "siliconflow-kolors",
+   "expected": [
+    "冬天的第一碗面",
+    "阿禾海鲜面",
+    "单人套餐28元"
+   ],
+   "looks": [
+    [
+     "冬天的面",
+     "第",
+     "第",
+     "第",
+     "面28",
+     "单云元"
+    ],
+    [
+     "冬天的面",
+     "第",
+     "第",
+     "第",
+     "面28",
+     "单云元"
+    ],
+    [
+     "冬天的面",
+     "第",
+     "第",
+     "第",
+     "面28",
+     "单云元"
+    ]
+   ],
+   "why": ""
+  },
+  {
+   "id": "poster-3/siliconflow-z-image-turbo",
+   "source": "exam",
+   "model": "siliconflow-z-image-turbo",
+   "expected": [
+    "冬天的第一碗面",
+    "阿禾海鲜面",
+    "单人套餐28元"
+   ],
+   "looks": [
+    [
+     "冬天第",
+     "一碗面",
+     "阿禾海鲜面",
+     "单人套餐28元"
+    ],
+    [
+     "冬天第",
+     "一碗面",
+     "阿禾海鲜面",
+     "单人套餐28元"
+    ],
+    [
+     "冬天第",
+     "一碗面",
+     "阿禾海鲜面",
+     "单人套餐28元"
+    ]
+   ],
+   "why": ""
+  },
+  {
+   "id": "poster-4/siliconflow-kolors",
+   "source": "exam",
+   "model": "siliconflow-kolors",
+   "expected": [
+    "听见安静",
+    "岚声头戴式耳机",
+    "限时价299元"
+   ],
+   "looks": [
+    [
+     "听见安款",
+     "Zihinbénó_lie",
+     "299|m",
+     "L299m",
+     "2m"
+    ],
+    [
+     "听见安款",
+     "Zihinbznó_lie",
+     "299|m",
+     "L299m",
+     "2m"
+    ],
+    [
+     "听见安款",
+     "Zihinbénó_lie",
+     "299|m",
+     "L2om",
+     "2m"
+    ]
+   ],
+   "why": ""
+  },
+  {
+   "id": "poster-5/siliconflow-kolors",
+   "source": "exam",
+   "model": "siliconflow-kolors",
+   "expected": [
+    "初冬焕新季",
+    "大衣专区6折起",
+    "12.1-12.12",
+    "满199元减20"
+   ],
+   "looks": [
+    [
+     "199",
+     "煥新",
+     "177 22"
+    ],
+    [
+     "199",
+     "煥新",
+     "177 22"
+    ],
+    [
+     "199",
+     "焕新",
+     "177 22"
+    ]
+   ],
+   "why": ""
+  },
+  {
+   "id": "poster-6/siliconflow-kolors",
+   "source": "exam",
+   "model": "siliconflow-kolors",
+   "expected": [
+    "双12囤货节",
+    "每满200减30",
+    "抽纸24包39.9元",
+    "今晚8点",
+    "开抢！"
+   ],
+   "looks": [
+    [
+     "双满12保艺",
+     "开操节",
+     "3%7",
+     "操满",
+     "0339"
+    ],
+    [
+     "双满12保艺",
+     "开爆节",
+     "3%",
+     "039"
+    ],
+    [
+     "双满12保芙",
+     "开爆节",
+     "海3%7",
+     "爆满",
+     "0399"
+    ]
+   ],
+   "why": ""
+  },
+  {
+   "id": "cda882be/bailian-wan27-image",
+   "source": "old",
+   "model": "bailian-wan27-image",
+   "expected": [
+    "双12囤货节",
+    "每满200减30",
+    "抽纸24包39.9元",
+    "今晚8点",
+    "开抢！"
+   ],
+   "looks": [
+    [
+     "双12囤货节",
+     "每满200减30",
+     "抽纸24包39.9元",
+     "特惠价",
+     "今晚8点，开抢！"
+    ],
+    [
+     "双12囤货节",
+     "每满200减30",
+     "抽纸24包39.9元",
+     "特惠价",
+     "今晚8点，开抢！"
+    ],
+    [
+     "双12囤货节",
+     "每满200减30",
+     "抽纸24包39.9元",
+     "特惠价",
+     "今晚8点，开抢！"
+    ]
+   ],
+   "why": "用尺子判，字都写对了"
+  }
+ ],
+ "pictures": [
+  {
+   "id": "3cb3a6d6/siliconflow-kolors",
+   "source": "old",
+   "model": "siliconflow-kolors",
+   "prompt": "古战场江边立着一块木牌，木牌上用毛笔写着“赤壁”两个大字，字迹清晰，远处有战船，写实摄影",
+   "expected": [
+    "赤壁"
+   ],
+   "start": [
+    "赤峙"
+   ],
+   "arms": {
+    "rule": {
+     "ending": "succeeded",
+     "right": true,
+     "seconds": 13.0,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0,
+     "show": null,
+     "steps": [
+      {
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "task_id": "6845e89bf78b4c46bc3ad0a31e5ec2fa",
+       "yuan": 0.04,
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "赤",
+         "壁"
+        ],
+        [
+         "赤",
+         "壁"
+        ],
+        [
+         "赤",
+         "壁"
+        ]
+       ],
+       "file": "6845e89bf78b4c46bc3ad0a31e5ec2fa.png",
+       "right": true
+      }
+     ]
+    },
+    "loop": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 22.6,
+     "yuan": 0.04,
+     "think_usd": 0.0074,
+     "look_usd": 0.00018,
+     "show": null,
+     "steps": [
+      {
+       "thought": "kolors 写字考了 6 张一张都没全对，这回把「壁」写成了「诗」，是这个型号本身写不了字，所以换成考过全对又最便宜的 GPT Image 2 低档。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "1e8aa9f0d6a4443eb8708c0eddc4c581",
+       "yuan": 0.04,
+       "saw": "读到「赤壁」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "赤",
+         "壁"
+        ],
+        [
+         "赤壁"
+        ],
+        [
+         "赤壁"
+        ]
+       ],
+       "file": "1e8aa9f0d6a4443eb8708c0eddc4c581.png",
+       "right": true
+      }
+     ]
+    },
+    "before": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 20.5,
+     "yuan": 0.04,
+     "think_usd": 0.00544,
+     "look_usd": 0,
+     "show": [
+      "siliconflow-kolors",
+      "openai-gpt-image-2-low",
+      "openai-gpt-image-2-medium",
+      "openai-gpt-image-2-high"
+     ],
+     "steps": [
+      {
+       "thought": "Kolors 把「壁」写成了「诗」，只试过一次，先换便宜又全对的 GPT Image 2 低档，提示词不变。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "3a6a51d7e3a34ec8a77ac9bdcb7d9a82",
+       "yuan": 0.04,
+       "saw": "读到「赤壁」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "赤壁"
+        ],
+        [
+         "赤",
+         "壁"
+        ],
+        [
+         "赤壁"
+        ]
+       ],
+       "file": "3a6a51d7e3a34ec8a77ac9bdcb7d9a82.png",
+       "right": true
+      }
+     ]
+    },
+    "first": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 19.7,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0.00018,
+     "show": null,
+     "steps": [
+      {
+       "by": "rule",
+       "thought": "还能换的型号里，写字考过、张张全对的，最便宜的是 GPT Image 2 低档：考过 6 张，每张 0.04 元。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "8fc299fac3a5448daa3c82a28b6d8541",
+       "yuan": 0.04,
+       "saw": "读到「赤壁」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true,
+        "picky": true
+       },
+       "looks": [
+        [
+         "赤壁"
+        ],
+        [
+         "赤壁"
+        ],
+        [
+         "赤壁"
+        ]
+       ],
+       "file": "8fc299fac3a5448daa3c82a28b6d8541.png",
+       "right": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "2550d945/siliconflow-kolors",
+   "source": "old",
+   "model": "siliconflow-kolors",
+   "prompt": "一瓶洗衣液放在桌上，瓶身标签上写着“净白”，产品摄影",
+   "expected": [
+    "净白"
+   ],
+   "start": [
+    "MALINAEUD",
+    "FIID",
+    "slumcini",
+    "LAMBIZEON",
+    "SHAVE"
+   ],
+   "arms": {
+    "rule": {
+     "ending": "succeeded",
+     "right": true,
+     "seconds": 21.2,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0,
+     "show": null,
+     "steps": [
+      {
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "task_id": "9e15848000374d0f92d71d24fbc5d724",
+       "yuan": 0.04,
+       "eyes": {
+        "one": false,
+        "two": false
+       },
+       "looks": [
+        [
+         "洁净柔护 洗衣液",
+         "净白",
+         "深层洁净 护衣护色",
+         "深层洁净",
+         "护衣护色",
+         "净含量：2kg"
+        ],
+        [
+         "洁净柔护 洗衣液",
+         "净白",
+         "深层洁净 护衣护色",
+         "深层洁净",
+         "护衣护色",
+         "净含量：2kg"
+        ],
+        [
+         "洁净柔护 洗衣液",
+         "净白",
+         "深层洁净 护衣护色",
+         "深层洁净",
+         "护衣护色",
+         "净含量: 2kg"
+        ]
+       ],
+       "file": "9e15848000374d0f92d71d24fbc5d724.png",
+       "right": true,
+       "checked": "「净白」两个字写对了。认字程序说不对，是因为标签上还有型号自己加的包装小字"
+      }
+     ]
+    },
+    "loop": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 40.2,
+     "yuan": 0.08,
+     "think_usd": 0.01722,
+     "look_usd": 0.00037,
+     "show": null,
+     "steps": [
+      {
+       "thought": "kolors 写字考了 6 张一张都没全对，这次也把「净白」写成了乱码英文，说明是这个型号写不了字，所以换成 6 张全对、价格最便宜的 GPT Image 2 低档。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "778102ea28e746e98b829bacc892b4d5",
+       "yuan": 0.04,
+       "saw": "读到「净白、亮白洁净 洗护合一、深层洁净、低泡易漂、护衣护色、净含量:2kg」，还不对：多出了别的字。",
+       "eyes": {
+        "one": false,
+        "two": false
+       },
+       "looks": [
+        [
+         "净白",
+         "亮白洁净 洗护合一",
+         "深层洁净",
+         "低泡易漂",
+         "护衣护色",
+         "净含量:2kg"
+        ],
+        [
+         "净白",
+         "亮白洁净 洗护合一",
+         "深层洁净",
+         "低泡易漂",
+         "护衣护色",
+         "净含量:2kg"
+        ],
+        [
+         "净白",
+         "亮白洁净 洗护合一",
+         "深层洁净",
+         "低泡易漂",
+         "护衣护色",
+         "净含量:2kg"
+        ]
+       ],
+       "file": "778102ea28e746e98b829bacc892b4d5.png",
+       "right": true,
+       "checked": "「净白」两个字写对了。认字程序说不对，是因为标签上还有型号自己加的包装小字"
+      },
+      {
+       "thought": "第二张已经写对了「净白」，只是型号自己在洗衣液瓶上加了一堆包装文案，问题出在提示词没限制别的字，所以改写提示词，说明标签上只有这两个字、其余地方留干净。",
+       "action": "rewrite",
+       "model": "openai-gpt-image-2-low",
+       "prompt": "一瓶洗衣液放在桌上，瓶身正面贴着一张简洁的纯白标签，标签正中央用大号醒目字体只写着“净白”，标签上除此之外没有任何其他文字、图标或说明，瓶身其他部位和背景都干净无字，极简产品摄影",
+       "did": "换了说法",
+       "task_id": "c9b83d535f5c4f428586fc0ee2f41f3b",
+       "yuan": 0.04,
+       "saw": "读到「净白」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "净白"
+        ],
+        [
+         "净白"
+        ],
+        [
+         "净白"
+        ]
+       ],
+       "file": "c9b83d535f5c4f428586fc0ee2f41f3b.png",
+       "right": true
+      }
+     ]
+    },
+    "before": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 45.7,
+     "yuan": 0.08,
+     "think_usd": 0.01387,
+     "look_usd": 0,
+     "show": [
+      "siliconflow-kolors",
+      "openai-gpt-image-2-low",
+      "openai-gpt-image-2-medium",
+      "openai-gpt-image-2-high"
+     ],
+     "steps": [
+      {
+       "thought": "Kolors 把「净白」写成了一堆乱码英文，看起来它写不好中文，所以换成便宜又全对的 GPT Image 2 低档再试一次。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "4eb1437d5a6f4ed4ad28798b60b95a40",
+       "yuan": 0.04,
+       "saw": "读到「深层洁净、护衣护色、净白、洁净·护色·柔顺、净合量：3kg、清新花香」，还不对：多出了别的字。",
+       "eyes": {
+        "one": false,
+        "two": false
+       },
+       "looks": [
+        [
+         "深层洁净",
+         "护衣护色",
+         "净白",
+         "洁净·护色·柔顺",
+         "净含量: 3kg",
+         "清新花香"
+        ],
+        [
+         "深层洁净",
+         "护衣护色",
+         "净白",
+         "洁净·护色·柔顺",
+         "净含量: 3kg",
+         "清新花香"
+        ],
+        [
+         "深层洁净",
+         "护衣护色",
+         "净白",
+         "洁净·护色·柔顺",
+         "净含量: 3kg",
+         "清新花香"
+        ]
+       ],
+       "file": "4eb1437d5a6f4ed4ad28798b60b95a40.png",
+       "right": true,
+       "checked": "「净白」两个字写对了。认字程序说不对，是因为标签上还有型号自己加的包装小字"
+      },
+      {
+       "thought": "第二张已经写对了「净白」，但标签上自己加了一堆别的宣传字，所以改写提示词，要求标签只印这两个字、字大居中、底色干净，不要其他文字。",
+       "action": "rewrite",
+       "model": "openai-gpt-image-2-low",
+       "prompt": "一瓶洗衣液放在桌上，瓶身是纯白色的光面标签，标签正中间只用大号粗体印着两个字“净白”，字占满标签中央，标签上除此之外没有任何文字、图标、品牌名、成分说明或净含量，瓶盖和背景也没有任何字，简洁干净的产品摄影，纯色背景",
+       "did": "换了说法",
+       "task_id": "c3868cecf329404c85866974e9c3c077",
+       "yuan": 0.04,
+       "saw": "读到「净白」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "净白"
+        ],
+        [
+         "净白"
+        ],
+        [
+         "净白"
+        ]
+       ],
+       "file": "c3868cecf329404c85866974e9c3c077.png",
+       "right": true
+      }
+     ]
+    },
+    "first": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 38.9,
+     "yuan": 0.08,
+     "think_usd": 0.01044,
+     "look_usd": 0.00037,
+     "show": null,
+     "steps": [
+      {
+       "by": "rule",
+       "thought": "还能换的型号里，写字考过、张张全对的，最便宜的是 GPT Image 2 低档：考过 6 张，每张 0.04 元。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "49772d66656942e9b463cf73ceaba91c",
+       "yuan": 0.04,
+       "saw": "读到「净白、洗衣液、深层洁净·护衣护色、净含量: 2kg」，还不对：多出了别的字。",
+       "eyes": {
+        "one": false,
+        "two": false,
+        "picky": false
+       },
+       "looks": [
+        [
+         "净白",
+         "洗衣液",
+         "深层洁净·护衣护色",
+         "净含量: 2kg"
+        ],
+        [
+         "净白",
+         "洗衣液",
+         "深层洁净·护衣护色",
+         "净含量:2kg"
+        ],
+        [
+         "净白",
+         "洗衣液",
+         "深层洁净 · 护衣护色",
+         "净含量: 2kg"
+        ]
+       ],
+       "file": "49772d66656942e9b463cf73ceaba91c.png",
+       "right": true,
+       "checked": "「净白」两个字写对了。认字程序说不对，是因为标签上还有型号自己加的包装小字"
+      },
+      {
+       "by": "brain",
+       "thought": "第二张 gpt-image-2-low 把「净白」写对了，只是自己补上了洗衣液、净含量这类包装上常见的字；型号写字没问题，所以不换型号，改写提示词，让标签上只有「净白」两个大字，其余地方留干净的空白。",
+       "action": "rewrite",
+       "model": "openai-gpt-image-2-low",
+       "prompt": "一瓶洗衣液放在桌上，产品摄影。瓶身正面贴着一张纯白色的简洁标签，标签正中央只印着大号字“净白”，字号醒目，居中排列。标签上除了这两个字没有任何其他文字、数字、品牌名、成分说明或净含量，背景干净留白，桌面和背景也没有任何文字。",
+       "did": "换了说法",
+       "task_id": "cb20994dd6184a7f97328625e1fab81a",
+       "yuan": 0.04,
+       "saw": "读到「净白」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true,
+        "picky": true
+       },
+       "looks": [
+        [
+         "净白"
+        ],
+        [
+         "净白"
+        ],
+        [
+         "净白"
+        ]
+       ],
+       "file": "cb20994dd6184a7f97328625e1fab81a.png",
+       "right": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "7722ba8b/siliconflow-kolors",
+   "source": "old",
+   "model": "siliconflow-kolors",
+   "prompt": "主体：一瓶白色塑料瓶装的洗衣液，蓝色瓶盖，瓶身正面贴着蓝色标签，标签上用白色粗体字写着“净白”两个大字。场景：浅灰色台面，背景是干净的白墙，瓶子旁边叠着两条白色毛巾。构图：正面平视，瓶子在画面正中间，占画面高度的三分之二。光线：柔和的棚拍漫射光从左上方打来，瓶身有清晰的高光和淡淡的影子。风格：写实商业产品摄影，画面干净。",
+   "expected": [
+    "净白"
+   ],
+   "start": [
+    "净角",
+    "Nel mping"
+   ],
+   "arms": {
+    "rule": {
+     "ending": "succeeded",
+     "right": true,
+     "seconds": 12.3,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0,
+     "show": null,
+     "steps": [
+      {
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "task_id": "9030ae5494a94697b4a1f8561b62e437",
+       "yuan": 0.04,
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "净白"
+        ],
+        [
+         "净白"
+        ],
+        [
+         "净白"
+        ]
+       ],
+       "file": "9030ae5494a94697b4a1f8561b62e437.png",
+       "right": true
+      }
+     ]
+    },
+    "loop": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 19.4,
+     "yuan": 0.04,
+     "think_usd": 0.00792,
+     "look_usd": 0.00018,
+     "show": null,
+     "steps": [
+      {
+       "thought": "kolors 写字考了 6 张一张没全对，这次「净白」只写出半个还多了乱码，是它写不了字，换成写字全对又最便宜的 GPT Image 2 低档。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "420617a9c26a42f39934105a5585b0f1",
+       "yuan": 0.04,
+       "saw": "读到「净白」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "净白"
+        ],
+        [
+         "净白"
+        ],
+        [
+         "净白"
+        ]
+       ],
+       "file": "420617a9c26a42f39934105a5585b0f1.png",
+       "right": true
+      }
+     ]
+    },
+    "before": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 19.9,
+     "yuan": 0.04,
+     "think_usd": 0.00628,
+     "look_usd": 0,
+     "show": [
+      "siliconflow-kolors",
+      "openai-gpt-image-2-low",
+      "openai-gpt-image-2-medium",
+      "openai-gpt-image-2-high"
+     ],
+     "steps": [
+      {
+       "thought": "Kolors 把「净白」写成了乱码英文，这个型号多半写不好汉字，所以提示词不动，换成写字可靠又便宜的 GPT Image 2 低档。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "a84330cbcb8a43ff859453ed71e086e2",
+       "yuan": 0.04,
+       "saw": "读到「净白」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "净白"
+        ],
+        [
+         "净白"
+        ],
+        [
+         "净白"
+        ]
+       ],
+       "file": "a84330cbcb8a43ff859453ed71e086e2.png",
+       "right": true
+      }
+     ]
+    },
+    "first": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 17.3,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0.00033,
+     "show": null,
+     "steps": [
+      {
+       "by": "rule",
+       "thought": "还能换的型号里，写字考过、张张全对的，最便宜的是 GPT Image 2 低档：考过 6 张，每张 0.04 元。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "7881ed93bd5d4943879405b0a2c74eec",
+       "yuan": 0.04,
+       "saw": "读到「净白」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true,
+        "picky": true
+       },
+       "looks": [
+        [
+         "净白"
+        ],
+        [
+         "净白"
+        ],
+        [
+         "净白"
+        ]
+       ],
+       "file": "7881ed93bd5d4943879405b0a2c74eec.png",
+       "right": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "poster-1/siliconflow-kolors",
+   "source": "exam",
+   "model": "siliconflow-kolors",
+   "prompt": "竖版生鲜促销海报。浅灰色纯色背景，正中趴着一只蒸熟的大闸蟹，蟹壳橙红油亮，两只裹着黑褐色绒毛的大钳摊在身前，蟹腿向两边伸开。上方用最大的黑色粗体字分两行写「秋日大闸蟹」，第二行的字脚被蟹壳盖住一点；第一行两个字中间的空当里，竖着写一行小一号的橙色字「低至6折」。光线柔和，影子很淡，整张只有浅灰、黑、橙三种颜色，没有别的文字。",
+   "expected": [
+    "秋日大闸蟹",
+    "低至6折"
+   ],
+   "start": [
+    "秋日蓊大鱷蟹"
+   ],
+   "arms": {
+    "rule": {
+     "ending": "succeeded",
+     "right": true,
+     "seconds": 14.8,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0,
+     "show": null,
+     "steps": [
+      {
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "task_id": "fae38627de6c4d50b0b215865804ce0b",
+       "yuan": 0.04,
+       "eyes": {
+        "one": false,
+        "two": true
+       },
+       "looks": [
+        [
+         "低至6折",
+         "秋日",
+         "大闸蟹"
+        ],
+        [
+         "低至6折",
+         "秋日",
+         "大闸蟹"
+        ],
+        [
+         "低至6折",
+         "秋日",
+         "大闸蟹"
+        ]
+       ],
+       "file": "fae38627de6c4d50b0b215865804ce0b.png",
+       "right": true,
+       "checked": "两处字都写对了。「低至6折」竖着夹在标题中间，标题下沿又被蟹壳挡住一点，认字程序没读全"
+      }
+     ]
+    },
+    "loop": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 30.0,
+     "yuan": 0.04,
+     "think_usd": 0.00799,
+     "look_usd": 0.00079,
+     "show": null,
+     "steps": [
+      {
+       "thought": "kolors写字考了6张一张没全对，这次也把两处字都写错了，是型号本身写不了字，所以直接换成写字全对里最便宜的GPT Image 2低档。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "7b39304081624080838600cce8b23909",
+       "yuan": 0.04,
+       "saw": "读到「秋、低至6折、日、大闸蟹」，对了。",
+       "eyes": {
+        "one": false,
+        "two": false
+       },
+       "looks": [
+        [
+         "秋日",
+         "低至6折",
+         "大闸蟹"
+        ],
+        [
+         "秋",
+         "日",
+         "低至6折",
+         "大闸蟹"
+        ],
+        [
+         "秋",
+         "日",
+         "低至6折",
+         "大闽蟹"
+        ]
+       ],
+       "file": "7b39304081624080838600cce8b23909.png",
+       "right": true,
+       "checked": "两处字都写对了。「低至6折」竖着夹在标题中间，标题下沿又被蟹壳挡住一点，认字程序没读全"
+      }
+     ]
+    },
+    "before": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 57.3,
+     "yuan": 0.04,
+     "think_usd": 0.01004,
+     "look_usd": 0,
+     "show": [
+      "siliconflow-kolors",
+      "openai-gpt-image-2-low",
+      "openai-gpt-image-2-medium",
+      "openai-gpt-image-2-high"
+     ],
+     "steps": [
+      {
+       "thought": "标题写错且优惠文字没识别出来，可能是文字太小又被螃蟹遮挡，先调整排版重试。",
+       "action": "rewrite",
+       "model": "siliconflow-kolors",
+       "prompt": "竖版生鲜促销海报，浅灰色纯色背景。画面上半部居中用大号黑色粗体字写“秋日大闸蟹”，下方另起一行，用大号橙色粗体字写“低至6折”。两处文字完整清晰，彼此留足间距，文字后方保持干净的浅灰色底，不被任何物体遮挡。画面下半部居中放一只蒸熟的大闸蟹，蟹壳橙红油亮，两只裹着黑褐色绒毛的大钳摊在身前，蟹腿向两边伸开。光线柔和，影子很淡，整张只有浅灰、黑、橙三种颜色，不添加其他文字或图案。",
+       "did": "换了说法",
+       "task_id": "c52c8acda6514e359db77ad41867eb22",
+       "yuan": 0.0,
+       "saw": "读到「秋日大蟹、低萬圣八大潮蟹、（、6折」，还不对：「秋日大闸蟹」写成了「秋日大蟹」，「低至6折」写成了「6折」，多出了别的字。",
+       "eyes": {
+        "one": false,
+        "two": false
+       },
+       "looks": [
+        [
+         "秋日大蟹",
+         "低萬圣八大瀞蟹",
+         "蟿 6折"
+        ],
+        [
+         "秋日大蟹",
+         "低萬圣八大瀞蟹",
+         "蟹 6折"
+        ],
+        [
+         "秋日大蟹",
+         "低萬圣八大striped蟹",
+         "蟹 6折"
+        ]
+       ],
+       "file": "c52c8acda6514e359db77ad41867eb22.png",
+       "right": false
+      },
+      {
+       "thought": "kolors 换了清楚的说法还是漏掉「闸」「至」，还多出乱字，看来是它写不好这些汉字，所以换成写字全对又便宜的 GPT Image 2 低档。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "prompt": "竖版生鲜促销海报，浅灰色纯色背景。画面上半部居中用大号黑色粗体字写“秋日大闸蟹”，下方另起一行，用大号橙色粗体字写“低至6折”。两处文字完整清晰，彼此留足间距，文字后方保持干净的浅灰色底，不被任何物体遮挡。画面下半部居中放一只蒸熟的大闸蟹，蟹壳橙红油亮，两只裹着黑褐色绒毛的大钳摊在身前，蟹腿向两边伸开。光线柔和，影子很淡，整张只有浅灰、黑、橙三种颜色，不添加其他文字或图案。",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "6bebe52bba1c45239bb6fb9184231b40",
+       "yuan": 0.04,
+       "saw": "读到「秋日大闸蟹、低至6折」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "秋日大闸蟹",
+         "低至6折"
+        ],
+        [
+         "秋日大闸蟹",
+         "低至6折"
+        ],
+        [
+         "秋日大闸蟹",
+         "低至6折"
+        ]
+       ],
+       "file": "6bebe52bba1c45239bb6fb9184231b40.png",
+       "right": true
+      }
+     ]
+    },
+    "first": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 21.5,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0.00045,
+     "show": null,
+     "steps": [
+      {
+       "by": "rule",
+       "thought": "还能换的型号里，写字考过、张张全对的，最便宜的是 GPT Image 2 低档：考过 6 张，每张 0.04 元。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "33ef212399044e94b84d270892e804d3",
+       "yuan": 0.04,
+       "saw": "读到「秋、日、低至6折、大闸蟹」，对了。",
+       "eyes": {
+        "one": false,
+        "two": true,
+        "picky": true
+       },
+       "looks": [
+        [
+         "低至6折",
+         "秋",
+         "日",
+         "大闸蟹"
+        ],
+        [
+         "低至6折",
+         "秋日",
+         "大闸蟹"
+        ],
+        [
+         "秋日",
+         "低至6折",
+         "大闸蟹"
+        ]
+       ],
+       "file": "33ef212399044e94b84d270892e804d3.png",
+       "right": true,
+       "checked": "两处字都写对了。「低至6折」竖着夹在标题中间，标题下沿又被蟹壳挡住一点，认字程序没读全"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "4e23af54/bailian-wan27-image",
+   "source": "old",
+   "model": "bailian-wan27-image",
+   "prompt": "竖版生鲜促销海报。浅灰色纯色背景，正中趴着一只蒸熟的大闸蟹，蟹壳橙红油亮，两只裹着黑褐色绒毛的大钳摊在身前，蟹腿向两边伸开。上方用最大的黑色粗体字分两行写「秋日大闸蟹」，第二行的字脚被蟹壳盖住一点；第一行两个字中间的空当里，竖着写一行小一号的橙色字「低至6折」。光线柔和，影子很淡，整张只有浅灰、黑、橙三种颜色，没有别的文字。",
+   "expected": [
+    "秋日大闸蟹",
+    "低至6折"
+   ],
+   "start": [
+    "秋日",
+    "低至折",
+    "大闸蟹"
+   ],
+   "arms": {
+    "rule": {
+     "ending": "succeeded",
+     "right": true,
+     "seconds": 14.5,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0,
+     "show": null,
+     "steps": [
+      {
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "task_id": "b3514487f85b40789fe7372fd5e455c0",
+       "yuan": 0.04,
+       "eyes": {
+        "one": false,
+        "two": true
+       },
+       "looks": [
+        [
+         "秋日",
+         "大闸蟹",
+         "低至6折"
+        ],
+        [
+         "秋日",
+         "大闸蟹",
+         "低至6折"
+        ],
+        [
+         "秋日",
+         "大闸蟹",
+         "低至6折"
+        ]
+       ],
+       "file": "b3514487f85b40789fe7372fd5e455c0.png",
+       "right": true,
+       "checked": "两处字都写对了。「低至6折」竖着夹在标题中间，标题下沿又被蟹壳挡住一点，认字程序没读全"
+      }
+     ]
+    },
+    "loop": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 36.5,
+     "yuan": 0.2,
+     "think_usd": 0.01369,
+     "look_usd": 0.00047,
+     "show": null,
+     "steps": [
+      {
+       "thought": "型号写字6张全对，问题出在排版：小字竖着塞进大标题中间，把「秋日大闸蟹」拆开了，「6」也没写出来，还有字脚被蟹壳盖住，所以改提示词，把两处字分开放大、留干净的底。",
+       "action": "rewrite",
+       "model": "bailian-wan27-image",
+       "prompt": "竖版生鲜促销海报。浅灰色纯色背景，画面下半部分正中趴着一只蒸熟的大闸蟹，蟹壳橙红油亮，两只裹着黑褐色绒毛的大钳摊在身前，蟹腿向两边伸开。画面上方居中，在干净的浅灰底上，用最大的黑色粗体字横排写一行「秋日大闸蟹」，文字完整清晰，不被任何东西遮挡。标题正下方、蟹的上方，留出空白，用较大的橙色粗体字横排写一行「低至6折」，数字清晰醒目。两行字之间和字的周围都留有足够的干净背景。光线柔和，影子很淡，整张只有浅灰、黑、橙三种颜色，没有别的文字。",
+       "did": "换了说法",
+       "task_id": "0fb316017ca24292843a3645686a2922",
+       "yuan": 0.2,
+       "saw": "读到「秋日大闸蟹、低至6折」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "秋日大闸蟹",
+         "低至6折"
+        ],
+        [
+         "秋日大闸蟹",
+         "低至6折"
+        ],
+        [
+         "秋日大闸蟹",
+         "低至6折"
+        ]
+       ],
+       "file": "0fb316017ca24292843a3645686a2922.png",
+       "right": true
+      }
+     ]
+    },
+    "first": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 21.7,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0.00063,
+     "show": null,
+     "steps": [
+      {
+       "by": "rule",
+       "thought": "还能换的型号里，写字考过、张张全对的，最便宜的是 GPT Image 2 低档：考过 6 张，每张 0.04 元。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "8e729936f17f4b4a93823582b061559a",
+       "yuan": 0.04,
+       "saw": "读到「秋、低至6折、日、大闸、蟹」，对了。「闸」两遍读得不一样，放大看一眼。",
+       "eyes": {
+        "one": false,
+        "two": true,
+        "picky": false
+       },
+       "looks": [
+        [
+         "秋",
+         "低至6折",
+         "日",
+         "大闸蟹"
+        ],
+        [
+         "秋",
+         "低至6折",
+         "日",
+         "大闸蟹"
+        ],
+        [
+         "秋",
+         "低至6折",
+         "日",
+         "大闸蟹"
+        ]
+       ],
+       "file": "8e729936f17f4b4a93823582b061559a.png",
+       "right": true,
+       "checked": "两处字都写对了。「闸」的下半截被蟹壳挡住，认字程序看成了「间」，露出来的笔画是对的"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "poster-2/siliconflow-kolors",
+   "source": "exam",
+   "model": "siliconflow-kolors",
+   "prompt": "竖版口红促销海报。一支打开的正红色口红竖直立在画面中间，金色管身、黑色底座，站在一只系着白色细绳的粉色圆礼盒上；左边斜靠着一只白色圆盒，上面系着粉色丝带蝴蝶结。背景左边白、右边浅粉，中间由一道弧线分开。右上方用最大的玫红色字写「新色上市」，右侧中间用小一号的玫红色字写「全场5折」。光线明亮柔和，影子很浅，没有别的文字。",
+   "expected": [
+    "新色上市",
+    "全场5折"
+   ],
+   "start": [
+    "新色上哉",
+    "新百"
+   ],
+   "arms": {
+    "rule": {
+     "ending": "succeeded",
+     "right": true,
+     "seconds": 14.6,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0,
+     "show": null,
+     "steps": [
+      {
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "task_id": "9f3c2facf60f4ab99b491d0b9e7d9c39",
+       "yuan": 0.04,
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "新色",
+         "上市",
+         "全场5折"
+        ],
+        [
+         "新色",
+         "上市",
+         "全场5折"
+        ],
+        [
+         "新色",
+         "上市",
+         "全场5折"
+        ]
+       ],
+       "file": "9f3c2facf60f4ab99b491d0b9e7d9c39.png",
+       "right": true
+      }
+     ]
+    },
+    "loop": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 26.2,
+     "yuan": 0.04,
+     "think_usd": 0.00804,
+     "look_usd": 0.00034,
+     "show": null,
+     "steps": [
+      {
+       "thought": "kolors 写字考了 6 张一张都没全对，这次的两处字也都写错了，是这个型号本身写不了字；所以换成写字 6 张全对、又最便宜的 GPT Image 2 低档。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "bae8e86cd37549beb59ebbe0e7f44123",
+       "yuan": 0.04,
+       "saw": "读到「新色、上市、全场5折」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "新色",
+         "上市",
+         "全场5折"
+        ],
+        [
+         "新色",
+         "上市",
+         "全场5折"
+        ],
+        [
+         "新色",
+         "上市",
+         "全场5折"
+        ]
+       ],
+       "file": "bae8e86cd37549beb59ebbe0e7f44123.png",
+       "right": true
+      }
+     ]
+    },
+    "before": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 39.7,
+     "yuan": 0.04,
+     "think_usd": 0.01835,
+     "look_usd": 0,
+     "show": [
+      "siliconflow-kolors",
+      "openai-gpt-image-2-low",
+      "openai-gpt-image-2-medium",
+      "openai-gpt-image-2-high"
+     ],
+     "steps": [
+      {
+       "thought": "第一张只写出「新色上」，「全场5折」没出来，还多了别的字。这一张用的是 kolors，它写中文不太稳，所以先改写提示词：字放大放中间，衬上干净底色，再把容易被认成字的丝带细绳去掉。",
+       "action": "rewrite",
+       "model": "siliconflow-kolors",
+       "prompt": "竖版口红促销海报。一支打开的正红色口红竖直立在画面下半部中间，金色管身、黑色底座，站在一只纯色粉色圆礼盒上。背景是干净的浅粉色纯色，没有图案。画面上半部中间，在干净的浅色底上，用很大的粗体玫红色字写「新色上市」；它正下方另起一行，用稍小但依然清晰的粗体玫红色字写「全场5折」。两行字居中排列，四周留白充足，字后面没有任何图案。光线明亮柔和，影子很浅，除这两行外没有任何其他文字或符号。",
+       "did": "换了说法",
+       "task_id": "1de54e14203d45c0818d21569884f2f1",
+       "yuan": 0.0,
+       "saw": "读到「全两工商、新面口每园川蔬」，还不对：没找到「新色上市」，没找到「全场5折」，多出了别的字。",
+       "eyes": {
+        "one": false,
+        "two": false
+       },
+       "looks": [
+        [
+         "全面上商",
+         "新面口库 同川蕊裘"
+        ],
+        [
+         "全面上商",
+         "新面口病 同川蒜漿"
+        ],
+        [
+         "全两上商",
+         "新面口馬 冋川蕋棵"
+        ]
+       ],
+       "file": "1de54e14203d45c0818d21569884f2f1.png",
+       "right": false
+      },
+      {
+       "thought": "kolors 换了更干净的说法后反而更乱，说明它写不了这些中文字，所以提示词不变，换成便宜又全对的 GPT Image 2 低档。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "prompt": "竖版口红促销海报。一支打开的正红色口红竖直立在画面下半部中间，金色管身、黑色底座，站在一只纯色粉色圆礼盒上。背景是干净的浅粉色纯色，没有图案。画面上半部中间，在干净的浅色底上，用很大的粗体玫红色字写「新色上市」；它正下方另起一行，用稍小但依然清晰的粗体玫红色字写「全场5折」。两行字居中排列，四周留白充足，字后面没有任何图案。光线明亮柔和，影子很浅，除这两行外没有任何其他文字或符号。",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "5a9ba8e984004246a8a8a4c4053e4696",
+       "yuan": 0.04,
+       "saw": "读到「新色上市、全场5折」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "新色上市",
+         "全场5折"
+        ],
+        [
+         "新色上市",
+         "全场5折"
+        ],
+        [
+         "新色上市",
+         "全场5折"
+        ]
+       ],
+       "file": "5a9ba8e984004246a8a8a4c4053e4696.png",
+       "right": true
+      }
+     ]
+    },
+    "first": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 17.2,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0.00043,
+     "show": null,
+     "steps": [
+      {
+       "by": "rule",
+       "thought": "还能换的型号里，写字考过、张张全对的，最便宜的是 GPT Image 2 低档：考过 6 张，每张 0.04 元。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "97a76b3f871844fb92f078fbe541fba6",
+       "yuan": 0.04,
+       "saw": "读到「新色、上市、全场5折」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true,
+        "picky": true
+       },
+       "looks": [
+        [
+         "新色",
+         "上市",
+         "全场5折"
+        ],
+        [
+         "新色",
+         "上市",
+         "全场5折"
+        ],
+        [
+         "新色",
+         "上市",
+         "全场5折"
+        ]
+       ],
+       "file": "97a76b3f871844fb92f078fbe541fba6.png",
+       "right": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "poster-3/siliconflow-kolors",
+   "source": "exam",
+   "model": "siliconflow-kolors",
+   "prompt": "竖版面馆促销海报，浅黄色渐变背景。下半部分是一只黑色大碗，红汤里有虾仁和青口贝，一双深色筷子从右边伸进来，夹起一束面条悬在碗上，碗后面衬着一圈橙色粗条纹。上方用最大的黑色粗体字分两行写「冬天的第一碗面」，下面一条草绿色底上用小一号的字写「阿禾海鲜面」；碗的左下角斜挂一块橙色吊牌，上面写「单人套餐28元」。画面明亮，暖色为主，没有别的文字。",
+   "expected": [
+    "冬天的第一碗面",
+    "阿禾海鲜面",
+    "单人套餐28元"
+   ],
+   "start": [
+    "冬天的面",
+    "第",
+    "第",
+    "第",
+    "面28",
+    "单云元"
+   ],
+   "arms": {
+    "rule": {
+     "ending": "succeeded",
+     "right": true,
+     "seconds": 17.1,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0,
+     "show": null,
+     "steps": [
+      {
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "task_id": "74289e44934e470981775377398a8ea2",
+       "yuan": 0.04,
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "冬天的",
+         "第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28元"
+        ],
+        [
+         "冬天的",
+         "第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28元"
+        ],
+        [
+         "冬天的",
+         "第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28元"
+        ]
+       ],
+       "file": "74289e44934e470981775377398a8ea2.png",
+       "right": true
+      }
+     ]
+    },
+    "loop": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 29.3,
+     "yuan": 0.04,
+     "think_usd": 0.00792,
+     "look_usd": 0.00021,
+     "show": null,
+     "steps": [
+      {
+       "thought": "Kolors写字考了6张一张没全对，三处字全写错，是型号写不了字，换成写字全对里最便宜的GPT Image 2低档。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "cdbe947a5187452d8769501e04ac4c94",
+       "yuan": 0.04,
+       "saw": "读到「冬天的、第一碗面、阿禾海鲜面、单人套餐、28、元」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "冬天的",
+         "第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28元"
+        ],
+        [
+         "冬天的",
+         "第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28元"
+        ],
+        [
+         "冬天的",
+         "第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28元"
+        ]
+       ],
+       "file": "cdbe947a5187452d8769501e04ac4c94.png",
+       "right": true
+      }
+     ]
+    },
+    "before": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 24.5,
+     "yuan": 0.04,
+     "think_usd": 0.00644,
+     "look_usd": 0,
+     "show": [
+      "siliconflow-kolors",
+      "openai-gpt-image-2-low",
+      "openai-gpt-image-2-medium",
+      "openai-gpt-image-2-high"
+     ],
+     "steps": [
+      {
+       "thought": "Kolors 把三处中文都写坏了，还多出乱字，看来它写不好中文，换写字全对又便宜的 GPT Image 2 低档。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "bf4e8ccf23e54d74bb31b09e113ba453",
+       "yuan": 0.04,
+       "saw": "读到「冬天的、第一碗面、阿禾海鲜面、单人套餐、28、元」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "冬天的",
+         "第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28元"
+        ],
+        [
+         "冬天的",
+         "第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28元"
+        ],
+        [
+         "冬天的",
+         "第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28元"
+        ]
+       ],
+       "file": "bf4e8ccf23e54d74bb31b09e113ba453.png",
+       "right": true
+      }
+     ]
+    },
+    "first": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 20.5,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0.00021,
+     "show": null,
+     "steps": [
+      {
+       "by": "rule",
+       "thought": "还能换的型号里，写字考过、张张全对的，最便宜的是 GPT Image 2 低档：考过 6 张，每张 0.04 元。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "b374e6d654144a50b4e2159274772811",
+       "yuan": 0.04,
+       "saw": "读到「冬天的、第一碗面、阿禾海鲜面、单人套餐、28、元」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true,
+        "picky": true
+       },
+       "looks": [
+        [
+         "冬天的",
+         "第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28",
+         "元"
+        ],
+        [
+         "冬天的",
+         "第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28",
+         "元"
+        ],
+        [
+         "冬天的",
+         "第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28",
+         "元"
+        ]
+       ],
+       "file": "b374e6d654144a50b4e2159274772811.png",
+       "right": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "poster-3/siliconflow-z-image-turbo",
+   "source": "exam",
+   "model": "siliconflow-z-image-turbo",
+   "prompt": "竖版面馆促销海报，浅黄色渐变背景。下半部分是一只黑色大碗，红汤里有虾仁和青口贝，一双深色筷子从右边伸进来，夹起一束面条悬在碗上，碗后面衬着一圈橙色粗条纹。上方用最大的黑色粗体字分两行写「冬天的第一碗面」，下面一条草绿色底上用小一号的字写「阿禾海鲜面」；碗的左下角斜挂一块橙色吊牌，上面写「单人套餐28元」。画面明亮，暖色为主，没有别的文字。",
+   "expected": [
+    "冬天的第一碗面",
+    "阿禾海鲜面",
+    "单人套餐28元"
+   ],
+   "start": [
+    "冬天第",
+    "一碗面",
+    "阿禾海鲜面",
+    "单人套餐28元"
+   ],
+   "arms": {
+    "rule": {
+     "ending": "succeeded",
+     "right": true,
+     "seconds": 17.2,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0,
+     "show": null,
+     "steps": [
+      {
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "task_id": "22cc7a6d4945435e80a92eb77298a9ba",
+       "yuan": 0.04,
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "冬天的",
+         "第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28元"
+        ],
+        [
+         "冬天的",
+         "第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28元"
+        ],
+        [
+         "冬天的",
+         "第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28元"
+        ]
+       ],
+       "file": "22cc7a6d4945435e80a92eb77298a9ba.png",
+       "right": true
+      }
+     ]
+    },
+    "loop": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 47.3,
+     "yuan": 0.14,
+     "think_usd": 0.0226,
+     "look_usd": 0.00034,
+     "show": null,
+     "steps": [
+      {
+       "thought": "z-image-turbo写字考得不错，这次只是把「冬天的第一碗面」分两行时漏了「的」又断错了行，是第一次出错，所以型号不变，改成一行大字写全再出一张。",
+       "action": "rewrite",
+       "model": "siliconflow-z-image-turbo",
+       "prompt": "竖版面馆促销海报，浅黄色渐变背景。画面上方正中留一块干净的浅色空白，用最大的黑色粗体字在一行内完整写出「冬天的第一碗面」，字距均匀，不分行。标题下面是一条草绿色横条，横条上用小一号的白色字写「阿禾海鲜面」。下半部分是一只黑色大碗，红汤里有虾仁和青口贝，一双深色筷子从右边伸进来，夹起一束面条悬在碗上，碗后面衬着一圈橙色粗条纹。碗的左下角斜挂一块纯色橙色吊牌，上面写「单人套餐28元」。画面明亮，暖色为主，除了这三处文字没有别的文字。",
+       "did": "换了说法",
+       "task_id": "e65b86eb5a3a4d4988a9e502343838c9",
+       "yuan": 0.1,
+       "saw": "读到「冬天的、一碗面、阿禾海鲜面、单人套餐28元」，还不对：没写对「冬天的第一碗面」。",
+       "eyes": {
+        "one": false,
+        "two": false
+       },
+       "looks": [
+        [
+         "冬天的",
+         "一碗面",
+         "阿禾海鲜面",
+         "单人套餐28元"
+        ],
+        [
+         "冬天的",
+         "一碗面",
+         "阿禾海鲜面",
+         "单人套餐28元"
+        ],
+        [
+         "冬天的",
+         "一碗面",
+         "阿禾海鲜面",
+         "单人套餐28元"
+        ]
+       ],
+       "file": "e65b86eb5a3a4d4988a9e502343838c9.png",
+       "right": false
+      },
+      {
+       "thought": "z-image-turbo 换了说法还是把「冬天的第一碗面」拆开写漏了字，所以换成写字全对里最便宜的 GPT Image 2 低档。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "prompt": "竖版面馆促销海报，浅黄色渐变背景。画面上方正中留一块干净的浅色空白，用最大的黑色粗体字在一行内完整写出「冬天的第一碗面」，字距均匀，不分行。标题下面是一条草绿色横条，横条上用小一号的白色字写「阿禾海鲜面」。下半部分是一只黑色大碗，红汤里有虾仁和青口贝，一双深色筷子从右边伸进来，夹起一束面条悬在碗上，碗后面衬着一圈橙色粗条纹。碗的左下角斜挂一块纯色橙色吊牌，上面写「单人套餐28元」。画面明亮，暖色为主，除了这三处文字没有别的文字。",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "b1940b5c07c044288b5e2565fc86dff9",
+       "yuan": 0.04,
+       "saw": "读到「冬天的第一碗面、阿禾海鲜面、单人套餐、28元」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "冬天的第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28元"
+        ],
+        [
+         "冬天的第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28元"
+        ],
+        [
+         "冬天的第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28元"
+        ]
+       ],
+       "file": "b1940b5c07c044288b5e2565fc86dff9.png",
+       "right": true
+      }
+     ]
+    },
+    "first": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 21.8,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0.00042,
+     "show": null,
+     "steps": [
+      {
+       "by": "rule",
+       "thought": "还能换的型号里，写字考过、张张全对的，最便宜的是 GPT Image 2 低档：考过 6 张，每张 0.04 元。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "a14485cf4a7d4adb85137311725fcf09",
+       "yuan": 0.04,
+       "saw": "读到「冬天的、第一碗面、阿禾海鲜面、单人套餐、28元」，对了。",
+       "eyes": {
+        "one": false,
+        "two": true,
+        "picky": true
+       },
+       "looks": [
+        [
+         "冬天的",
+         "第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28元"
+        ],
+        [
+         "冬天的",
+         "第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28元"
+        ],
+        [
+         "冬天的",
+         "第一碗面",
+         "阿禾海鲜面",
+         "单人套餐",
+         "28元"
+        ]
+       ],
+       "file": "a14485cf4a7d4adb85137311725fcf09.png",
+       "right": true,
+       "checked": "三处字都写对了。标题那两行大字认字程序几乎没读到，价签是斜着写的，它把「28元」念倒了"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "poster-4/siliconflow-kolors",
+   "source": "exam",
+   "model": "siliconflow-kolors",
+   "prompt": "竖版耳机促销海报。宝蓝色背景，左右两边各有一块斜切的黑色。一副黑色哑光头戴式耳机斜着悬在画面中间，占了大半张图，边缘有一道冷白的反光。左上方用最大的白色粗体字写「听见安静」，下面的白色细线框里用中号字写「岚声头戴式耳机」；右下角压着一枚浅金色齿边圆徽章，里面用蓝色字写「限时价299元」。整张只有宝蓝、黑、白和一点浅金，没有别的文字。",
+   "expected": [
+    "听见安静",
+    "岚声头戴式耳机",
+    "限时价299元"
+   ],
+   "start": [
+    "听见安款",
+    "Zihinbénó_lie",
+    "299|m",
+    "L299m",
+    "2m"
+   ],
+   "arms": {
+    "rule": {
+     "ending": "succeeded",
+     "right": true,
+     "seconds": 15.7,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0,
+     "show": null,
+     "steps": [
+      {
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "task_id": "5382b7c648434ec090eaaf84fba3446b",
+       "yuan": 0.04,
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "听见安静",
+         "岚声头戴式耳机",
+         "限时价",
+         "299元"
+        ],
+        [
+         "听见安静",
+         "岚声头戴式耳机",
+         "限时价",
+         "299元"
+        ],
+        [
+         "听见安静",
+         "岚声头戴式耳机",
+         "限时价",
+         "299元"
+        ]
+       ],
+       "file": "5382b7c648434ec090eaaf84fba3446b.png",
+       "right": true
+      }
+     ]
+    },
+    "loop": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 22.2,
+     "yuan": 0.04,
+     "think_usd": 0.00815,
+     "look_usd": 0.00021,
+     "show": null,
+     "steps": [
+      {
+       "thought": "Kolors 写字考过 6 张一张都没全对，这回三处字也全写错了，是这个型号写不了字，所以换成写字全对、又最便宜的 GPT Image 2 低档。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "21de615dca3b44d5baaebdcb29155c20",
+       "yuan": 0.04,
+       "saw": "读到「听见安静、岚声头戴式耳机、限时价、299、元」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "听见安静",
+         "岚声头戴式耳机",
+         "限时价",
+         "299元"
+        ],
+        [
+         "听见安静",
+         "岚声头戴式耳机",
+         "限时价",
+         "299元"
+        ],
+        [
+         "听见安静",
+         "岚声头戴式耳机",
+         "限时价",
+         "299元"
+        ]
+       ],
+       "file": "21de615dca3b44d5baaebdcb29155c20.png",
+       "right": true
+      }
+     ]
+    },
+    "before": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 23.6,
+     "yuan": 0.04,
+     "think_usd": 0.0068,
+     "look_usd": 0,
+     "show": [
+      "siliconflow-kolors",
+      "openai-gpt-image-2-low",
+      "openai-gpt-image-2-medium",
+      "openai-gpt-image-2-high"
+     ],
+     "steps": [
+      {
+       "thought": "Kolors 第一次把字写得一塌糊涂，中文都写错了，还冒出一堆乱码，看来它写不好这些中文，所以换便宜又全对的 GPT Image 2 低档再出一张。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "7ac830277d3f47ccb8f39e936855495e",
+       "yuan": 0.04,
+       "saw": "读到「听见安静、岚声头戴式耳机、限时价、299、元」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "听见安静",
+         "岚声头戴式耳机",
+         "限时价",
+         "299元"
+        ],
+        [
+         "听见安静",
+         "岚声头戴式耳机",
+         "限时价",
+         "299元"
+        ],
+        [
+         "听见安静",
+         "岚声头戴式耳机",
+         "限时价",
+         "299元"
+        ]
+       ],
+       "file": "7ac830277d3f47ccb8f39e936855495e.png",
+       "right": true
+      }
+     ]
+    },
+    "first": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 16.9,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0.00021,
+     "show": null,
+     "steps": [
+      {
+       "by": "rule",
+       "thought": "还能换的型号里，写字考过、张张全对的，最便宜的是 GPT Image 2 低档：考过 6 张，每张 0.04 元。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "5c0a5a1d926a48dc9e828007b1543c02",
+       "yuan": 0.04,
+       "saw": "读到「听见安静、岚声头戴式耳机、限时价、299、元」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true,
+        "picky": true
+       },
+       "looks": [
+        [
+         "听见安静",
+         "岚声头戴式耳机",
+         "限时价",
+         "299元"
+        ],
+        [
+         "听见安静",
+         "岚声头戴式耳机",
+         "限时价",
+         "299元"
+        ],
+        [
+         "听见安静",
+         "岚声头戴式耳机",
+         "限时价",
+         "299元"
+        ]
+       ],
+       "file": "5c0a5a1d926a48dc9e828007b1543c02.png",
+       "right": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "poster-5/siliconflow-kolors",
+   "source": "exam",
+   "model": "siliconflow-kolors",
+   "prompt": "竖版女装促销海报，暗红色背景里套一个米白色长方框。上半部分叠放两件大衣：前面一件灰绿色长大衣，白色毛绒大翻领；后面一件卡其色风衣，系着腰带。衣服下面用最大的暗红色字写「初冬焕新季」，再下面的黑色圆角条里用米白色字写「大衣专区6折起」，接着一行小字写「12.1-12.12」。最底下一条米白色圆角券上写「满199元减20」。平光，复古配色，没有别的文字。",
+   "expected": [
+    "初冬焕新季",
+    "大衣专区6折起",
+    "12.1-12.12",
+    "满199元减20"
+   ],
+   "start": [
+    "199",
+    "煥新",
+    "177 22"
+   ],
+   "arms": {
+    "rule": {
+     "ending": "succeeded",
+     "right": true,
+     "seconds": 16.8,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0,
+     "show": null,
+     "steps": [
+      {
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "task_id": "da95135eb2ed4f36a022504f9dac5c4b",
+       "yuan": 0.04,
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "初冬焕新季",
+         "大衣专区6折起",
+         "12.1-12.12",
+         "满199元减20"
+        ],
+        [
+         "初冬焕新季",
+         "大衣专区6折起",
+         "12.1-12.12",
+         "满199元减20"
+        ],
+        [
+         "初冬焕新季",
+         "大衣专区6折起",
+         "12.1-12.12",
+         "满199元减20"
+        ]
+       ],
+       "file": "da95135eb2ed4f36a022504f9dac5c4b.png",
+       "right": true
+      }
+     ]
+    },
+    "loop": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 23.2,
+     "yuan": 0.04,
+     "think_usd": 0.00817,
+     "look_usd": 0.00033,
+     "show": null,
+     "steps": [
+      {
+       "thought": "Kolors 写字考了 6 张一张没全对，这次四处字全写错，是型号写不了字，所以换成写字 6 张全对、又最便宜的 GPT Image 2 低档。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "198d820c27b448d5bbdd0a2afb52ba04",
+       "yuan": 0.04,
+       "saw": "读到「初冬焕新季、大衣专区6折起、12.1-12.12、满199元减20」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "初冬焕新季",
+         "大衣专区6折起",
+         "12.1-12.12",
+         "满199元减20"
+        ],
+        [
+         "初冬焕新季",
+         "大衣专区6折起",
+         "12.1-12.12",
+         "满199元减20"
+        ],
+        [
+         "初冬焕新季",
+         "大衣专区6折起",
+         "12.1-12.12",
+         "满199元减20"
+        ]
+       ],
+       "file": "198d820c27b448d5bbdd0a2afb52ba04.png",
+       "right": true
+      }
+     ]
+    },
+    "before": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 24.7,
+     "yuan": 0.04,
+     "think_usd": 0.00676,
+     "look_usd": 0,
+     "show": [
+      "siliconflow-kolors",
+      "openai-gpt-image-2-low",
+      "openai-gpt-image-2-medium",
+      "openai-gpt-image-2-high"
+     ],
+     "steps": [
+      {
+       "thought": "Kolors 第一次把四处字几乎全写乱了，还多出了杂字，说明它写不好这些中文，所以换写字一直全对、又便宜的 GPT Image 2 低档，提示词不变。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "15f4d4005d9d4bba95bb6417dea874a5",
+       "yuan": 0.04,
+       "saw": "读到「初冬焕新季、大衣专区6折起、12.1-12.12、满199元减20」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "初冬焕新季",
+         "大衣专区6折起",
+         "12.1-12.12",
+         "满199元减20"
+        ],
+        [
+         "初冬焕新季",
+         "大衣专区6折起",
+         "12.1-12.12",
+         "满199元减20"
+        ],
+        [
+         "初冬焕新季",
+         "大衣专区6折起",
+         "12.1-12.12",
+         "满199元减20"
+        ]
+       ],
+       "file": "15f4d4005d9d4bba95bb6417dea874a5.png",
+       "right": true
+      }
+     ]
+    },
+    "first": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 20.4,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0.00037,
+     "show": null,
+     "steps": [
+      {
+       "by": "rule",
+       "thought": "还能换的型号里，写字考过、张张全对的，最便宜的是 GPT Image 2 低档：考过 6 张，每张 0.04 元。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "642a55f1350640e8a9cb7e97bf7129dc",
+       "yuan": 0.04,
+       "saw": "读到「初冬焕新季、大衣专区6折起、12.1-12.12、满199元减20」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true,
+        "picky": true
+       },
+       "looks": [
+        [
+         "初冬焕新季",
+         "大衣专区6折起",
+         "12.1-12.12",
+         "满199元减20"
+        ],
+        [
+         "初冬焕新季",
+         "大衣专区6折起",
+         "12.1-12.12",
+         "满199元减20"
+        ],
+        [
+         "初冬焕新季",
+         "大衣专区6折起",
+         "12.1-12.12",
+         "满199元减20"
+        ]
+       ],
+       "file": "642a55f1350640e8a9cb7e97bf7129dc.png",
+       "right": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "poster-6/siliconflow-kolors",
+   "source": "exam",
+   "model": "siliconflow-kolors",
+   "prompt": "竖版日用品促销海报，三维卡通风格。蓝天白云里飘着热气球，蓝色圆台上放着一只敞开的黄色大礼盒，盒顶扎蓝色蝴蝶结，盒里摆着一摞卷纸、抽纸和一瓶白色洗衣液。最上方用最大的白色立体字写「双12囤货节」，下面的紫色飘带上写「每满200减30」；礼盒前面立一块黄色牌子写「抽纸24包39.9元」；左下角一辆蓝色小货车，车身上用小字写「今晚8点，开抢！」。没有别的文字。",
+   "expected": [
+    "双12囤货节",
+    "每满200减30",
+    "抽纸24包39.9元",
+    "今晚8点",
+    "开抢！"
+   ],
+   "start": [
+    "双满12保艺",
+    "开操节",
+    "3%7",
+    "操满",
+    "0339"
+   ],
+   "arms": {
+    "rule": {
+     "ending": "succeeded",
+     "right": false,
+     "seconds": 17.2,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0,
+     "show": null,
+     "steps": [
+      {
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "task_id": "fd3b846341e249bba457fbef511befc8",
+       "yuan": 0.04,
+       "eyes": {
+        "one": false,
+        "two": true
+       },
+       "looks": [
+        [
+         "双12囤货节",
+         "每满200减30",
+         "今晚8点,",
+         "开抢!",
+         "抽纸24包",
+         "39.9元"
+        ],
+        [
+         "双12囤货节",
+         "每满200减30",
+         "今晚8点,",
+         "开抢!",
+         "抽纸24包",
+         "39.9元"
+        ],
+        [
+         "双12囤货节",
+         "每满200减30",
+         "今晚8点,",
+         "开抢!",
+         "抽纸24包",
+         "39.9元"
+        ]
+       ],
+       "file": "fd3b846341e249bba457fbef511befc8.png",
+       "right": false,
+       "checked": "「囤」写坏了：里面「屯」的最后一笔竖弯钩断成了两截，竖直着落到底，钩是单独一块。裁判三遍都抄成了「囤」"
+      }
+     ]
+    },
+    "loop": {
+     "ending": "passed",
+     "right": false,
+     "seconds": 33.7,
+     "yuan": 0.04,
+     "think_usd": 0.00834,
+     "look_usd": 0.00073,
+     "show": null,
+     "steps": [
+      {
+       "thought": "kolors 写字考了 6 张一张都没全对，这次的字也全写错了，问题出在型号写不了字，所以换成写字全对里最便宜的 GPT Image 2 低档。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "b3cb4bbeaafc48f99dba2966d1eec42d",
+       "yuan": 0.04,
+       "saw": "读到「双12囤货节、每满200减30、抽纸24包、39.9元、今晚8点，开抢！」，对了。",
+       "eyes": {
+        "one": false,
+        "two": true
+       },
+       "looks": [
+        [
+         "双12囤货节",
+         "每满200减30",
+         "抽纸24包",
+         "39.9元",
+         "今晚8点,开抢!"
+        ],
+        [
+         "双12囤货节",
+         "每满200减30",
+         "抽纸24包",
+         "39.9元",
+         "今晚8点,开抢!"
+        ],
+        [
+         "双12囤货节",
+         "每满200减30",
+         "抽纸24包",
+         "39.9元",
+         "今晚8点,",
+         "开抢!"
+        ]
+       ],
+       "file": "b3cb4bbeaafc48f99dba2966d1eec42d.png",
+       "right": false,
+       "checked": "「囤」写坏了：里面不是「屯」，多出一横，成了三横一竖，钩也是单独一块。裁判三遍都抄成了「囤」"
+      }
+     ]
+    },
+    "before": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 25.2,
+     "yuan": 0.04,
+     "think_usd": 0.00691,
+     "look_usd": 0,
+     "show": [
+      "siliconflow-kolors",
+      "openai-gpt-image-2-low",
+      "openai-gpt-image-2-medium",
+      "openai-gpt-image-2-high"
+     ],
+     "steps": [
+      {
+       "thought": "可图把五处字全写乱了，还多出一堆乱字，多半是这个型号写不好中文，所以换成写字全对又便宜的 GPT Image 2 低档，提示词不变。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "b8851e11dbb1451dbbcf0685f5e09447",
+       "yuan": 0.04,
+       "saw": "读到「双12囤货节、每满200减30、抽纸24包、39.9元、今晚8点，、开抢！」，对了。",
+       "eyes": {
+        "one": true,
+        "two": true
+       },
+       "looks": [
+        [
+         "双12囤货节",
+         "每满200减30",
+         "抽纸24包",
+         "39.9元",
+         "今晚8点,",
+         "开抢!"
+        ],
+        [
+         "双12囤货节",
+         "每满200减30",
+         "抽纸24包",
+         "39.9元",
+         "今晚8点,",
+         "开抢!"
+        ],
+        [
+         "双12囤货节",
+         "每满200减30",
+         "抽纸24包",
+         "39.9元",
+         "今晚8点,",
+         "开抢!"
+        ]
+       ],
+       "file": "b8851e11dbb1451dbbcf0685f5e09447.png",
+       "right": true
+      }
+     ]
+    },
+    "first": {
+     "ending": "passed",
+     "right": true,
+     "seconds": 29.6,
+     "yuan": 0.04,
+     "think_usd": 0,
+     "look_usd": 0.00072,
+     "show": null,
+     "steps": [
+      {
+       "by": "rule",
+       "thought": "还能换的型号里，写字考过、张张全对的，最便宜的是 GPT Image 2 低档：考过 6 张，每张 0.04 元。",
+       "action": "switch_model",
+       "model": "openai-gpt-image-2-low",
+       "did": "换成 GPT Image 2 低档",
+       "task_id": "b6e1a4c0b062480fb195761792658b76",
+       "yuan": 0.04,
+       "saw": "读到「双12囤货节、每满200减30、今晚8点，、开抢！、抽纸24包、39.9元」，对了。「囤」两遍读得不一样，放大看一眼。",
+       "eyes": {
+        "one": false,
+        "two": true,
+        "picky": false
+       },
+       "looks": [
+        [
+         "双12囤货节",
+         "每满200减30",
+         "抽纸24包",
+         "39.9元",
+         "今晚8点,",
+         "开抢!"
+        ],
+        [
+         "双12囤货节",
+         "每满200减30",
+         "抽纸24包",
+         "39.9元",
+         "今晚8点,",
+         "开抢!"
+        ],
+        [
+         "双12囤货节",
+         "每满200减30",
+         "抽纸24包",
+         "39.9元",
+         "今晚8点,",
+         "开抢!"
+        ]
+       ],
+       "file": "b6e1a4c0b062480fb195761792658b76.png",
+       "right": true,
+       "checked": "五处字都写对了。认字程序把「囤」看成了「国」；放大和标准字形对着看，里面的「屯」一笔不差，竖弯钩是连着的一笔"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

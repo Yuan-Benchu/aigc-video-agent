@@ -20,7 +20,7 @@ class Rule:
     label: str
     keep: str  # at_least：不能低于 line；at_most：不能高于 line
     line: float
-    only_when: str | None = None  # 目前只有 rigid_subject：只在声明「主体是硬物」时才检查
+    only_when: str | None = None  # rigid_subject：只在声明「主体是硬物」时才检查；one_shot：只在片子本来就该是一个镜头时才检查
 
 
 def load_rules(path: Path = THRESHOLDS_FILE) -> list[Rule]:
@@ -38,11 +38,11 @@ def load_rules(path: Path = THRESHOLDS_FILE) -> list[Rule]:
     return rules
 
 
-def apply_rules(metrics: dict, rules: list[Rule], *, rigid_subject: bool) -> list[dict]:
+def apply_rules(metrics: dict, rules: list[Rule], *, rigid_subject: bool, one_shot: bool = True) -> list[dict]:
     """逐条规则去 metrics 里找数。找不到（这一项没测）就跳过，不算过也不算不过。"""
     checks = []
     for rule in rules:
-        if rule.only_when == "rigid_subject" and not rigid_subject:
+        if (rule.only_when == "rigid_subject" and not rigid_subject) or (rule.only_when == "one_shot" and not one_shot):
             continue
         if rule.metric.startswith(TEXT_TARGET_PREFIX):
             field = rule.metric[len(TEXT_TARGET_PREFIX) :]

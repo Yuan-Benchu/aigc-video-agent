@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
 import random
 import time
@@ -22,6 +23,7 @@ from app.providers.base import (
     ParamField,
     Provider,
     ProviderError,
+    QueryOutcome,
     RemoteState,
     SubmitUncertainError,
 )
@@ -37,10 +39,12 @@ from app.tasks.store import TaskStore
 
 MAX_SEED = 2_147_483_647
 RETRY_DELAYS_SECONDS = (1.0, 2.0, 4.0)
+MISSES_BEFORE_TELLING = 3  # 连着几轮没拿到进度，才把原因写到卡片上。偶尔断一下，下一轮就好了，不惊动人
 REMOTE_STATE_TO_STATUS = {
     RemoteState.QUEUED: TaskStatus.QUEUED,
     RemoteState.RUNNING: TaskStatus.RUNNING,
 }
+logger = logging.getLogger("aigc")
 
 
 class InvalidTaskInput(ValueError):
@@ -49,6 +53,11 @@ class InvalidTaskInput(ValueError):
 
 class RequestIdConflict(Exception):
     """同一个请求编号被拿来提交了不一样的内容。"""
+
+
+def _reason(error: Exception) -> str:
+    """给人看的原因。型号自己抛的错，话都是写给人看的；别的错只有名字和参数。"""
+    return str(error) if isinstance(error, ProviderError) else repr(error)
 
 
 def _reject_changed_request(
@@ -111,6 +120,7 @@ class TaskService:
         self._deadline_seconds = deadline_seconds
         self._clock = clock
         self._sleep = sleep
+        self._misses: dict[str, tuple[int, str]] = {}  # 这几轮没拿到进度的任务 → （连着几轮了，原因）
         files_dir.mkdir(parents=True, exist_ok=True)
 
     def create_task(
@@ -137,6 +147,8 @@ class TaskService:
         provider = self._providers.get(model)
         if provider is None:
             raise InvalidTaskInput(f"型号 {model} 现在不能用：没有这个型号，或者还没填它的密钥")
+        if not_ready := getattr(provider, "not_ready", ""):
+            raise InvalidTaskInput(f"{provider.label} 现在还不能用：{not_ready}")
         if capability not in provider.capabilities:
             raise InvalidTaskInput(f"{provider.label} 不支持这个能力")
         if not prompt.strip():
@@ -200,6 +212,7 @@ class TaskService:
             seed=task.seed,
             params=task.params,
             input_image_path=task.input_image_path,
+            task_id=task.id,
         )
         self._move(task_id, TaskStatus.SUBMITTING, {})
 
@@ -208,13 +221,7 @@ class TaskService:
             try:
                 outcome = await provider.submit(request)
             except SubmitUncertainError as error:
-                self._finish(
-                    task_id,
-                    TaskStatus.SUBMIT_UNKNOWN,
-                    {"reason": str(error)},
-                    error_kind=ErrorKind.NETWORK,
-                    error_message="提交时没等到回音，不知道对方收没收到。没有自动重发，请人工决定。",
-                )
+                self._submit_unknown(task, ErrorKind.NETWORK, str(error))
                 return
             except ProviderError as error:
                 retries_left = attempt_number <= len(RETRY_DELAYS_SECONDS)
@@ -235,6 +242,12 @@ class TaskService:
                     error_message=str(error),
                 )
                 return
+            except Exception as error:
+                # 没料到的错，多半是对方改了返回的样子。不管的话，这条任务会一直停在「提交中」；
+                # 也不能重发：说不准已经交上去了
+                logger.exception("提交时出了没料到的错")
+                self._submit_unknown(task, ErrorKind.PROGRAM, f"程序出了没料到的错 {error!r}")
+                return
 
             detail = {"raw_request": outcome.raw_request, "raw_response": outcome.raw_response}
             if outcome.result_bytes is not None:
@@ -244,26 +257,64 @@ class TaskService:
                 self._move(task_id, TaskStatus.QUEUED, detail)
             return
 
+    def _submit_unknown(self, task: Task, kind: ErrorKind, reason: str) -> None:
+        if hasattr(self._providers.get(task.provider), "look_again"):
+            next_step = "点「再查一次」，去对方那边找找这一条。"
+        else:
+            next_step = "先去对方的网站上看一眼，确实没有，再重新生成。"
+        self._finish(
+            task.id,
+            TaskStatus.SUBMIT_UNKNOWN,
+            {"reason": reason},
+            error_kind=kind,
+            error_message=f"{reason}。不知道交没交成，没有自动重发，免得重复收费。{next_step}",
+        )
+
     async def poll_once(self) -> None:
         """把所有还没到终点的任务各问一遍。后台每隔几秒调一次。"""
         for task in self._store.list_by_statuses(POLLABLE_STATUSES):
-            if self._clock() - task.created_at > self._deadline_seconds:
-                self._finish(
-                    task.id,
-                    TaskStatus.TIMEOUT,
-                    {"deadline_seconds": self._deadline_seconds},
-                    error_kind=ErrorKind.PROVIDER,
-                    error_message="等太久了，先标成超时。任务号还在，可以手动再查。",
-                )
-                continue
+            # 过了期限的也先问最后一次：平台关着、电脑睡着的时候，对方可能早就做完了
             await self._query_and_apply(task)
+            if self._clock() - task.created_at > self._deadline_seconds:
+                self._stop_waiting(task.id)
+
+    def _stop_waiting(self, task_id: str) -> None:
+        if self._require(task_id).status not in POLLABLE_STATUSES:
+            return  # 最后这一问，问到结果了
+        _, reason = self._misses.pop(task_id, (0, ""))
+        self._finish(
+            task_id,
+            TaskStatus.TIMEOUT,
+            {"deadline_seconds": self._deadline_seconds},
+            error_kind=ErrorKind.PROVIDER,
+            error_message="等太久了，先标成超时。任务号还在，点「再查一次」接着问。"
+            + (f"最近一次没拿到结果的原因：{reason}" if reason else ""),
+        )
 
     async def requery(self, task_id: str) -> Task:
-        """手动再查一次。只对超时的任务有意义：也许对方后来做完了。"""
+        """手动再查一次，只查不交。超时的：也许对方后来做完了。提交结果不明的：去对方那边找找，当时到底交没交成。"""
         task = self._require(task_id)
         if task.status is TaskStatus.TIMEOUT and task.provider_task_id:
             await self._query_and_apply(task)
+        elif task.status is TaskStatus.SUBMIT_UNKNOWN:
+            await self._look_again(task)
         return self._require(task_id)
+
+    async def _look_again(self, task: Task) -> None:
+        look_again = getattr(self._providers.get(task.provider), "look_again", None)
+        if look_again is None:
+            return  # 这一家没法找
+        try:
+            found = await look_again(task.id)
+        except Exception as error:
+            self._store.add_event(task.id, self._clock(), task.status, {"look_again": repr(error)})
+            self._store.update(task.id, error_message=f"不知道交没交成。刚才又去找了一遍：{_reason(error)}")
+            return
+        if self._require(task.id).status is not TaskStatus.SUBMIT_UNKNOWN:
+            return  # 连点了两下，另一下已经接上了
+        self._store.update(task.id, provider_task_id=found, error_kind=None, error_message=None, finished_at=None)
+        self._move(task.id, TaskStatus.QUEUED, {"found": found})
+        await self._query_and_apply(self._require(task.id))
 
     def recover_after_restart(self) -> list[str]:
         """后端重启后调用。返回需要重新提交的任务编号。
@@ -278,26 +329,44 @@ class TaskService:
             if saved := self._saved_result(task.id):
                 self._record_result(task.id, saved)
         for task in self._store.list_by_statuses((TaskStatus.SUBMITTING,)):
-            self._finish(
-                task.id,
-                TaskStatus.SUBMIT_UNKNOWN,
-                {"reason": "后端在提交过程中重启"},
-                error_kind=ErrorKind.PROGRAM,
-                error_message="提交到一半后端重启了，不知道对方收没收到。没有自动重发。",
-            )
+            self._submit_unknown(task, ErrorKind.PROGRAM, "提交到一半，平台重启了")
         for task in self._store.list_by_statuses((TaskStatus.DOWNLOADING,)):
             self._move(task.id, TaskStatus.RUNNING, {"reason": "重启后重新取结果"})
         return [task.id for task in self._store.list_by_statuses((TaskStatus.CREATED,))]
 
     async def _query_and_apply(self, task: Task) -> None:
         try:
-            outcome = await self._providers[task.provider].query(task.provider_task_id)
-        except Exception as error:  # 查询失败（包括型号的密钥被拿掉）不改状态，下一轮再问
-            self._store.add_event(
-                task.id, self._clock(), task.status, {"query_error": repr(error)}
-            )
-            return
+            provider = self._providers.get(task.provider)
+            if provider is None:
+                raise ProviderError(
+                    ErrorKind.PROGRAM, f"型号 {task.provider} 现在不能用，多半是 .env 里的密钥被拿掉了", retryable=True
+                )
+            self._apply(task, await provider.query(task.provider_task_id))
+        except Exception as error:  # 没问到，或者结果存不下来：不改状态，下一轮再来
+            self._note_miss(task, error)
+        else:
+            self._misses.pop(task.id, None)
 
+    def _note_miss(self, task: Task, error: Exception) -> None:
+        """这一轮没拿到进度。连着几轮都这样，就把原因写到卡片上：不然人只看到「生成中」，不知道是连接断了、要他去连一下。"""
+        reason = _reason(error)
+        times, last_reason = self._misses.get(task.id, (0, ""))
+        if reason != last_reason:  # 几秒就问一次，原因没变就不重复记
+            self._store.add_event(task.id, self._clock(), task.status, {"query_error": repr(error)})
+            if not isinstance(error, ProviderError):
+                logger.warning("查进度时出了没料到的错", exc_info=error)
+        if task.status is TaskStatus.TIMEOUT:
+            words = f"等太久了，先标成超时。刚才又去问了一次，没拿到结果：{reason}"
+        else:
+            self._misses[task.id] = (times + 1, reason)
+            words = f"还没拿到结果，会接着问。原因：{reason}"
+            if times + 1 < MISSES_BEFORE_TELLING:
+                return
+        if words != task.error_message:
+            kind = error.kind if isinstance(error, ProviderError) else ErrorKind.PROGRAM
+            self._store.update(task.id, error_kind=kind, error_message=words)
+
+    def _apply(self, task: Task, outcome: QueryOutcome) -> None:
         detail = {"raw_response": outcome.raw_response}
         if outcome.state is RemoteState.SUCCEEDED:
             self._store_result(task.id, outcome.result_bytes, outcome.result_extension, detail)
@@ -310,6 +379,8 @@ class TaskService:
                 error_message=outcome.error_message or "生成失败",
             )
         else:
+            if task.error_message:  # 前几轮没问到、或者标成超时的时候写的话，现在问到了，擦掉
+                self._store.update(task.id, error_kind=None, error_message=None, finished_at=None)
             new_status = REMOTE_STATE_TO_STATUS[outcome.state]
             if new_status is not task.status:
                 self._move(task.id, new_status, detail)

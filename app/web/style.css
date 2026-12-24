@@ -343,7 +343,8 @@ dialog.dialog .check + .field { margin-top: var(--space-4); }
 .sb-look-fields { margin-top: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .sb-look-fields .field, .storyboard .field-row .field { margin-bottom: 0; }
 .storyboard .field-row { gap: var(--space-3); }
-.sb-settings .field-row { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } /* 再窄型号名就看不全了 */
+.sb-look :is(.task-actions, .joins) { margin-top: var(--space-3); }
+.sb-settings .field-row { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); } /* 再窄型号名就看不全了 */
 .storyboard .chip.static { min-height: 0; margin-top: var(--space-1); }
 .storyboard .check { margin-top: var(--space-3); }
 .sb-material { display: grid; gap: var(--space-1); justify-items: center; font-size: var(--text-s); color: var(--muted); text-decoration: none; }
@@ -395,9 +396,9 @@ dialog.dialog .check + .field { margin-top: var(--space-4); }
   .film-result, .recut-part { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* ---- 让它自己改到对：一步一组，想、做、看三个字对齐成一列 ---- */
+/* ---- 让它自己改到对：一步一组，想（或者「规矩」）、做、看对齐成一列。每一步各是一个小表，都留两个字宽才对得齐 ---- */
 .repair dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-3); margin: var(--space-3) 0 0; }
-.repair dt { color: var(--muted); }
+.repair dt { color: var(--muted); min-width: 2em; }
 .repair dd { margin: 0; overflow-wrap: anywhere; }
 .repair dd a { margin-left: var(--space-2); white-space: nowrap; }
 .repair-end { margin-top: var(--space-3); font-weight: 600; overflow-wrap: anywhere; }

@@ -11,7 +11,11 @@
 
 from __future__ import annotations
 
+import math
+import re
+
 from app.intent.catalog import FILM_IDS
+from app.intent.offline import SHOTS
 
 TITLE_LABEL = "片名"
 
@@ -45,6 +49,8 @@ FIELDS: dict[str, tuple[tuple[str, str, str], ...]] = {
     ),
 }
 assert set(FIELDS) == set(FILM_IDS)
+JUST_A_COUNT = re.compile(rf"(?:分成?|一共|大约|大概)?(?:{SHOTS.pattern})(?:左右|就行)?")  # 整项说的就是要几镜。「三幕舞剧谢幕」是要拍的东西
+_MARKS = re.compile(r"[\W_]+")  # 标点和空格，比字面时不算
 
 INSTRUCTIONS = """你是一个生视频平台的大纲编写员。平台已经判断好用户要的是哪一类成片，现在把用户的话写成一份大纲。大纲先给用户看，用户点头以后才拿去拆分镜，所以要让人一眼看懂这条片子拍什么。你只写大纲：不写分镜，不写镜头语言，不和用户聊天。
 
@@ -70,7 +76,10 @@ INSTRUCTIONS = """你是一个生视频平台的大纲编写员。平台已经�
 # 短剧要装下「想要、遇到、转折、结尾」四步；讲解和记录要装下开头、中间两三件事和结尾。少于四镜讲不完
 DEFAULT_SHOTS = {"ad_video": 3, "short_drama": 4, "film": 4}
 MIN_FILM_SHOTS, MAX_FILM_SHOTS = 2, 6  # 用户说了镜头数就用他的，限制在这个范围里
-NOT_PICTURES = frozenset({"title", "audience", "topic", "tone"})  # 这几格说的不是画面，不用找镜头来拍
+NAMED_PER_SHOT = 1.5  # 要自己定拆几镜时，一镜平均装用户点名的一样半
+NOT_PICTURES = frozenset({"title", "audience", "topic", "tone"})  # 这几格说的不是画面
+NO_SHOT_NEEDED = NOT_PICTURES | {"product"}  # 商品好几镜里都看得到，不用专门找一镜来拍「卖什么」
+MENTION_LINE = 0.7  # 点名的字有七成写在一段话里，就当这段话提到了它。怎么定的：docs/outline/README.md「点名清单」
 
 
 def instructions_for(kind: str, shots: int = 0) -> str:
@@ -81,13 +90,51 @@ def instructions_for(kind: str, shots: int = 0) -> str:
 
 def schema_for(kind: str) -> dict:
     names = [*(name for name, _, _ in FIELDS[kind]), "ask"]  # ask 是要问用户的一句话，不进大纲
-    # named 放在最前面，让它先把用户点名的抄全再动笔。只给它自己对照用，也不进大纲
+    # named 放在最前面，让它先把用户点名的抄全再动笔。不进大纲，留着拆镜头时一样样对
     return {
         "type": "object",
         "properties": {"named": {"type": "array", "items": {"type": "string"}}, **{name: {"type": "string"} for name in names}},
         "required": ["named", *names],
         "additionalProperties": False,
     }
+
+
+def tidy_named(items: list) -> list[str]:
+    """点名清单去掉空的、重的，先后不变。"""
+    return list(dict.fromkeys(text for item in items if (text := str(item).strip())))
+
+
+def shots_for(kind: str, to_shoot: list[str]) -> int:
+    """判断那一步没读出镜头数时拆几镜：点名要拍的多，默认的镜头装不下，就加，最多 6 镜。"""
+    return max(DEFAULT_SHOTS[kind], min(math.ceil(len(to_shoot) / NAMED_PER_SHOT), MAX_FILM_SHOTS))
+
+
+def words_of(text: str) -> str:
+    """去掉标点和空格，只留字，比字面用。"""
+    return _MARKS.sub("", text)
+
+
+def mentioned(item: str, text: str) -> float:
+    """它的字有几成写在这段话里。不要求连着：「劈篾」在大纲里常写成「把竹子劈成篾条」。"""
+    letters = set(words_of(item))
+    return sum(letter in text for letter in letters) / len(letters) if letters else 0.0
+
+
+def named_to_shoot(kind: str, text: str, named: list[str], line: float = MENTION_LINE) -> list[str]:
+    """点名清单里要找镜头来拍的：大纲里说画面的那几格写到了的。
+
+    「给小学生看」「要逗」说的不是画面，写在「讲什么」「调子」里更像，不算；用户改大纲时删掉的，这几格里也就没有了。
+    """
+    cells = _cells(kind, text)
+    pictures = "".join(content for name, content in cells.items() if name not in NOT_PICTURES)
+    others = [content for name, content in cells.items() if name in NOT_PICTURES and name != "title"]
+
+    def shootable(item: str) -> bool:
+        share = mentioned(item, pictures)
+        elsewhere = max((mentioned(item, other) for other in others), default=0.0)
+        return share >= line and share >= elsewhere and not JUST_A_COUNT.fullmatch(item.strip())
+
+    return [item for item in named if shootable(item)]
 
 
 def to_text(kind: str, outline: dict) -> str:
@@ -101,18 +148,29 @@ def empty_fields(kind: str, outline: dict) -> list[str]:
     return [label for name, label, _ in FIELDS[kind] if not str(outline.get(name, "")).strip()]
 
 
+def _cells(kind: str, text: str) -> dict[str, str]:
+    """几行字 → 格子：{字段名: 内容}。用户删掉的格子、空着的格子没有；他在一格里另起一行接着写的，还算这一格。"""
+    names = {label: name for name, label, _ in FIELDS.get(kind, ())}
+    cells, current = {}, ""
+    for line in text.splitlines():
+        label, found, content = line.replace(":", "：", 1).partition("：")
+        if found and label.strip() in names:
+            current = names[label.strip()]
+            cells[current] = content.strip()
+        elif current:
+            cells[current] += line.strip()
+    return {name: content for name, content in cells.items() if content}
+
+
 def labels_to_shoot(kind: str, text: str) -> list[str]:
-    """这段文字里写了哪几格要拍的内容。用户删掉的格子、空着的格子不算。"""
-    written = {
-        label.strip() for line in text.splitlines()
-        for label, _, content in [line.replace(":", "：").partition("：")] if content.strip()
-    }
-    return [label for name, label, _ in FIELDS.get(kind, ()) if name not in NOT_PICTURES and label in written]
+    """这段文字里写了哪几格要找镜头来拍的。"""
+    written = _cells(kind, text)
+    return [label for name, label, _ in FIELDS.get(kind, ()) if name in written and name not in NO_SHOT_NEEDED]
 
 
 def has_outline(kind: str, text: str) -> bool:
     """这段文字是不是一份大纲。大纲没写成时，交过来的只有用户的一句原话。"""
-    return len(labels_to_shoot(kind, text)) >= 2
+    return sum(name not in NOT_PICTURES for name in _cells(kind, text)) >= 2
 
 
 def title_of(text: str) -> str:

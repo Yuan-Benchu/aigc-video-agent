@@ -1,0 +1,110 @@
+{
+  "method": "claude",
+  "method_label": "Claude（清单加例句）",
+  "model": "claude-haiku-5-5",
+  "paper": "blind",
+  "asked_now": 100,
+  "errors": 0,
+  "cases": 100,
+  "correct": 97,
+  "accuracy": 0.97,
+  "accuracy_range": [
+    0.915,
+    0.99
+  ],
+  "per_intent": {
+    "ad_video": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 0.909
+    },
+    "short_drama": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "film": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "poster_image": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "image": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 0.833
+    },
+    "video_clip": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "recut": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "evaluate": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "clarify": {
+      "cases": 10,
+      "recall": 0.8,
+      "precision": 1.0
+    },
+    "out_of_scope": {
+      "cases": 10,
+      "recall": 0.9,
+      "precision": 1.0
+    }
+  },
+  "confusions": [
+    {
+      "expected": "clarify",
+      "predicted": "ad_video",
+      "count": 1
+    },
+    {
+      "expected": "clarify",
+      "predicted": "image",
+      "count": 1
+    },
+    {
+      "expected": "out_of_scope",
+      "predicted": "image",
+      "count": 1
+    }
+  ],
+  "wrongly_refused": 0.0,
+  "wrongly_asked": 0.0,
+  "reference": {
+    "cases": 0,
+    "accuracy": null
+  },
+  "wrong_ids": [
+    "b-ask-8",
+    "b-ask-10",
+    "b-out-10"
+  ],
+  "spend": {
+    "calls": 100,
+    "tokens": {
+      "input_tokens": 5530,
+      "output_tokens": 22358,
+      "cache_read_input_tokens": 764800,
+      "cache_creation_input_tokens": 0
+    },
+    "usd_total": 0.0194,
+    "usd_per_call": 0.00019,
+    "usd_per_call_cold": 0.00107,
+    "seconds_median": 2.03,
+    "seconds_p90": 2.46
+  },
+  "answered_by_other_model": 0
+}

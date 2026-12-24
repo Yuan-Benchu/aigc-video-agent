@@ -1,0 +1,75 @@
+{
+  "method": "rules",
+  "method_label": "现在的本机规则",
+  "model": null,
+  "paper": "turns",
+  "asked_now": 12,
+  "errors": 0,
+  "cases": 12,
+  "correct": 12,
+  "accuracy": 1.0,
+  "accuracy_range": [
+    0.757,
+    1.0
+  ],
+  "per_intent": {
+    "ad_video": {
+      "cases": 1,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "short_drama": {
+      "cases": 0,
+      "recall": null,
+      "precision": null
+    },
+    "film": {
+      "cases": 0,
+      "recall": null,
+      "precision": null
+    },
+    "poster_image": {
+      "cases": 1,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "image": {
+      "cases": 4,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "video_clip": {
+      "cases": 3,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "recut": {
+      "cases": 0,
+      "recall": null,
+      "precision": null
+    },
+    "evaluate": {
+      "cases": 1,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "clarify": {
+      "cases": 1,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "out_of_scope": {
+      "cases": 1,
+      "recall": 1.0,
+      "precision": 1.0
+    }
+  },
+  "confusions": [],
+  "wrongly_refused": 0.0,
+  "wrongly_asked": 0.0,
+  "reference": {
+    "cases": 8,
+    "accuracy": 1.0
+  },
+  "wrong_ids": []
+}

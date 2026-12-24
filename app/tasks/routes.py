@@ -81,10 +81,14 @@ def model_to_json(listing: ModelListing) -> dict:
         "label": provider.label,
         "available": listing.available,
         "missing_settings": list(listing.missing_settings),
+        "not_ready": listing.not_ready,  # 密钥以外还差哪一步，比如「先连接 LibTV」
         "cost_note": provider.cost_note,
         "yuan_per_second": provider.yuan_per_second,
         "yuan_per_image": provider.yuan_per_image,
         "yuan_per_input_image": getattr(provider, "yuan_per_input_image", 0.0),  # 改图时原图另收的钱，多数型号没有
+        "credits_per_second": getattr(provider, "credits_per_second", {}),  # 按积分收的型号才有。积分和元不能相加
+        "prompt_limit": getattr(provider, "prompt_limit", 0),  # 提示词最多多少字，0 是没说有上限
+        "can_look_again": hasattr(provider, "look_again"),  # 提交结果不明的，能不能去对方那边找回来
         "capabilities": [
             {
                 "value": capability.value,
@@ -130,6 +134,7 @@ async def create_task(
     scene: str = Form(""),
     plan_id: str = Form(""),
 ) -> dict:
+    prompt = prompt.replace("\r\n", "\n")  # 浏览器交表单会把换行变成两个字符，字数就和页面上数的对不上了
     if scene and scene not in SCENE_BY_ID:
         raise HTTPException(status_code=400, detail=f"没有「{scene}」这个业务场景")
     try:

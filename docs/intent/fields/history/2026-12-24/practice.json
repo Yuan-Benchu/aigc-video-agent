@@ -1,0 +1,275 @@
+{
+  "sentences": 68,
+  "right": {
+    "uses_reference_image": {
+      "claude-haiku-5-5": 68,
+      "gpt-6-luna": 68,
+      "claude-opus-5-5": 68
+    },
+    "duration_seconds": {
+      "claude-haiku-5-5": 67,
+      "gpt-6-luna": 67,
+      "claude-opus-5-5": 68
+    },
+    "shot_count": {
+      "claude-haiku-5-5": 68,
+      "gpt-6-luna": 67,
+      "claude-opus-5-5": 67
+    },
+    "aspect_ratio": {
+      "claude-haiku-5-5": 68,
+      "gpt-6-luna": 67,
+      "claude-opus-5-5": 68
+    },
+    "style": {
+      "claude-haiku-5-5": 65,
+      "gpt-6-luna": 68,
+      "claude-opus-5-5": 68
+    },
+    "style_stated": {
+      "claude-haiku-5-5": 66,
+      "gpt-6-luna": 67,
+      "claude-opus-5-5": 68
+    },
+    "use": {
+      "claude-haiku-5-5": 40,
+      "gpt-6-luna": 66,
+      "claude-opus-5-5": 68
+    },
+    "needs": {
+      "claude-haiku-5-5": 62,
+      "gpt-6-luna": 67,
+      "claude-opus-5-5": 67
+    },
+    "brief": {
+      "claude-haiku-5-5": 68,
+      "gpt-6-luna": 59,
+      "claude-opus-5-5": 68
+    },
+    "whole": {
+      "claude-haiku-5-5": 35,
+      "gpt-6-luna": 53,
+      "claude-opus-5-5": 66
+    }
+  },
+  "versus": {
+    "before": "gpt-6-luna",
+    "after": "claude-haiku-5-5",
+    "uses_reference_image": {
+      "gained": 0,
+      "lost": 0,
+      "luck": null
+    },
+    "duration_seconds": {
+      "gained": 0,
+      "lost": 0,
+      "luck": null
+    },
+    "shot_count": {
+      "gained": 1,
+      "lost": 0,
+      "luck": 1.0
+    },
+    "aspect_ratio": {
+      "gained": 1,
+      "lost": 0,
+      "luck": 1.0
+    },
+    "style": {
+      "gained": 0,
+      "lost": 3,
+      "luck": 0.25
+    },
+    "style_stated": {
+      "gained": 0,
+      "lost": 1,
+      "luck": 1.0
+    },
+    "use": {
+      "gained": 1,
+      "lost": 27,
+      "luck": 0.0
+    },
+    "needs": {
+      "gained": 0,
+      "lost": 5,
+      "luck": 0.062
+    },
+    "brief": {
+      "gained": 9,
+      "lost": 0,
+      "luck": 0.004
+    },
+    "whole": {
+      "gained": 5,
+      "lost": 23,
+      "luck": 0.001
+    }
+  },
+  "wrong": {
+    "claude-haiku-5-5": {
+      "film-2": [
+        "use"
+      ],
+      "film-6": [
+        "needs"
+      ],
+      "film-7": [
+        "style",
+        "style_stated"
+      ],
+      "poster-1": [
+        "use"
+      ],
+      "poster-2": [
+        "use"
+      ],
+      "poster-3": [
+        "use"
+      ],
+      "poster-4": [
+        "use"
+      ],
+      "poster-5": [
+        "use"
+      ],
+      "image-3": [
+        "use"
+      ],
+      "image-6": [
+        "use"
+      ],
+      "image-7": [
+        "style_stated"
+      ],
+      "clip-1": [
+        "use"
+      ],
+      "clip-2": [
+        "use"
+      ],
+      "clip-3": [
+        "use"
+      ],
+      "clip-4": [
+        "use",
+        "needs"
+      ],
+      "clip-5": [
+        "use",
+        "needs"
+      ],
+      "clip-6": [
+        "use",
+        "needs"
+      ],
+      "clip-7": [
+        "use"
+      ],
+      "h-poster-1": [
+        "use"
+      ],
+      "h-poster-2": [
+        "use"
+      ],
+      "h-poster-3": [
+        "use"
+      ],
+      "h-poster-4": [
+        "use"
+      ],
+      "h-poster-5": [
+        "use"
+      ],
+      "h-poster-6": [
+        "use"
+      ],
+      "h-poster-7": [
+        "use"
+      ],
+      "h-image-1": [
+        "style"
+      ],
+      "h-image-5": [
+        "style"
+      ],
+      "h-clip-3": [
+        "use"
+      ],
+      "h-clip-1": [
+        "use"
+      ],
+      "h-clip-2": [
+        "use"
+      ],
+      "h-clip-5": [
+        "use"
+      ],
+      "h-clip-6": [
+        "use",
+        "needs"
+      ],
+      "h-clip-4": [
+        "duration_seconds",
+        "use",
+        "needs"
+      ]
+    },
+    "gpt-6-luna": {
+      "ad-1": [
+        "shot_count"
+      ],
+      "drama-4": [
+        "brief"
+      ],
+      "film-1": [
+        "brief"
+      ],
+      "film-2": [
+        "brief"
+      ],
+      "film-6": [
+        "aspect_ratio",
+        "needs"
+      ],
+      "film-7": [
+        "style_stated"
+      ],
+      "poster-2": [
+        "brief"
+      ],
+      "image-6": [
+        "brief"
+      ],
+      "h-ad-4": [
+        "brief"
+      ],
+      "h-poster-4": [
+        "use"
+      ],
+      "h-image-1": [
+        "use"
+      ],
+      "h-image-3": [
+        "brief"
+      ],
+      "h-image-5": [
+        "brief"
+      ],
+      "h-clip-6": [
+        "brief"
+      ],
+      "h-clip-4": [
+        "duration_seconds"
+      ]
+    },
+    "claude-opus-5-5": {
+      "ad-1": [
+        "shot_count"
+      ],
+      "clip-6": [
+        "needs"
+      ]
+    }
+  }
+}

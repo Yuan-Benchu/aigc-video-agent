@@ -186,9 +186,9 @@ def review(settings, port: int) -> None:
         except IntentError as error:
             print(f"{sample['id']} 没评成：{error}")
             return
-        checks = {check["metric"]: check["passed"] for check in report["checks"]}
-        quality = all(ok for metric, ok in checks.items() if metric.startswith("quality."))
-        text_checks = [ok for metric, ok in checks.items() if metric.startswith("text.")]
+        checks = [(check["metric"], check["passed"]) for check in report["checks"]]  # 一张图有几处字，同一个指标就有几条，不能拿指标名当键
+        quality = all(ok for metric, ok in checks if metric.startswith("quality."))
+        text_checks = [ok for metric, ok in checks if metric.startswith("text.")]
         reviewed = {**sample, "review": {"judge": JUDGE, "checklist": item["checklist"], "rounds": rounds, "quality": quality, "ocr_passed": all(text_checks) if text_checks else None}}
         store.save_sample(reviewed)
         dimensions = judge_dimensions(item, rounds, quality)

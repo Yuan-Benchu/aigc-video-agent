@@ -6,11 +6,12 @@
 from __future__ import annotations
 
 import asyncio
+import json
 
 import httpx
 import pytest
 
-from app.providers.bailian import Wan3VideoProvider
+from app.providers.bailian import HappyWanVideoProvider, Wan3VideoProvider
 from app.providers.base import ProviderError, RemoteState, SubmitUncertainError
 from app.tasks.models import Capability, ErrorKind
 from tests.provider_helpers import (
@@ -85,6 +86,29 @@ def test_submit_overrides_the_three_costly_defaults():
     assert outcome.provider_task_id == "task-abc"
 
 
+def test_happywan_goes_the_same_way_with_its_own_parameters():
+    """它的接口没有 seed 和 prompt_extend，多写了可能整个被退回来；时长一定要写明，不写就由它自己定。"""
+    server = accepting_server()
+    provider = HappyWanVideoProvider(TEST_API_KEY, WORKSPACE_ID, server.transport)
+    asyncio.run(provider.submit(generation_request(Capability.TEXT_TO_VIDEO, {**TEXT_TO_VIDEO_PARAMS, "duration": 5})))
+    body = json.loads(server.requests[0].content)
+    assert body["model"] == "happywan" and not provider.supports_seed(Capability.TEXT_TO_VIDEO)
+    assert body["parameters"] == {
+        "resolution": "480P", "duration": 5, "ratio": "16:9", "audio": False, "watermark": False, "reference_task_type": "auto",
+    }
+
+
+@pytest.mark.parametrize("make", [Wan3VideoProvider, HappyWanVideoProvider])
+def test_a_prompt_the_other_side_would_cut_short_is_not_sent(make):
+    server = accepting_server()
+    provider = make(TEST_API_KEY, WORKSPACE_ID, server.transport)
+    request = generation_request(Capability.TEXT_TO_VIDEO, TEXT_TO_VIDEO_PARAMS)
+    object.__setattr__(request, "prompt", "字" * (provider.prompt_limit + 1))
+    with pytest.raises(ProviderError) as caught:
+        asyncio.run(provider.submit(request))
+    assert caught.value.kind is ErrorKind.PROMPT and server.requests == []
+
+
 def test_submit_goes_to_the_workspace_address_with_the_async_header():
     server = accepting_server()
 
@@ -134,6 +158,7 @@ def test_image_to_video_offers_no_ratio_choice():
         (429, "Throttling.AllocationQuota", ErrorKind.PROVIDER, False),
         (403, "AllocationQuota.FreeTierOnly", ErrorKind.PROVIDER, False),
         (403, "Arrearage", ErrorKind.PROVIDER, False),
+        (403, "INSUFFICIENT_BALANCE_FOR_POSTPAY_ORDER", ErrorKind.PROVIDER, False),  # 真碰到过的
         (500, "InternalError", ErrorKind.PROVIDER, True),
     ],
 )

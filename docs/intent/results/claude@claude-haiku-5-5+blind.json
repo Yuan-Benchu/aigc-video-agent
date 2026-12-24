@@ -6,11 +6,11 @@
   "asked_now": 100,
   "errors": 0,
   "cases": 100,
-  "correct": 95,
-  "accuracy": 0.95,
+  "correct": 96,
+  "accuracy": 0.96,
   "accuracy_range": [
-    0.888,
-    0.978
+    0.902,
+    0.984
   ],
   "per_intent": {
     "ad_video": {
@@ -20,7 +20,7 @@
     },
     "short_drama": {
       "cases": 10,
-      "recall": 0.9,
+      "recall": 1.0,
       "precision": 1.0
     },
     "film": {
@@ -35,8 +35,8 @@
     },
     "image": {
       "cases": 10,
-      "recall": 0.9,
-      "precision": 0.9
+      "recall": 1.0,
+      "precision": 0.909
     },
     "video_clip": {
       "cases": 10,
@@ -45,44 +45,34 @@
     },
     "recut": {
       "cases": 10,
-      "recall": 0.9,
+      "recall": 1.0,
       "precision": 1.0
     },
     "evaluate": {
       "cases": 10,
-      "recall": 1.0,
+      "recall": 0.9,
       "precision": 1.0
     },
     "clarify": {
       "cases": 10,
-      "recall": 0.8,
-      "precision": 1.0
+      "recall": 0.7,
+      "precision": 0.875
     },
     "out_of_scope": {
       "cases": 10,
       "recall": 1.0,
-      "precision": 0.833
+      "precision": 1.0
     }
   },
   "confusions": [
     {
-      "expected": "short_drama",
-      "predicted": "ad_video",
-      "count": 1
-    },
-    {
-      "expected": "image",
-      "predicted": "out_of_scope",
-      "count": 1
-    },
-    {
-      "expected": "recut",
-      "predicted": "out_of_scope",
-      "count": 1
-    },
-    {
       "expected": "clarify",
       "predicted": "ad_video",
+      "count": 2
+    },
+    {
+      "expected": "evaluate",
+      "predicted": "clarify",
       "count": 1
     },
     {
@@ -91,16 +81,15 @@
       "count": 1
     }
   ],
-  "wrongly_refused": 0.025,
-  "wrongly_asked": 0.0,
+  "wrongly_refused": 0.0,
+  "wrongly_asked": 0.013,
   "reference": {
     "cases": 0,
     "accuracy": null
   },
   "wrong_ids": [
-    "b-drama-6",
-    "b-image-5",
-    "b-recut-6",
+    "b-eval-7",
+    "b-ask-7",
     "b-ask-8",
     "b-ask-10"
   ],
@@ -108,15 +97,15 @@
     "calls": 100,
     "tokens": {
       "input_tokens": 5530,
-      "output_tokens": 19541,
-      "cache_read_input_tokens": 602496,
-      "cache_creation_input_tokens": 25104
+      "output_tokens": 25544,
+      "cache_read_input_tokens": 769800,
+      "cache_creation_input_tokens": 0
     },
-    "usd_total": 0.0195,
-    "usd_per_call": 0.00019,
-    "usd_per_call_cold": 0.00089,
-    "seconds_median": 1.62,
-    "seconds_p90": 3.81
+    "usd_total": 0.021,
+    "usd_per_call": 0.00021,
+    "usd_per_call_cold": 0.0011,
+    "seconds_median": 1.51,
+    "seconds_p90": 2.75
   },
   "answered_by_other_model": 0
 }

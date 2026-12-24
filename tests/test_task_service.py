@@ -321,7 +321,11 @@ def test_task_times_out_after_deadline_but_can_be_requeried(tmp_path):
     clock = FakeClock()
     provider = ScriptedProvider(
         [video_accepted()],
-        [QueryOutcome(RemoteState.SUCCEEDED, result_bytes=b"GIF", result_extension="gif")],
+        [
+            QueryOutcome(RemoteState.RUNNING),
+            QueryOutcome(RemoteState.RUNNING),
+            QueryOutcome(RemoteState.SUCCEEDED, result_bytes=b"GIF", result_extension="gif"),
+        ],
     )
     store, service, _ = build(tmp_path, provider, clock)
     task, _ = new_task(service, capability=Capability.TEXT_TO_VIDEO)
@@ -329,8 +333,22 @@ def test_task_times_out_after_deadline_but_can_be_requeried(tmp_path):
     clock.now += DEADLINE_SECONDS + 1
     asyncio.run(service.poll_once())
     assert store.get(task.id).status is TaskStatus.TIMEOUT
-    assert provider.query_calls == 0
-    asyncio.run(service.requery(task.id))
+    asyncio.run(service.requery(task.id))  # 还在做：卡片上不能一边写「生成中」一边留着「等太久了」
+    waiting = store.get(task.id)
+    assert (waiting.status, waiting.error_message, waiting.finished_at) == (TaskStatus.RUNNING, None, None)
+    asyncio.run(service.poll_once())
+    assert store.get(task.id).status is TaskStatus.SUCCEEDED
+
+
+def test_a_clip_finished_while_the_studio_was_closed_is_fetched_not_timed_out(tmp_path):
+    """关了平台过一夜再开：先问一句再说超不超时。直接标超时，人会以为没做成，再花一次钱。"""
+    clock = FakeClock()
+    done = QueryOutcome(RemoteState.SUCCEEDED, result_bytes=b"GIF", result_extension="gif")
+    store, service, _ = build(tmp_path, ScriptedProvider([video_accepted()], [done]), clock)
+    task, _ = new_task(service, capability=Capability.TEXT_TO_VIDEO)
+    asyncio.run(service.submit(task.id))
+    clock.now += DEADLINE_SECONDS * 100
+    asyncio.run(service.poll_once())
     assert store.get(task.id).status is TaskStatus.SUCCEEDED
 
 
@@ -343,8 +361,153 @@ def test_query_error_keeps_status_for_next_round(tmp_path):
     asyncio.run(service.submit(task.id))
     asyncio.run(service.poll_once())
     assert store.get(task.id).status is TaskStatus.QUEUED
+    assert store.get(task.id).error_message is None  # 只断了一下，不惊动人
     asyncio.run(service.poll_once())
     assert store.get(task.id).status is TaskStatus.RUNNING
+
+
+def test_when_progress_cannot_be_read_the_card_says_why_until_it_can(tmp_path):
+    clock = FakeClock()
+    lost = ProviderError(ErrorKind.PROGRAM, "先连接 LibTV", retryable=False)
+    provider = ScriptedProvider([video_accepted()], [lost] * 5 + [QueryOutcome(RemoteState.RUNNING)] + [lost] * 2)
+    store, service, _ = build(tmp_path, provider, clock)
+    task, _ = new_task(service, capability=Capability.TEXT_TO_VIDEO)
+    asyncio.run(service.submit(task.id))
+
+    for _ in range(5):
+        asyncio.run(service.poll_once())
+    waiting = store.get(task.id)
+    assert waiting.status is TaskStatus.QUEUED and "会接着问" in waiting.error_message and "先连接 LibTV" in waiting.error_message
+    # 几秒问一次，同一个原因只记一条，不然半小时能记几百条
+    assert sum("query_error" in event["detail"] for event in store.list_events(task.id)) == 1
+
+    asyncio.run(service.poll_once())  # 连好了
+    assert (store.get(task.id).status, store.get(task.id).error_message) == (TaskStatus.RUNNING, None)
+
+    clock.now += DEADLINE_SECONDS + 1  # 又断了，一直断到期限
+    asyncio.run(service.poll_once())
+    given_up = store.get(task.id)
+    assert given_up.status is TaskStatus.TIMEOUT
+    assert "再查一次" in given_up.error_message and "先连接 LibTV" in given_up.error_message
+    asyncio.run(service.requery(task.id))  # 点了「再查一次」还是没问到，也要说一声
+    assert "刚才又去问了一次" in store.get(task.id).error_message
+
+
+def test_a_waiting_task_says_so_when_its_model_is_no_longer_configured(tmp_path):
+    store, service, _ = build(tmp_path, ScriptedProvider([video_accepted()]))
+    task, _ = new_task(service, capability=Capability.TEXT_TO_VIDEO)
+    asyncio.run(service.submit(task.id))
+    restarted = TaskService(store, {}, tmp_path / "files", DEADLINE_SECONDS, clock=FakeClock())
+    for _ in range(3):
+        asyncio.run(restarted.poll_once())
+    assert store.get(task.id).status is TaskStatus.QUEUED and "密钥被拿掉了" in store.get(task.id).error_message
+
+
+def test_a_result_that_cannot_be_saved_is_told_and_does_not_hold_up_the_others(tmp_path, monkeypatch):
+    done = QueryOutcome(RemoteState.SUCCEEDED, result_bytes=b"GIF", result_extension="gif")
+    provider = ScriptedProvider([video_accepted()] * 2, [done] * 9)
+    store, service, _ = build(tmp_path, provider)
+    first, second = (new_task(service, capability=Capability.TEXT_TO_VIDEO, request_id=name)[0] for name in ("a", "b"))
+    for task in (first, second):
+        asyncio.run(service.submit(task.id))
+    save = service._save_file
+
+    def full_disk(name, content):
+        if name.startswith(first.id):
+            raise OSError(28, "No space left on device")
+        return save(name, content)
+
+    monkeypatch.setattr(service, "_save_file", full_disk)
+    for _ in range(3):
+        asyncio.run(service.poll_once())
+
+    assert store.get(second.id).status is TaskStatus.SUCCEEDED
+    assert "No space left" in store.get(first.id).error_message
+    monkeypatch.setattr(service, "_save_file", save)
+    asyncio.run(service.poll_once())
+    assert (store.get(first.id).status, store.get(first.id).error_message) == (TaskStatus.SUCCEEDED, None)
+
+
+@pytest.mark.parametrize("surprise", [KeyError(0), AttributeError("'str' object has no attribute 'get'"), OSError(2, "文件没了")])
+def test_an_error_nobody_expected_does_not_leave_the_task_submitting_forever(tmp_path, surprise):
+    """多半是对方改了返回的样子。说不准交没交成，所以不重发，也不说「失败」。"""
+    provider = ScriptedProvider([surprise])
+    store, service, _ = build(tmp_path, provider)
+    task, _ = new_task(service, capability=Capability.TEXT_TO_VIDEO)
+    asyncio.run(service.submit(task.id))
+    saved = store.get(task.id)
+    assert (saved.status, saved.error_kind) == (TaskStatus.SUBMIT_UNKNOWN, ErrorKind.PROGRAM)
+    assert repr(surprise) in saved.error_message and "没有自动重发" in saved.error_message
+    assert provider.submit_calls == 1
+
+
+class FindableProvider(ScriptedProvider):
+    """提交时断了的，能去对方那边找回来。look_script 是每次去找的结果：任务号，或者一个错。"""
+
+    def __init__(self, look_script, **scripts):
+        super().__init__(**scripts)
+        self.look_script = list(look_script)
+        self.looked_for = []
+
+    async def look_again(self, task_id):
+        self.looked_for.append(task_id)
+        await asyncio.sleep(0)  # 让另一下点击插得进来
+        step = self.look_script.pop(0)
+        if isinstance(step, Exception):
+            raise step
+        return step
+
+
+@pytest.mark.parametrize("how", ["断线", "重启"])
+def test_a_submit_that_got_lost_can_be_found_again_without_paying_twice(tmp_path, how):
+    not_there = ProviderError(ErrorKind.NETWORK, "那边没有这一条，多半没交成", retryable=False)
+    done = QueryOutcome(RemoteState.SUCCEEDED, result_bytes=b"GIF", result_extension="gif")
+    provider = FindableProvider(
+        [not_there, "remote-9"], submit_script=[SubmitUncertainError("没有回音")], query_script=[ConnectionError("又断了一下"), done]
+    )
+    store, service, _ = build(tmp_path, provider)
+    task, _ = new_task(service, capability=Capability.TEXT_TO_VIDEO)
+    if how == "断线":
+        asyncio.run(service.submit(task.id))
+    else:
+        store.update(task.id, status=TaskStatus.SUBMITTING)
+        assert service.recover_after_restart() == []
+    assert store.get(task.id).status is TaskStatus.SUBMIT_UNKNOWN and "再查一次" in store.get(task.id).error_message
+
+    asyncio.run(service.requery(task.id))
+    assert store.get(task.id).status is TaskStatus.SUBMIT_UNKNOWN and "多半没交成" in store.get(task.id).error_message
+    asyncio.run(service.requery(task.id))
+    found = store.get(task.id)
+    assert (found.status, found.provider_task_id) == (TaskStatus.QUEUED, "remote-9")
+    assert found.error_message is found.finished_at is None  # 接上了，就不再写「不知道交没交成」和耗时
+    asyncio.run(service.poll_once())
+    assert store.get(task.id).status is TaskStatus.SUCCEEDED
+    assert provider.looked_for == [task.id, task.id]
+    assert provider.submit_calls == (1 if how == "断线" else 0)
+
+
+def test_pressing_look_again_twice_does_not_reopen_a_finished_task(tmp_path):
+    done = QueryOutcome(RemoteState.SUCCEEDED, result_bytes=b"GIF", result_extension="gif")
+    provider = FindableProvider(["remote-9"] * 2, submit_script=[SubmitUncertainError("没有回音")], query_script=[done])
+    store, service, _ = build(tmp_path, provider)
+    task, _ = new_task(service, capability=Capability.TEXT_TO_VIDEO)
+    asyncio.run(service.submit(task.id))
+
+    async def twice():
+        await asyncio.gather(service.requery(task.id), service.requery(task.id))
+
+    asyncio.run(twice())
+    assert store.get(task.id).status is TaskStatus.SUCCEEDED and provider.query_calls == 1
+
+
+def test_a_provider_that_cannot_look_says_where_to_look_instead(tmp_path):
+    provider = ScriptedProvider([SubmitUncertainError("读超时")])
+    store, service, _ = build(tmp_path, provider)
+    task, _ = new_task(service, capability=Capability.TEXT_TO_VIDEO)
+    asyncio.run(service.submit(task.id))
+    said = store.get(task.id).error_message
+    assert "读超时" in said and "对方的网站" in said and "再查一次" not in said
+    assert asyncio.run(service.requery(task.id)).error_message == said  # 没有办法再查，什么都不变
 
 
 def test_restart_recovery_rules(tmp_path):

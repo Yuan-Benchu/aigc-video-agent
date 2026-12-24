@@ -49,6 +49,7 @@
             <label id="ask-brain-field" class="ask-brain" hidden><span>判断交给</span><select id="ask-brain"></select></label>
             <label class="check"><input id="ask-auto" type="checkbox"><span>仅自动生成免费任务</span></label>
             <button id="ask-reset" class="link-button" type="button" hidden>重新开始</button>
+            <button id="ask-delete" class="link-button" type="button" hidden>删掉这次对话</button>
           </div>
         </form>
       </div>
@@ -62,7 +63,9 @@
           <div id="capability-options" class="segments"></div>
         </fieldset>
         <div class="field">
-          <label for="model">生成模型</label>
+          <div class="inline-head slim"><label for="model">生成模型</label>
+            <button id="connect-libtv" class="link-button" type="button" hidden>连接 LibTV</button>
+          </div>
           <select id="model"></select>
           <p id="model-note" class="hint"></p>
         </div>
@@ -110,9 +113,12 @@
             </button>
           </div>
         </section>
+        <section id="creative" class="card creative" aria-label="挑最好的一条" hidden></section>
         <div class="inline-head history-head">
           <h2><svg class="icon " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>生成记录 <span id="task-count" class="count"></span></h2>
           <span id="live-status" role="status"></span>
+          <button id="creative-last" class="link-button" type="button" hidden>看上次挑的</button>
+          <button id="creative-start" type="button" aria-pressed="false"><svg class="icon " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 6H4v1a3 3 0 0 0 3 3m10-4h3v1a3 3 0 0 1-3 3m-5 4v4m-4 2h8"/></svg>挑最好的一条</button>
           <select id="task-filter" aria-label="筛选生成记录">
             <option value="any">全部任务</option><option value="image">图片</option><option value="video">视频</option><option value="busy">进行中</option><option value="error">需处理</option>
           </select>
@@ -145,6 +151,7 @@
       <div id="panel-storyboard" class="storyboard" role="tabpanel" aria-labelledby="tab-storyboard" hidden></div>
     </section>
   </main>
+  <div id="creative-bar" class="creative-bar" role="status" hidden></div>
   <div id="studio-toast" role="status" aria-live="polite" hidden></div>
   <script src="ui.js"></script>
   <script src="evaluation.js"></script>
@@ -154,9 +161,14 @@
   <script src="benchmark.js"></script>
   <script src="tasks.js"></script>
   <script src="repair.js"></script>
+  <script src="creative.js"></script>
   <script src="storyboard.js"></script>
+  <script src="onetake.js"></script>
+  <script src="recut.js"></script>
   <script src="form.js"></script>
+  <script src="connect.js"></script>
   <script src="ask.js"></script>
+  <script src="conversation.js"></script>
   <script src="studio.js"></script>
 </body>
 </html>

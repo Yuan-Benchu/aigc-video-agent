@@ -10,6 +10,7 @@ const formMessage = document.getElementById("form-message");
 const modelSelect = document.getElementById("model");
 const paramFields = document.getElementById("param-fields");
 const SEED_HINT = "同一个 seed 加同样的提示词，结果大体能复现。";
+const PREVIEW_CHARACTERS = 200; // 确认框里最多摆出这么多字的提示词
 
 let capabilities = [];
 const taskImage = document.getElementById("image");
@@ -30,16 +31,35 @@ function updateSubmitState() {
   form.setAttribute("aria-busy", String(taskSubmitting));
 }
 
-async function loadMeta() {
+async function readModels() {
   const response = await fetch("/api/meta");
   if (!response.ok) throw new Error("型号列表加载失败");
   const meta = await response.json();
-  capabilities = meta.capabilities;
   models = meta.models;
   const usable = models.filter((model) => model.available);
   const usableNote = document.getElementById("usable-models");
   usableNote.textContent = `可用模型 ${usable.length} / ${models.length}`;
   usableNote.title = usable.map((model) => model.label).join("\n");
+  document.dispatchEvent(new Event("modelschange")); // 「本机模型」窗口要是正开着，跟着更新
+  return meta;
+}
+
+// 在页面上连上或断开 LibTV 以后调这个，不用刷新页面。选好的型号还能用，就连参数一起留着
+async function refreshModels() {
+  const chosen = modelSelect.value;
+  const params = selectedModelCapability() ? collectParams() : {};
+  await readModels();
+  storyboardSignature = ""; // 分镜工坊下一轮刷新时，把型号下拉框也重画一遍
+  applyCapability();
+  if (!models.find((model) => model.id === chosen)?.available) return;
+  modelSelect.value = chosen;
+  applyModel();
+  for (const [name, value] of Object.entries(params)) document.getElementById(`param-${name}`).value = value;
+  updateCost();
+}
+
+async function loadMeta() {
+  capabilities = (await readModels()).capabilities;
 
   const options = document.getElementById("capability-options");
   capabilities.forEach((capability, index) => {
@@ -67,7 +87,21 @@ function selectedModelCapability() {
   return selectedModel()?.capabilities.find((item) => item.value === selectedCapability().value);
 }
 
-// 换了能力：只列出支持这个能力的型号。没填密钥的型号也列出来，但不能选。
+const onLibTV = (model) => model.id.startsWith("libtv-");
+
+// 型号下拉里的选项，创作台和分镜工坊共用。现在用不了的也列出来，但不能选。
+// LibTV 的按积分收，单独成一组排在最后，组里就不再每条写一遍 LibTV。还没连的时候，组名是「先连接 LibTV」
+function modelOptions(choices, current) {
+  const option = (model, text) => el("option", { value: model.id, disabled: !model.available, selected: model.id === current, text });
+  const others = choices.filter((model) => !onLibTV(model)).map((model) =>
+    option(model, model.available ? model.label : `${model.label}（.env 里还没填 ${model.missing_settings.join("、")}）`));
+  const libtv = choices.filter(onLibTV);
+  if (!libtv.length) return others;
+  return [...others, el("optgroup", { label: libtv[0].not_ready || "LibTV" },
+    ...libtv.map((model) => option(model, model.label.replace("LibTV ", ""))))];
+}
+
+// 换了能力：只列出支持这个能力的型号。
 function applyCapability() {
   const capability = selectedCapability();
   taskImage.required = capability.needs_input_image;
@@ -75,11 +109,8 @@ function applyCapability() {
   document.getElementById("image-field").hidden = !capability.needs_input_image;
   const candidates = models.filter((model) =>
     model.capabilities.some((item) => item.value === capability.value));
-  modelSelect.replaceChildren(...candidates.map((model) => el("option", {
-    value: model.id,
-    disabled: !model.available,
-    text: model.available ? model.label : `${model.label}（.env 里还没填 ${model.missing_settings.join("、")}）`,
-  })));
+  document.getElementById("connect-libtv").hidden = !candidates.some((model) => model.not_ready);
+  modelSelect.replaceChildren(...modelOptions(candidates));
   modelSelect.value = candidates.find((model) => model.available)?.id || "";
   applyModel();
 }
@@ -146,9 +177,14 @@ function priceLabel(yuan) {
   return yuan === null ? "价格待核实" : yuan === 0 ? "免费" : `约 ${yuan.toFixed(2)} 元`;
 }
 
+// LibTV 的型号按积分收。一积分合多少元要看买的是哪一档会员，所以只写积分，不折成元，也不和元相加
+function creditsLabel(model, params) {
+  const rate = model?.credits_per_second?.[params.resolution];
+  return rate > 0 && params.duration > 0 ? `约 ${Math.round(rate * params.duration)} 积分` : "";
+}
+
 function updateCost() {
-  const yuan = taskPrice();
-  const label = priceLabel(yuan);
+  const label = creditsLabel(selectedModel(), collectParams()) || priceLabel(taskPrice());
   submitButton.textContent = modelSelect.value === "fake" ? "模拟生成（免费）" : `生成（${label}）`;
 }
 
@@ -163,14 +199,22 @@ function readTaskDraft() {
   return { fields, image, key };
 }
 
+// 视频的提示词常有一两万字，全摆出来就看不到下面的价钱和按钮了。提交的还是全文
+function promptPreview(prompt) {
+  const characters = [...prompt];
+  return characters.length <= PREVIEW_CHARACTERS ? prompt
+    : `${characters.slice(0, PREVIEW_CHARACTERS).join("")}…（共 ${characters.length} 字，全文提交）`;
+}
+
 function confirmGeneration(draft, price, repeat) {
-  const amount = price === null ? "总价待核实，可能收费" : `本次预计 ${price.toFixed(2)} 元`;
+  const credits = creditsLabel(selectedModel(), collectParams());
+  const amount = credits ? `本次${credits}` : price === null ? "总价待核实，可能收费" : `本次预计 ${price.toFixed(2)} 元`;
   return openDialog({
     title: repeat ? "相同任务已经提交，再生成一次？" : "确认生成费用",
     body: [
       el("p", { text: selectedModel().label }),
-      el("p", { text: [CAPABILITY_LABELS[draft.fields.capability], ...Object.values(collectParams()), draft.image?.name].filter(Boolean).join(" · ") }),
-      el("p", { text: draft.fields.prompt }),
+      el("p", { text: [CAPABILITY_LABELS[draft.fields.capability], ...paramWords(collectParams()), draft.image?.name].filter(Boolean).join(" · ") }),
+      el("p", { text: promptPreview(draft.fields.prompt) }),
       el("strong", { text: amount }),
     ],
     confirmLabel: repeat ? "再生成一次" : "确认生成", read: () => true,
@@ -186,6 +230,11 @@ async function submitTask(auto = false) {
     return;
   }
   const draft = readTaskDraft();
+  const length = [...draft.fields.prompt].length;
+  const limit = selectedModel().prompt_limit;
+  if (limit && length > limit) {
+    return reportTask(`还没提交：提示词有 ${length} 字，这个型号最多收 ${limit} 字。换个型号，或者删短再来。`);
+  }
   const price = taskPrice();
   const repeat = draft.key === lastAcceptedDraft;
   const retryId = uncertainTasks.get(draft.key);
@@ -211,6 +260,7 @@ async function submitTask(auto = false) {
     const response = await fetch("/api/tasks", { method: "POST", body });
     const payload = await response.json();
     if (!response.ok && [400, 409, 413, 422].includes(response.status)) {
+      refreshModels().catch(() => {}); // 可能是型号刚变成用不了（比如在另一个泡泡片场断开了 LibTV），清单跟着更新
       return reportTask(typeof payload.detail === "string" ? payload.detail : "提交被拒绝，请检查表单。");
     }
     if (!response.ok || !payload.task?.id) throw new Error("未收到任务编号");
@@ -254,6 +304,8 @@ const taskMetaReady = loadMeta().catch(() => {
 });
 // 先读型号清单、以前的评测和人工判定，再画任务列表和分镜工作流。
 const workspaceReady = Promise.all([taskMetaReady, loadEvaluations(), loadVerdicts()]).then(() => {
+  // 刷新时正好有一张在自己改字：repair.js 会抢先把列表画出来，那时评测还没读到，这里补画一次
+  if (latestTasks.length) redrawTasks();
   pollWhileBusy();
   return initStoryboard();
 }).catch(() => {

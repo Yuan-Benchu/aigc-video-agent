@@ -2,7 +2,7 @@
 // 用到的接口：
 //   GET  /api/tasks               任务列表（定时查询用）
 //   GET  /api/tasks/{id}          单个任务和它的状态记录
-//   POST /api/tasks/{id}/requery  超时的任务再查一次
+//   POST /api/tasks/{id}/requery  超时的、提交结果不明的，再查一次
 //   GET  /api/tasks/{id}/stream   SSE：后端把状态变化一条条推过来
 
 const CAPABILITY_LABELS = { t2i: "文生图", i2i: "图生图", t2v: "文生视频", i2v: "图生视频" };
@@ -27,12 +27,17 @@ const liveStatus = document.getElementById("live-status");
 let models = []; // form.js 读到型号清单后填进来，卡片上要用型号的名字
 let latestTasks = [];
 let drawnSignature = ""; // 上次画出来的内容。没变就不重画，正在播的视频才不会被打断
+let cutOffTasks = ""; // 因为 LibTV 断开了、没成或者没结果的任务，上次看到的是哪几条
 const openEvents = new Map(); // 展开着「原始记录」的任务号 → 记录文字
 
 async function refreshTasks() {
   const response = await fetch("/api/tasks");
   if (!response.ok) throw new Error("无法读取生成记录");
   latestTasks = (await response.json()).tasks;
+  // LibTV 的授权可能半路没了。又多一条因为它没成的，型号清单就跟着更新一次，下拉框旁边的「连接 LibTV」才会露出来
+  const cutOff = latestTasks.filter((task) => task.error_message?.includes("先连接 LibTV")).map((task) => task.id).join();
+  if (cutOff && cutOff !== cutOffTasks) refreshModels().catch(() => {});
+  cutOffTasks = cutOff;
   if (liveStatus.dataset.offline) {
     delete liveStatus.dataset.offline;
     liveStatus.textContent = "";
@@ -65,6 +70,7 @@ const redrawTasks = () => drawTasks(true);
 
 function renderTask(task) {
   return el("li", { className: "task", "data-task-id": task.id },
+    renderPickBox(task), // 正在「挑最好的一条」时才有
     renderMedia(task),
     renderBody(task),
     renderChecks(task.id),
@@ -96,14 +102,18 @@ function statusBadge(task) {
   return el("span", { className: `badge ${tone}`, text: STATUS_LABELS[task.status] || task.status });
 }
 
+// 参数一样样写出来。时长带上「秒」，不然「480p · 5」看不懂
+const paramWords = (params) => Object.entries(params).map(([name, value]) => (name === "duration" ? `${value} 秒` : value));
+
 function renderBody(task) {
   const usedModel = models.find((model) => model.id === task.provider);
   const modelName = usedModel ? usedModel.label.split("（")[0] : task.provider;
   const facts = [
-    ...Object.values(task.params),
+    ...paramWords(task.params),
     task.seed_applied ? `seed ${task.seed}` : "seed 未生效",
     task.elapsed_seconds === null ? null : `耗时 ${task.elapsed_seconds} 秒`,
     task.attempts > 1 ? `提交了 ${task.attempts} 次` : null,
+    task.status === "succeeded" ? creditsLabel(usedModel, task.params) || null : null, // 按积分收的，写上这一条大约用了多少
   ].filter((fact) => fact !== null);
 
   const body = el("div", { className: "task-body" },
@@ -114,11 +124,21 @@ function renderBody(task) {
     el("p", { className: "task-prompt", title: task.prompt, text: task.prompt }),
     el("p", { className: "task-meta", text: facts.join(" · ") }));
   if (task.error_message) {
-    body.append(el("p", { className: "task-error", text: `${ERROR_KIND_LABELS[task.error_kind] || "出错"}：${task.error_message}` }));
+    // 还没到终点的，写的是「还没拿到结果，会接着问」，不算出错，不分类
+    const kind = TERMINAL_STATUSES.includes(task.status) ? `${ERROR_KIND_LABELS[task.error_kind] || "出错"}：` : "";
+    body.append(el("p", { className: "task-error", text: kind + task.error_message }));
   }
-  // 没评测过、没判定过的时候前两样是空的，空的不能往里放
-  body.append(...[renderDimensions(task.id), renderVerdictLine(task.id), renderActions(task)].filter(Boolean));
+  // 没评测过、没判定过的时候前几样是空的，空的不能往里放
+  body.append(...[renderDimensions(task.id), renderFirstWrong(task.id), renderVerdictLine(task.id), renderActions(task)].filter(Boolean));
   return body;
+}
+
+// 视频里的字没写对：直接说第几秒第一次写错，不用展开明细去找
+function renderFirstWrong(taskId) {
+  const wrong = evaluationReports.get(taskId)?.wrong_texts || [];
+  if (!wrong.length) return null;
+  return el("p", { className: "task-error", text: wrong.map(({ target, time }) =>
+    (time ? `「${target}」第 ${time} 秒第一次写错。` : `「${target}」一开始就没写对。`)).join("") });
 }
 
 function renderActions(task) {
@@ -133,18 +153,27 @@ function renderActions(task) {
     // 这条结果是怎么生成出来的：型号、提示词、seed、参数，照着它能再生成一次
     if (task.meta_url) actions.append(el("a", { href: task.meta_url, target: "_blank", text: "生成参数" }));
   }
-  if (task.status === "timeout") {
-    actions.append(el("button", { type: "button", text: "再查一次", onclick: async () => {
-      await fetch(`/api/tasks/${task.id}/requery`, { method: "POST" });
-      refreshTasks();
-    } }));
-  }
+  const requery = renderRequeryButton(task, async () => { await refreshTasks(); redrawTasks(); });
+  if (requery) actions.append(requery);
   actions.append(el("button", {
     type: "button", className: "link",
     text: openEvents.has(task.id) ? "收起原始记录" : "原始请求和返回",
     onclick: () => toggleEvents(task.id),
   }));
   return actions;
+}
+
+// 只查不交，不会再生成一次、再收一次钱。超时的：任务号还在。提交结果不明的：有的型号能去对方那边把它找回来
+function renderRequeryButton(task, refresh) {
+  const findable = models.find((model) => model.id === task.provider)?.can_look_again;
+  if (task.status !== "timeout" && !(task.status === "submit_unknown" && findable)) return null;
+  const button = el("button", { type: "button", text: "再查一次", onclick: async () => {
+    button.disabled = true;
+    button.textContent = "正在查…";
+    await fetch(`/api/tasks/${task.id}/requery`, { method: "POST" }).catch(() => null);
+    await refresh().catch(() => { button.disabled = false; button.textContent = "再查一次"; }); // 本机的平台没回话
+  } });
+  return button;
 }
 
 async function toggleEvents(taskId) {

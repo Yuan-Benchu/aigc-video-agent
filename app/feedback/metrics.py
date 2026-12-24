@@ -20,12 +20,13 @@ from dataclasses import dataclass
 from app.feedback.edits import edited_lines, edit_ratio
 from app.intent.catalog import GENERATING_IDS
 from app.intent.scoring import interval
+from app.providers.fake import FakeProvider
 from app.tasks.models import TERMINAL_STATUSES, TaskStatus
 
 STILL_LOOKING_SECONDS = 1800
 MIN_SAMPLES = 20
 WRITTEN_BY_HAND = "自己写的"  # 镜头不是模型拆的，改不改都不算平台的账
-FAKE_PROVIDER = "fake"
+FAKE_PROVIDER = FakeProvider.name
 
 
 @dataclass(frozen=True)
@@ -111,6 +112,11 @@ def _shots(projects: list[dict]) -> list[tuple[dict, dict]]:
     return [(project, shot) for project in projects for shot in project["shots"]]
 
 
+def _one_take(project: dict) -> list[str]:
+    """「一次出完」交出去的片子：一条就是整部，后面几镜不单独出图、出视频，也不用再接。"""
+    return [video["task_id"] for video in project.get("onetake", {}).get("videos", [])]
+
+
 def _provider(task_id: str, task_of) -> str:
     task = task_of(task_id)
     return task.provider if task else ""
@@ -186,9 +192,10 @@ def _measure_script(stage: Stage, projects: list[dict], now: float) -> dict:
     shots = [
         shot for project, shot in _shots(projects)
         if project.get("planned_by") != WRITTEN_BY_HAND and "draft" in shot
-        and (shot["candidates"] or not _just_now(project.get("created_at", 0), now))
+        and (shot["candidates"] or _one_take(project) or not _just_now(project.get("created_at", 0), now))
     ]
-    used = [shot for shot in shots if shot["candidates"]]
+    taken = {id(shot) for project, shot in _shots(projects) if _one_take(project)}  # 整条交出去的，每一镜的文字都用上了
+    used = [shot for shot in shots if shot["candidates"] or id(shot) in taken]
     ratios = [
         edit_ratio(shot["draft"]["scene"] + shot["draft"]["motion"], shot["scene"] + shot["motion"]) for shot in used
     ]
@@ -214,10 +221,10 @@ def _measure_frame(stage: Stage, projects: list[dict], task_of, now: float) -> d
 
 
 def _measure_clip(stage: Stage, projects: list[dict], task_of) -> dict:
-    """每一镜：出过几次，第一次就成了没有。还有没出完的，这一镜先不算。"""
+    """每一镜：出过几次，第一次就成了没有。一次出完的，整条算一镜。还有没出完的，这一镜先不算。"""
     shots = []
-    for _, shot in _shots(projects):
-        statuses = [task.status for task_id in _real(shot["videos"], task_of) if (task := task_of(task_id))]
+    for videos in [*(shot["videos"] for _, shot in _shots(projects)), *map(_one_take, projects)]:
+        statuses = [task.status for task_id in _real(videos, task_of) if (task := task_of(task_id))]
         if statuses and all(status in TERMINAL_STATUSES for status in statuses):
             shots.append([status == TaskStatus.SUCCEEDED for status in statuses])
     return _row(stage, len(shots), sum(any(worked) for worked in shots), sum(worked == [True] for worked in shots),
@@ -225,12 +232,17 @@ def _measure_clip(stage: Stage, projects: list[dict], task_of) -> dict:
 
 
 def _measure_film(stage: Stage, projects: list[dict], task_of, now: float) -> dict:
+    def finished(project: dict) -> bool:
+        whole = (task_of(task_id) for task_id in _real(_one_take(project), task_of))
+        return bool(project.get("film")) or any(task and task.status == TaskStatus.SUCCEEDED for task in whole)
+
     started = []
     for project in projects:
-        made = [task_id for shot in project["shots"] for task_id in _real([*shot["candidates"], *shot["videos"]], task_of)]
-        if made and (project.get("film") or not _just_now(_made_at(made, task_of), now)):
+        ids = [task_id for shot in project["shots"] for task_id in [*shot["candidates"], *shot["videos"]]]
+        made = _real([*ids, *_one_take(project)], task_of)
+        if made and (finished(project) or not _just_now(_made_at(made, task_of), now)):
             started.append(project)
-    done = sum(bool(project.get("film")) for project in started)
+    done = sum(map(finished, started))
     return _row(stage, len(started), done, done)
 
 

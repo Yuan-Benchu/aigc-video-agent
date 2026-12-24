@@ -54,7 +54,8 @@ def test_filled_keys_make_the_real_models_usable(tmp_path):
         openai_api_key="k3",
     )
     with TestClient(create_app(settings)) as client:
-        assert all(model["available"] for model in models_by_id(client).values())
+        # LibTV 的型号没有密钥可填，要在页面上连好账号才能用
+        assert all(model["available"] for model in models_by_id(client).values() if not model["not_ready"])
 
 
 def test_meta_never_contains_a_key(tmp_path):
@@ -154,3 +155,9 @@ def test_reusing_a_request_id_for_another_prompt_is_a_conflict(client_without_ke
 
     assert response.status_code == 409
     assert "提示词" in response.json()["detail"]
+
+
+def test_line_breaks_are_counted_the_way_the_page_counts_them(client_without_keys):
+    """浏览器交表单会把一个换行变成两个字符。不改回来，页面上没超长的提示词，到后端就超了。"""
+    form = {"model": "fake", "capability": "t2i", "prompt": "第一段\r\n第二段\r\n第三段", "request_id": "line-breaks"}
+    assert client_without_keys.post("/api/tasks", data=form).json()["task"]["prompt"] == "第一段\n第二段\n第三段"

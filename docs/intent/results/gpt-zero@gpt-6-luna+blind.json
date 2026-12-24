@@ -6,11 +6,11 @@
   "asked_now": 100,
   "errors": 0,
   "cases": 100,
-  "correct": 92,
-  "accuracy": 0.92,
+  "correct": 96,
+  "accuracy": 0.96,
   "accuracy_range": [
-    0.85,
-    0.959
+    0.902,
+    0.984
   ],
   "per_intent": {
     "ad_video": {
@@ -35,49 +35,49 @@
     },
     "image": {
       "cases": 10,
-      "recall": 1.0,
-      "precision": 0.909
+      "recall": 0.9,
+      "precision": 0.9
     },
     "video_clip": {
       "cases": 10,
-      "recall": 1.0,
+      "recall": 0.9,
       "precision": 1.0
     },
     "recut": {
       "cases": 10,
-      "recall": 0.7,
+      "recall": 1.0,
       "precision": 1.0
     },
     "evaluate": {
       "cases": 10,
-      "recall": 0.6,
+      "recall": 0.9,
       "precision": 1.0
     },
     "clarify": {
       "cases": 10,
       "recall": 0.9,
-      "precision": 0.692
+      "precision": 0.818
     },
     "out_of_scope": {
       "cases": 10,
       "recall": 1.0,
-      "precision": 0.769
+      "precision": 0.909
     }
   },
   "confusions": [
     {
-      "expected": "recut",
+      "expected": "image",
       "predicted": "clarify",
-      "count": 3
+      "count": 1
+    },
+    {
+      "expected": "video_clip",
+      "predicted": "clarify",
+      "count": 1
     },
     {
       "expected": "evaluate",
       "predicted": "out_of_scope",
-      "count": 3
-    },
-    {
-      "expected": "evaluate",
-      "predicted": "clarify",
       "count": 1
     },
     {
@@ -86,35 +86,31 @@
       "count": 1
     }
   ],
-  "wrongly_refused": 0.037,
-  "wrongly_asked": 0.05,
+  "wrongly_refused": 0.013,
+  "wrongly_asked": 0.025,
   "reference": {
     "cases": 0,
     "accuracy": null
   },
   "wrong_ids": [
-    "b-recut-2",
-    "b-recut-3",
-    "b-recut-7",
+    "b-image-8",
+    "b-clip-8",
     "b-eval-2",
-    "b-eval-6",
-    "b-eval-8",
-    "b-eval-9",
     "b-ask-10"
   ],
   "spend": {
     "calls": 100,
     "tokens": {
-      "input_tokens": 10507,
-      "output_tokens": 13650,
-      "cache_read_input_tokens": 301448,
+      "input_tokens": 20199,
+      "output_tokens": 19435,
+      "cache_read_input_tokens": 380256,
       "cache_creation_input_tokens": 0
     },
-    "usd_total": 0.0109,
-    "usd_per_call": 0.00011,
-    "usd_per_call_cold": 0.00038,
-    "seconds_median": 1.25,
-    "seconds_p90": 1.95
+    "usd_total": 0.0155,
+    "usd_per_call": 0.00016,
+    "usd_per_call_cold": 0.0005,
+    "seconds_median": 1.36,
+    "seconds_p90": 1.8
   },
   "answered_by_other_model": 0
 }

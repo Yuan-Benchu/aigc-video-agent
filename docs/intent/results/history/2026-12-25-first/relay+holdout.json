@@ -1,0 +1,90 @@
+{
+  "method": "relay",
+  "method_label": "两级接力",
+  "model": "claude-haiku-5-5 ＋ gpt-6-luna → claude-opus-5-5",
+  "paper": "holdout",
+  "asked_now": 56,
+  "errors": 0,
+  "cases": 56,
+  "correct": 56,
+  "accuracy": 1.0,
+  "accuracy_range": [
+    0.936,
+    1.0
+  ],
+  "per_intent": {
+    "ad_video": {
+      "cases": 5,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "short_drama": {
+      "cases": 2,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "film": {
+      "cases": 0,
+      "recall": null,
+      "precision": null
+    },
+    "poster_image": {
+      "cases": 7,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "image": {
+      "cases": 7,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "video_clip": {
+      "cases": 7,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "recut": {
+      "cases": 7,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "evaluate": {
+      "cases": 7,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "clarify": {
+      "cases": 7,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "out_of_scope": {
+      "cases": 7,
+      "recall": 1.0,
+      "precision": 1.0
+    }
+  },
+  "confusions": [],
+  "wrongly_refused": 0.0,
+  "wrongly_asked": 0.0,
+  "reference": {
+    "cases": 7,
+    "accuracy": 1.0
+  },
+  "wrong_ids": [],
+  "spend": {
+    "calls": 113,
+    "tokens": {
+      "input_tokens": 13772,
+      "output_tokens": 20498,
+      "cache_read_input_tokens": 682648,
+      "cache_creation_input_tokens": 7496
+    },
+    "usd_total": 0.0262,
+    "usd_per_call": 0.00047,
+    "usd_per_call_cold": 0.00238,
+    "seconds_median": 1.7,
+    "seconds_p90": 3.81
+  },
+  "asked_senior": 1
+}

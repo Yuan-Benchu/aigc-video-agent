@@ -25,13 +25,17 @@ class Settings:
     bailian_api_key: str = field(default="", repr=False)
     bailian_workspace_id: str = field(default="", repr=False)
     anthropic_api_key: str = field(default="", repr=False)  # 意图识别用
-    intent_model: str = "claude-opus-5-5"
+    intent_model: str = "claude-opus-5-5"  # 改写、写大纲，和两家便宜的说法不一样时用它
     intent_base_url: str = ""  # 留空就连 Anthropic 官方地址
     openai_api_key: str = field(default="", repr=False)  # GPT Image 生图，和让 GPT 做意图识别
     gpt_intent_model: str = "gpt-6.1-terra"
-    intent_brain: str = ""  # 留空先用 Claude，再用 GPT。Gemini 仅在手选或配置为首选时使用
+    # 留空：两家便宜的先判，说法不一样再问 Claude（intent/relay.py）；凑不齐两家的密钥，就先 Claude 再 GPT。
+    # 填 claude、gpt、gemini 之一：不接力，先问填的那家。Gemini 仅在手选或在这里填了时使用
+    intent_brain: str = ""
     gemini_api_key: str = field(default="", repr=False)
     gemini_intent_model: str = DEFAULT_GEMINI_INTENT_MODEL
+    connect_dir: Path | None = None  # 连 LibTV 的授权存在哪个文件夹。留空就是数据目录里的 connect
+    libtv_url: str = ""  # 留空就连真的 LibTV。拿假的 LibTV 走查页面时，指到本机那个（scripts/smoke_libtv.py）
 
     @property
     def database_path(self) -> Path:
@@ -77,4 +81,6 @@ def load_settings() -> Settings:
         intent_brain=os.getenv("INTENT_BRAIN", "").strip().lower(),
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         gemini_intent_model=os.getenv("GEMINI_INTENT_MODEL", "").strip() or DEFAULT_GEMINI_INTENT_MODEL,
+        connect_dir=Path(folder) if (folder := os.getenv("CONNECT_DIR", "").strip()) else None,
+        libtv_url=os.getenv("LIBTV_MCP_URL", "").strip(),
     )

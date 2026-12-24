@@ -60,3 +60,12 @@ def test_only_local_hosts(client, host):
 ])
 def test_writes_require_same_origin(client, method, headers):
     assert client.request(method, "http://localhost:8000/", headers=headers).status_code == 403
+
+
+@pytest.mark.parametrize(("address", "status"), [
+    ("127.0.0.1", 200), ("::1", 200), ("::ffff:127.0.0.1", 200), ("192.168.1.77", 403), ("::ffff:192.168.1.77", 403), ("not-an-address", 403),
+])
+def test_a_faked_host_header_does_not_make_a_neighbour_local(client, address, status):
+    """平台开在 0.0.0.0 上时，局域网里的机器自己写一个 Host: 127.0.0.1 也不算本机。"""
+    neighbour = TestClient(client.app, client=(address, 5000))
+    assert neighbour.get("http://127.0.0.1:8765/").status_code == status

@@ -1,10 +1,13 @@
 """浏览器回归。只启动隔离的本地演示，临时目录保存数据，不加载项目的 .env。
+写大纲那一段要有大模型，用的是假的（smoke_conversation.py 里那个），不联网。
 
-可选依赖 playwright 和 Chromium。在仓库根目录运行 python scripts/smoke_studio.py。
+可选依赖 playwright 和 Chromium（没有就用电脑里的 Chrome）。在仓库根目录运行 python scripts/smoke_studio.py。
+平台用 .venv 里的 Python 起，没有 .venv 就用 --python 指一个。
 """
 
 from __future__ import annotations
 
+import argparse
 import socket
 import subprocess
 import sys
@@ -13,7 +16,9 @@ import time
 from pathlib import Path
 from urllib.request import urlopen
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Error, sync_playwright
+
+from smoke_conversation import SAYING, WRITE, FakeModel, Studio
 
 ROOT = Path(__file__).resolve().parents[1]
 SERVER = """
@@ -91,6 +96,22 @@ def exercise(page, base: str) -> None:
     find("dialog button[value=cancel]").click()
     assert posts.count("/api/tasks") == 1
 
+    # 刷新时正好有一张在自己改字，列表会抢在评测读到之前先画：评过的结果照样要出来。改字的记录是在浏览器里假装的
+    find(".task").first.get_by_role("button", name="评测").click()
+    find("dialog button[value=confirm]").click()
+    find(".task .dimensions").wait_for(timeout=15000)
+    evaluated = next(iter(page.request.get(base + "/api/evaluations").json()["evaluations"]))
+    going_on = {"repairs": {evaluated: {"status": "running", "expected": ["开业"], "steps": []}}, "rounds": 2}
+    page.route(base + "/api/repairs", lambda route: route.fulfill(json=going_on))
+    held = []
+    page.route(base + "/api/evaluations", lambda route: held.append(route))
+    page.reload()
+    find(".task .repair").wait_for()
+    held.pop().continue_()
+    find(".task .dimensions").wait_for()
+    page.unroute(base + "/api/repairs")
+    page.unroute(base + "/api/evaluations")
+
     # 只在浏览器伪造可用状态。后端没有真实模型，取消弹窗也不应产生任何提交。
     def mock_meta(route):
         data = route.fetch().json()
@@ -118,35 +139,48 @@ def exercise(page, base: str) -> None:
     page.keyboard.press("Escape")
     assert not any("candidates" in path for path in posts)
     resize(320)
+    assert not errors, errors
 
-    # 大纲还在写时不让拆镜头，不然拿去拆的是用户那句原话。本机规则不写大纲，这里在浏览器里装作要写
-    held = []
 
-    def ask_for_outline(route):
-        route.fulfill(json={**route.fetch().json(), "rewrite_request": {"kind": "short_drama", "skills": []}})
-
-    page.route(base + "/api/intent", ask_for_outline)
-    page.route(base + "/api/intent/rewrite", lambda route: held.append(route))
-    find("#ask-input").fill("生成一个小猫的短剧视频")
+def exercise_outline(page, base: str, model: FakeModel) -> None:
+    """大纲还在写时不让拆镜头，不然拿去拆的是用户那句原话。本机规则不写大纲，所以这一段的平台连着假的大模型。"""
+    find, errors, held = page.locator, [], []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(base)
+    model.hold(WRITE)
+    find("#ask-input").fill(SAYING)
     find("#ask-button").click()
     find("#sb-split[disabled]").wait_for()
-    held.pop().fulfill(json={"prompt": "片名：够毛线球", "ask": "", "usage": None, "seconds": 0})
+    assert find("#sb-brief").input_value() == SAYING
+    model.let_go()
     find("#sb-split:enabled").wait_for()
-    assert find("#sb-brief").input_value() == "片名：够毛线球"
+    outline = find("#sb-brief").input_value()
+    assert outline.startswith("片名：够毛线球")
+
+    # 拆镜头时模型一直不回话：停得下来，大纲还在，可以再拆
+    page.route(base + "/api/storyboards", lambda route: held.append(route))
+    find("#sb-split").click()
+    find("#panel-storyboard").get_by_role("button", name="停下来").click()
+    held.pop().abort()
+    find("#sb-split:enabled").wait_for()
+    assert "已停下" in find("#sb-status").inner_text() and find("#sb-brief").input_value() == outline
     assert not errors, errors
 
 
 def main():
+    parser = argparse.ArgumentParser(description="浏览器回归")
+    parser.add_argument("--python", help="起平台用哪个 Python，默认是 .venv 里的")
+    args = parser.parse_args()
+    installed = ROOT / ".venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+    python = args.python or (str(installed) if installed.exists() else sys.executable)
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     base = f"http://127.0.0.1:{port}"
-    python = ROOT / ".venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
-    with tempfile.TemporaryDirectory() as data:
-        proc = subprocess.Popen(
-            [str(python) if python.exists() else sys.executable, "-B", "-c", SERVER, data, str(port)],
-            cwd=ROOT,
-        )
+    model = FakeModel()
+    with tempfile.TemporaryDirectory() as data, tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as with_model:
+        proc = subprocess.Popen([python, "-B", "-c", SERVER, data, str(port)], cwd=ROOT)
+        studio = Studio(ROOT, python, with_model, model.url)
         try:
             for _ in range(100):
                 if proc.poll() is not None:
@@ -159,13 +193,18 @@ def main():
             else:
                 raise RuntimeError("演示服务启动超时")
             with sync_playwright() as pw:
-                browser = pw.chromium.launch()
-                page = browser.new_page(locale="zh-CN", reduced_motion="reduce")
-                page.set_default_timeout(7000)
-                exercise(page, base)
+                try:
+                    browser = pw.chromium.launch()
+                except Error:  # 没装 Playwright 自带的 Chromium，就用电脑里的 Chrome
+                    browser = pw.chromium.launch(channel="chrome")
+                for act in (lambda page: exercise(page, base), lambda page: exercise_outline(page, f"http://127.0.0.1:{studio.port}", model)):
+                    page = browser.new_page(locale="zh-CN", reduced_motion="reduce")
+                    page.set_default_timeout(7000)
+                    act(page)
                 browser.close()
             print("浏览器回归通过")
         finally:
+            studio.kill()
             proc.terminate()
             proc.wait(timeout=8)
 

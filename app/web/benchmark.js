@@ -12,6 +12,12 @@ function money(value) {
   return value === 0 ? "免费" : `${value.toFixed(2)} 元`;
 }
 
+// 按积分收的写积分，按元收的写元，两样不折算。what 是 each（出一段）或 per_usable（换来一段能用的）
+function cost(row, what) {
+  const credits = row[`credits_${what}`];
+  return credits ? `${Math.round(credits)} 积分` : money(row[`yuan_${what}`]);
+}
+
 // 比基准好几张、差几张。后面跟一句像不像运气，免得把三比零当成定论
 function versus(row) {
   if (!row) return el("td", { className: "none", text: "—" });
@@ -36,8 +42,8 @@ function sceneColumns(scene, names) {
     ["型号", (row) => el("td", { title: row.label, text: row.label.split("（")[0] })],
     ["能直接用", (row) => el("td", {}, el("strong", { text: `${row.usable}/${row.samples}` }))],
     ...checked.map((key) => [names[key] || DIMENSION_NAMES[key] || key, (row) => passedCell(row.dimensions[key])]),
-    [`每${unit}`, (row) => el("td", { text: money(row.yuan_each) })],
-    [`一${unit}能用的`, (row) => el("td", { text: money(row.yuan_per_usable) })],
+    [`每${unit}`, (row) => el("td", { text: cost(row, "each") })],
+    [`一${unit}能用的`, (row) => el("td", { text: cost(row, "per_usable") })],
     ["裁判盲比", against(scene.judge)],
     ["人盲评", against(scene.people)],
   ];

@@ -30,7 +30,7 @@ import cv2
 import numpy as np
 
 from app.evaluation.alignment import ANALYSIS_SIDE, ZOOM_LIMITS, ReferenceMatcher
-from app.evaluation.media import Clip, MediaReadError, resize_to_side, to_gray
+from app.evaluation.media import Clip, open_video, resize_to_side, to_gray
 
 CUT_CORRELATION = 0.75
 THUMBNAIL_SIDE = 32
@@ -121,10 +121,8 @@ def find_cut_frames(path: Path, fps: float, total_frames: int) -> list[tuple[int
 
 def _frames_at(path: Path, indexes: list[int]):
     """按顺序给出文件里第 indexes 帧。一帧一帧往外给，不把整段视频放进内存。"""
-    capture = cv2.VideoCapture(str(path))
+    capture = open_video(path)
     try:
-        if not capture.isOpened():
-            raise MediaReadError(f"视频打不开：{path}")
         wanted, current = iter(indexes), 0
         target = next(wanted, None)
         while target is not None and capture.grab():  # grab 只往前走一帧，不解码

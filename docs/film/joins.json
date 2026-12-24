@@ -1,0 +1,1384 @@
+{
+ "videos": [
+  {
+   "name": "1b05aa54",
+   "尺寸": "640×672",
+   "帧率": 24.0,
+   "frames": 124,
+   "sound": "aac (LC) 32000 Hz stereo",
+   "keyframes": 1,
+   "labelled": true
+  },
+  {
+   "name": "2cb696e2",
+   "尺寸": "864×480",
+   "帧率": 24.0,
+   "frames": 124,
+   "sound": "aac (LC) 32000 Hz stereo",
+   "keyframes": 1,
+   "labelled": true
+  },
+  {
+   "name": "785b9ea6",
+   "尺寸": "616×662",
+   "帧率": 30.0,
+   "frames": 60,
+   "sound": null,
+   "keyframes": 1,
+   "labelled": true
+  },
+  {
+   "name": "91f98463",
+   "尺寸": "842×486",
+   "帧率": 30.0,
+   "frames": 90,
+   "sound": null,
+   "keyframes": 1,
+   "labelled": true
+  },
+  {
+   "name": "9eff3cd0",
+   "尺寸": "842×486",
+   "帧率": 30.0,
+   "frames": 90,
+   "sound": null,
+   "keyframes": 1,
+   "labelled": true
+  },
+  {
+   "name": "ec3794cd",
+   "尺寸": "854×480",
+   "帧率": 30.0,
+   "frames": 60,
+   "sound": null,
+   "keyframes": 1,
+   "labelled": true
+  },
+  {
+   "name": "ef4201a3",
+   "尺寸": "620×660",
+   "帧率": 30.0,
+   "frames": 90,
+   "sound": null,
+   "keyframes": 1,
+   "labelled": true
+  }
+ ],
+ "joins": [
+  {
+   "before": "1b05aa54",
+   "after": "1b05aa54",
+   "differs": [],
+   "should_have_sound": true,
+   "asked": [],
+   "new": {
+    "frames": 248,
+    "same": 248,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 248,
+    "same": 0,
+    "psnr": 45.0,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "1b05aa54",
+   "after": "2cb696e2",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 864×480，要 640×672），124 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 124,
+    "same": 124,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 248,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "1b05aa54",
+   "after": "785b9ea6",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 616×662，要 640×672；帧率 30，要 24），60 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 124,
+    "same": 124,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 172,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "1b05aa54",
+   "after": "91f98463",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 842×486，要 640×672；帧率 30，要 24），90 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 124,
+    "same": 124,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 196,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "1b05aa54",
+   "after": "9eff3cd0",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 842×486，要 640×672；帧率 30，要 24），90 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 124,
+    "same": 124,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 196,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "1b05aa54",
+   "after": "ec3794cd",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 854×480，要 640×672；帧率 30，要 24），60 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 124,
+    "same": 124,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 172,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "1b05aa54",
+   "after": "ef4201a3",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 620×660，要 640×672；帧率 30，要 24），90 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 124,
+    "same": 124,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 196,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "2cb696e2",
+   "after": "1b05aa54",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 640×672，要 864×480），124 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 124,
+    "same": 124,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 248,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "2cb696e2",
+   "after": "2cb696e2",
+   "differs": [],
+   "should_have_sound": true,
+   "asked": [],
+   "new": {
+    "frames": 248,
+    "same": 248,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 248,
+    "same": 0,
+    "psnr": 45.9,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "2cb696e2",
+   "after": "785b9ea6",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 616×662，要 864×480；帧率 30，要 24），60 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 124,
+    "same": 124,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 172,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "2cb696e2",
+   "after": "91f98463",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 842×486，要 864×480；帧率 30，要 24），90 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 124,
+    "same": 124,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 196,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "2cb696e2",
+   "after": "9eff3cd0",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 842×486，要 864×480；帧率 30，要 24），90 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 124,
+    "same": 124,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 196,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "2cb696e2",
+   "after": "ec3794cd",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 854×480，要 864×480；帧率 30，要 24），60 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 124,
+    "same": 124,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 172,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "2cb696e2",
+   "after": "ef4201a3",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 620×660，要 864×480；帧率 30，要 24），90 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 124,
+    "same": 124,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 196,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "785b9ea6",
+   "after": "1b05aa54",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 640×672，要 616×662；帧率 24，要 30），124 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 60,
+    "same": 60,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 215,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "785b9ea6",
+   "after": "2cb696e2",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 864×480，要 616×662；帧率 24，要 30），124 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 60,
+    "same": 60,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 215,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "785b9ea6",
+   "after": "785b9ea6",
+   "differs": [],
+   "should_have_sound": false,
+   "asked": [],
+   "new": {
+    "frames": 120,
+    "same": 120,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 120,
+    "same": 0,
+    "psnr": 42.8,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "785b9ea6",
+   "after": "91f98463",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": false,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 842×486，要 616×662），90 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 60,
+    "same": 60,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 150,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "785b9ea6",
+   "after": "9eff3cd0",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": false,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 842×486，要 616×662），90 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 60,
+    "same": 60,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 150,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "785b9ea6",
+   "after": "ec3794cd",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": false,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 854×480，要 616×662），60 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 60,
+    "same": 60,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 120,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "785b9ea6",
+   "after": "ef4201a3",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": false,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 620×660，要 616×662），90 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 60,
+    "same": 60,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 150,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "91f98463",
+   "after": "1b05aa54",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 640×672，要 842×486；帧率 24，要 30），124 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 90,
+    "same": 90,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 245,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "91f98463",
+   "after": "2cb696e2",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 864×480，要 842×486；帧率 24，要 30），124 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 90,
+    "same": 90,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 245,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "91f98463",
+   "after": "785b9ea6",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": false,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 616×662，要 842×486），60 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 90,
+    "same": 90,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 150,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "91f98463",
+   "after": "91f98463",
+   "differs": [],
+   "should_have_sound": false,
+   "asked": [],
+   "new": {
+    "frames": 180,
+    "same": 180,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 180,
+    "same": 0,
+    "psnr": 48.1,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "91f98463",
+   "after": "9eff3cd0",
+   "differs": [],
+   "should_have_sound": false,
+   "asked": [],
+   "new": {
+    "frames": 180,
+    "same": 180,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 180,
+    "same": 0,
+    "psnr": 47.8,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "91f98463",
+   "after": "ec3794cd",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": false,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 854×480，要 842×486），60 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 90,
+    "same": 90,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 150,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "91f98463",
+   "after": "ef4201a3",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": false,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 620×660，要 842×486），90 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 90,
+    "same": 90,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 180,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "9eff3cd0",
+   "after": "1b05aa54",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 640×672，要 842×486；帧率 24，要 30），124 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 90,
+    "same": 90,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 245,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "9eff3cd0",
+   "after": "2cb696e2",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 864×480，要 842×486；帧率 24，要 30），124 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 90,
+    "same": 90,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 245,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "9eff3cd0",
+   "after": "785b9ea6",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": false,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 616×662，要 842×486），60 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 90,
+    "same": 90,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 150,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "9eff3cd0",
+   "after": "91f98463",
+   "differs": [],
+   "should_have_sound": false,
+   "asked": [],
+   "new": {
+    "frames": 180,
+    "same": 180,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 180,
+    "same": 0,
+    "psnr": 47.6,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "9eff3cd0",
+   "after": "9eff3cd0",
+   "differs": [],
+   "should_have_sound": false,
+   "asked": [],
+   "new": {
+    "frames": 180,
+    "same": 180,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 180,
+    "same": 0,
+    "psnr": 46.7,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "9eff3cd0",
+   "after": "ec3794cd",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": false,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 854×480，要 842×486），60 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 90,
+    "same": 90,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 150,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "9eff3cd0",
+   "after": "ef4201a3",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": false,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 620×660，要 842×486），90 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 90,
+    "same": 90,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 180,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "ec3794cd",
+   "after": "1b05aa54",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 640×672，要 854×480；帧率 24，要 30），124 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 60,
+    "same": 60,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 215,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "ec3794cd",
+   "after": "2cb696e2",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 864×480，要 854×480；帧率 24，要 30），124 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 60,
+    "same": 60,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 215,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "ec3794cd",
+   "after": "785b9ea6",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": false,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 616×662，要 854×480），60 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 60,
+    "same": 60,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 120,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "ec3794cd",
+   "after": "91f98463",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": false,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 842×486，要 854×480），90 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 60,
+    "same": 60,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 150,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "ec3794cd",
+   "after": "9eff3cd0",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": false,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 842×486，要 854×480），90 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 60,
+    "same": 60,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 150,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "ec3794cd",
+   "after": "ec3794cd",
+   "differs": [],
+   "should_have_sound": false,
+   "asked": [],
+   "new": {
+    "frames": 120,
+    "same": 120,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 120,
+    "same": 0,
+    "psnr": 47.7,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "ec3794cd",
+   "after": "ef4201a3",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": false,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 620×660，要 854×480），90 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 60,
+    "same": 60,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 150,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "ef4201a3",
+   "after": "1b05aa54",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 640×672，要 620×660；帧率 24，要 30），124 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 90,
+    "same": 90,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 245,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "ef4201a3",
+   "after": "2cb696e2",
+   "differs": [
+    "尺寸",
+    "帧率"
+   ],
+   "should_have_sound": true,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 864×480，要 620×660；帧率 24，要 30），124 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 90,
+    "same": 90,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 245,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "ef4201a3",
+   "after": "785b9ea6",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": false,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 616×662，要 620×660），60 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 90,
+    "same": 90,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 150,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "ef4201a3",
+   "after": "91f98463",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": false,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 842×486，要 620×660），90 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 90,
+    "same": 90,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 180,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "ef4201a3",
+   "after": "9eff3cd0",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": false,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 842×486，要 620×660），90 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 90,
+    "same": 90,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 180,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "ef4201a3",
+   "after": "ec3794cd",
+   "differs": [
+    "尺寸"
+   ],
+   "should_have_sound": false,
+   "asked": [
+    "第 2 段：规格不一样（尺寸 854×480，要 620×660），60 帧全都要重新编码"
+   ],
+   "agreed": {
+    "frames": 90,
+    "same": 90,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 150,
+    "label_kept": false,
+    "has_sound": false
+   }
+  },
+  {
+   "before": "ef4201a3",
+   "after": "ef4201a3",
+   "differs": [],
+   "should_have_sound": false,
+   "asked": [],
+   "new": {
+    "frames": 180,
+    "same": 180,
+    "psnr": null,
+    "label_kept": true,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 180,
+    "same": 0,
+    "psnr": 39.2,
+    "label_kept": false,
+    "has_sound": false
+   }
+  }
+ ],
+ "sound": [
+  {
+   "clip": "1b05aa54",
+   "way": "新的",
+   "picture_seconds": 31.0,
+   "sound_seconds": 30.976,
+   "off_ms": [
+    0.0,
+    -14.7,
+    2.7,
+    -12.0,
+    5.3,
+    -9.3
+   ],
+   "alike": [
+    1.0,
+    0.999,
+    0.999,
+    0.999,
+    0.999,
+    0.999
+   ]
+  },
+  {
+   "clip": "1b05aa54",
+   "way": "ffmpeg 自带的拼接",
+   "picture_seconds": 31.0,
+   "sound_seconds": 31.296,
+   "off_ms": [
+    32.0,
+    81.3,
+    130.7,
+    180.0,
+    229.3,
+    278.7
+   ],
+   "alike": [
+    1.0,
+    0.999,
+    0.999,
+    0.999,
+    0.999,
+    0.999
+   ]
+  },
+  {
+   "clip": "2cb696e2",
+   "way": "新的",
+   "picture_seconds": 31.0,
+   "sound_seconds": 30.976,
+   "off_ms": [
+    0.0,
+    -14.7,
+    2.7,
+    -12.0,
+    5.3,
+    -9.3
+   ],
+   "alike": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "clip": "2cb696e2",
+   "way": "ffmpeg 自带的拼接",
+   "picture_seconds": 31.0,
+   "sound_seconds": 31.296,
+   "off_ms": [
+    32.0,
+    81.3,
+    130.7,
+    180.0,
+    229.3,
+    278.7
+   ],
+   "alike": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ ],
+ "recuts": [
+  {
+   "film": "91f98463＋2cb696e2＋9eff3cd0",
+   "cuts": [
+    90,
+    245
+   ],
+   "replaced": 1,
+   "by": "9eff3cd0",
+   "asked": [],
+   "should_have_sound": true,
+   "new": {
+    "frames": 245,
+    "same": 245,
+    "psnr": null,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 245,
+    "same": 0,
+    "psnr": 43.5,
+    "has_sound": false
+   }
+  },
+  {
+   "film": "91f98463＋2cb696e2＋9eff3cd0",
+   "cuts": [
+    90,
+    245
+   ],
+   "replaced": 1,
+   "by": "2cb696e2",
+   "asked": [
+    "规格不一样（尺寸 864×480，要 842×486；帧率 24，要 30），124 帧全都要重新编码"
+   ],
+   "should_have_sound": true,
+   "new": {
+    "frames": 245,
+    "same": 245,
+    "psnr": null,
+    "has_sound": true
+   },
+   "old": {
+    "frames": 245,
+    "same": 0,
+    "psnr": null,
+    "has_sound": false
+   }
+  },
+  {
+   "film": "ef4201a3",
+   "cuts": [
+    24
+   ],
+   "replaced": 2,
+   "by": "ef4201a3",
+   "asked": [],
+   "should_have_sound": false,
+   "new": {
+    "frames": 24,
+    "same": 24,
+    "psnr": null,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 24,
+    "same": 0,
+    "psnr": 31.3,
+    "has_sound": false
+   }
+  },
+  {
+   "film": "ef4201a3",
+   "cuts": [
+    24
+   ],
+   "replaced": 1,
+   "by": "ef4201a3",
+   "asked": [
+    "要从片子中间接起，那一帧不是关键帧（能单独解开的整帧），66 帧全都要重新编码"
+   ],
+   "should_have_sound": false,
+   "new": {
+    "frames": 66,
+    "same": 0,
+    "psnr": 48.4,
+    "has_sound": false
+   },
+   "old": {
+    "frames": 66,
+    "same": 0,
+    "psnr": 33.7,
+    "has_sound": false
+   }
+  }
+ ]
+}

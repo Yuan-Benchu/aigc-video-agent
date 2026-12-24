@@ -124,16 +124,18 @@ def scoreboard(samples: Iterable[dict]) -> list[dict]:
             for key, ok in sample["dimensions"].items():
                 checked[key] += 1
                 passed[key] += ok
-        spent = sum(sample["yuan"] for sample in members)
+        unit = "credits" if any("credits" in sample for sample in members) else "yuan"  # LibTV 的按积分收。积分不折成元，各写各的
+        spent = sum(sample[unit] for sample in members)
         delivered = sum(sample["status"] == "succeeded" for sample in members)  # 失败的不收钱，算单价时不能拿来摊薄
         rows.append({
             "scene": scene, "capability": capability, "model": model,
             "samples": len(members), "usable": len(good), "failed": sum(sample["status"] != "succeeded" for sample in members),
             "usable_rate": round(len(good) / len(members), 3), "usable_range": [round(low, 3), round(high, 3)],
             "dimensions": {key: {"checked": checked[key], "passed": passed[key]} for key in checked},
-            "yuan_each": round(spent / delivered, 3) if delivered else None,  # 一张都没出来，就不知道多少钱，不是免费
+            "yuan_each": None, "yuan_per_usable": None,
+            f"{unit}_each": round(spent / delivered, 3) if delivered else None,  # 一张都没出来，就不知道多少钱，不是免费
             # 一张能用的图平均要花多少钱：便宜但十张只有一张能用的，未必真便宜
-            "yuan_per_usable": round(spent / len(good), 3) if good else None,
+            f"{unit}_per_usable": round(spent / len(good), 3) if good else None,
             "seconds_each": round(sum(sample["seconds"] or 0 for sample in members) / len(members), 1),
         })
-    return sorted(rows, key=lambda row: (row["scene"], row["capability"], -row["usable_rate"], row["yuan_each"] or 0.0))
+    return sorted(rows, key=lambda row: (row["scene"], row["capability"], -row["usable_rate"], row["yuan_each"] or row.get("credits_each") or 0.0, row["model"]))  # 都一样就按名字排：几条线程抢着存，先后不能当真

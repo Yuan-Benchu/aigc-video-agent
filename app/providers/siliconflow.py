@@ -22,6 +22,7 @@ from app.providers.base import (
     RemoteState,
     SubmitOutcome,
     SubmitUncertainError,
+    refuse_long_prompt,
 )
 from app.providers.http_support import (
     ASYNC_CALL_TIMEOUT_SECONDS,
@@ -42,6 +43,7 @@ H3_RESOLUTIONS = ("480p", "768p")
 H3_DURATIONS_SECONDS = (5, 10, 15)
 H3_RATIOS = ("16:9", "9:16", "1:1", "4:3", "3:4", "21:9")
 H3_YUAN_PER_SECOND = 0.5
+H3_PROMPT_LIMIT = 7_000  # MiniMax 官方写的上限。硅基流动的文档没写，照官方的来
 FIRST_FRAME_ROLE = "first_frame"
 HTTP_GATEWAY_TIMEOUT = 504
 
@@ -87,6 +89,7 @@ class MiniMaxH3VideoProvider:
     cost_note = "每秒 0.50 元。官方价格页只写了这一个价，480p 是不是同价没核实"
     yuan_per_second = {resolution: H3_YUAN_PER_SECOND for resolution in H3_RESOLUTIONS}
     yuan_per_image = 0.0
+    prompt_limit = H3_PROMPT_LIMIT
 
     def __init__(self, api_key: str, transport: httpx.AsyncBaseTransport | None = None) -> None:
         self._api_key = api_key
@@ -103,6 +106,7 @@ class MiniMaxH3VideoProvider:
         )
 
     async def submit(self, request: GenerationRequest) -> SubmitOutcome:
+        refuse_long_prompt(request.prompt, self.prompt_limit)
         body = {
             "model": H3_MODEL,
             "prompt": request.prompt,

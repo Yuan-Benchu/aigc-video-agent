@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import re
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -12,10 +14,12 @@ from fastapi.testclient import TestClient
 from app.benchmark import people, routes, score
 from app.benchmark.pairs import make_pairs, result_of, tally
 from app.benchmark.store import BenchmarkStore
+from app.intent import choose
 from app.intent.choose import choose_model
 from app.intent.scenes import SCENES, scene_of
 from app.intent.scoring import cost_usd
 from app.main import create_app
+from app.providers import catalog
 from app.storyboard.script import check_script
 from scripts import run_benchmark as run
 from scripts.evaluate_intent import relay
@@ -257,6 +261,21 @@ def test_naming_a_model_beats_the_scene_and_an_untested_scene_falls_back():
     assert pick(weak, board=board)["id"] != "bailian-qwen-image-2"
 
 
+def test_a_new_model_is_picked_up_without_touching_the_choosing_code(tmp_path, monkeypatch):
+    """选型号的代码里一个型号编号都不许出现：新接一个，在登记型号的地方给它排个位置就行。"""
+    source = Path(choose.__file__).read_text(encoding="utf-8")
+    ids = [listing.provider.name for listing in catalog.build_model_listings(settings_for(tmp_path))]
+    # 「fake」也是个平常的英文词，变量名里会有，所以只认带引号的；别的编号都带横线，出现在注释里也算写死
+    written = [name for name in ids if re.search(rf"[\"']{name}[\"']", source) or ("-" in name and name in source)]
+    assert len(ids) > 10 and written == []
+
+    models = [model("siliconflow-kolors", 0.0), model("just-connected", 0.1)]
+    assert choose_model("image", "t2i", models, [])["id"] == "siliconflow-kolors"  # 没排进来的，排在后面
+    monkeypatch.setitem(catalog.DEFAULT_ORDER, "t2i", ("just-connected", *catalog.DEFAULT_ORDER["t2i"]))
+    chosen = choose_model("image", "t2i", models, [])
+    assert chosen["id"] == "just-connected" and chosen["basis"] == "default"
+
+
 # ---- 盲评 ----
 
 def test_pairs_hide_the_model_and_keep_their_sides():
@@ -344,7 +363,7 @@ def test_two_votes_at_once_are_both_kept(tmp_path):
 # ---- 分镜脚本 ----
 
 def shot(index: int, scene: str, size: str) -> dict:
-    return {"index": index, "scene": scene, "shot_size": size}
+    return {"index": index, "scene": scene, "motion": "", "shot_size": size}
 
 
 def test_script_check_finds_twins_and_unchanged_framing():

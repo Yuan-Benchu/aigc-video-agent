@@ -16,11 +16,13 @@ from app.benchmark.store import DOCS, load_prompts, load_scoreboard
 from app.evaluation.summary import DIMENSION_LABELS
 from app.intent.catalog import FILM_IDS
 from app.intent.scenes import BY_ID as SCENE_BY_ID
+from scripts.run_video_benchmark import LONG_ENOUGH
 
 NAMES = {
     "siliconflow-kolors": "Kolors", "siliconflow-z-image-turbo": "Z-Image-Turbo", "bailian-qwen-image-2": "千问 qwen-image-2.0",
     "bailian-wan27-image": "万相 wan2.7-image", "openai-gpt-image-2-low": "GPT Image 2 低档", "openai-gpt-image-2-medium": "GPT Image 2 中档",
-    "bailian-wan3-video": "万相 wan3.0", "siliconflow-minimax-h3": "MiniMax H3",
+    "bailian-wan3-video": "万相 3.0", "bailian-happywan": "HappyWan", "siliconflow-minimax-h3": "MiniMax H3",
+    "libtv-kling-4-5": "可灵 4.5 Preview", "libtv-wan-3": "万相 3.0", "libtv-happywan": "HappyWan", "libtv-minimax-h3": "MiniMax H3",
 }
 CHECKS = ("text", "defects", "adherence", "input", "stability", "quality")  # 表里按这个先后列，叫法和页面用同一套
 
@@ -42,7 +44,8 @@ INTRO = """# 按业务场景评测生图型号
 5. **两两盲比。** 每个型号和基准型号（测之前平台在这个场景会选的那个）比同一道题，不告诉裁判是谁出的，左右各换一次，两次都选同一张才算赢。
    GSB ＝（更好 − 更差）÷ 总数，0 是打平。后面的「像不像运气」是符号检验：假设两边一样好，靠运气也能赢到这么悬殊的概率，小于 0.05 才像真有差别。
 """
-VIDEO_INTRO = """出视频单独考。每道题先用 GPT Image 2 低档画一张首帧，几个型号都从这张首帧开始动，各出一段 {seconds} 秒，拿到的画面、动作和 seed 都一样，比的只是谁动得好。题目在 [video_prompts.json](video_prompts.json)。
+VIDEO_INTRO = """出视频单独考。每道题先用 GPT Image 2 低档画一张首帧，几个型号都从这张首帧开始动，各出一段 {seconds} 秒，要做的动作也一样，比的是谁动得好。接口收 seed 的用同一个。
+题目在 [video_prompts.json](video_prompts.json)，每道题另有一份写足细节的长提示词，在 [video_prompts](video_prompts) 文件夹里。{prompts}
 看图模型看的是从视频里均匀抽的 6 帧，照检查单答三遍，每一帧上的字各抄一遍；本机另外量前后稳不稳、第一帧像不像给它的图、字对不对。
 能直接用 ＝ 五项都过：字从头到尾都对、没画坏、检查单四条至少对上三条、和首帧对得上、前后稳定。
 """
@@ -91,7 +94,8 @@ def scene_section(board: dict, prompts: dict, scene_id: str, models, video: bool
     rows = [row for row in board["rows"] if row["scene"] == scene_id and (row["capability"] == "i2v") == video]
     duels = {row["model"]: row for row in board["judge"] if row["scene"] == scene_id and (row.get("capability") == "i2v") == video}
     checks = [key for key in CHECKS if any(key in row["dimensions"] for row in rows)]
-    head = ["型号", "能直接用", "95% 把握范围", *(DIMENSION_LABELS[key] for key in checks), f"每{unit}（元）", f"一{unit}能用的（元）", f"每{unit}等（秒）", "和基准盲比", "像不像运气"]
+    paid_in, name, digits = ("credits", "积分", 0) if any("credits_each" in row for row in rows) else ("yuan", "元", 2)  # LibTV 的型号按积分收
+    head = ["型号", "能直接用", "95% 把握范围", *(DIMENSION_LABELS[key] for key in checks), f"每{unit}（{name}）", f"一{unit}能用的（{name}）", f"每{unit}等（秒）", "和基准盲比", "像不像运气"]
     lines = [f"### {scene.label}{'（考的是它的分镜图）' if scene_id in FILM_SCENES and not video else ''}", "", f"最在意：{scene.cares}。", "", "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for row in rows:
         duel = duels.get(row["model"])
@@ -100,11 +104,12 @@ def scene_section(board: dict, prompts: dict, scene_id: str, models, video: bool
         for key in checks:
             counted = row["dimensions"].get(key)
             cells.append(f"{counted['passed']}/{counted['checked']}" if counted else "—")
-        cells += ["—" if row["yuan_each"] is None else f"{row['yuan_each']:.2f}", "—" if row["yuan_per_usable"] is None else f"{row['yuan_per_usable']:.2f}", f"{row['seconds_each']:.0f}"]
+        cells += ["—" if price is None else f"{price:.{digits}f}" for price in (row[f"{paid_in}_each"], row[f"{paid_in}_per_usable"])]
+        cells.append(f"{row['seconds_each']:.0f}")
         if duel:
             cells += [f"{duel['gsb']:+.2f}（{duel['good']} 好 {duel['same']} 平 {duel['bad']} 差）", "—" if duel["luck"] is None else f"p = {duel['luck']}"]
-        else:
-            cells += ["基准", "—"]
+        else:  # 没比过的不一定是基准：有的型号一段都没出成，没东西拿来比
+            cells += ["基准" if board["baselines"].get(scene_id) == row["model"] else "—", "—"]
         lines.append("| " + " | ".join(cells) + " |")
     order = "、".join(NAMES.get(model, model) for model in models)
     questions = "\n".join(f"{number}. {item['topic']}（{item['level']}）：[案例]({item['source_url']})" for number, item in enumerate(prompts["scenes"][scene_id], start=1))
@@ -113,8 +118,16 @@ def scene_section(board: dict, prompts: dict, scene_id: str, models, video: bool
     return "\n".join(lines)
 
 
+def prompts_sent(video: dict) -> str:
+    """哪几个型号交的是长提示词，哪几个只收得下短的。"""
+    long = [NAMES[model] for model, count in video["characters"].items() if count >= LONG_ENOUGH]
+    short = [f"{NAMES[model]} 收不下那么长，交的是其中自成一份的前半部分（最长 {count:,} 字）" for model, count in video["characters"].items() if count < LONG_ENOUGH]
+    parts = [f"{'、'.join(long)} 交的是全文。" if long else "", f"{'；'.join(short)}。" if short else ""]
+    return "".join(parts)
+
+
 def worked_example(board: dict) -> str:
-    row = max(board["rows"], key=lambda item: (item["usable_rate"], -(item["yuan_each"] or 0.0)))
+    row = max((row for row in board["rows"] if row["capability"] != "i2v"), key=lambda item: (item["usable_rate"], -(item["yuan_each"] or 0.0)))
     start = START_MIDDLE + START_SPREAD  # 举的是起点最高的那一个：公开资料里它的分最高
     rate = estimate(start, row["usable"], row["samples"])
     return (
@@ -136,7 +149,7 @@ def main() -> None:
     if video := board.get("video"):
         bank = load_prompts(DOCS / "video_prompts.json")
         parts[2 + len(prompts["scenes"]):2 + len(prompts["scenes"])] = [
-            f"## 视频型号的成绩（{video['updated']}，题目 {video['version']}）\n", VIDEO_INTRO.format(seconds=video["seconds"]),
+            f"## 视频型号的成绩（{video['updated']}，题目 {video['version']}）\n", VIDEO_INTRO.format(seconds=video["seconds"], prompts=prompts_sent(video)),
             *(scene_section(board, bank, scene_id, video["models"], video=True) for scene_id in bank["scenes"]),
             f"这一轮出视频按价目表约 {video['yuan']:.2f} 元，首帧约 {video['frames_yuan']:.2f} 元，裁判约 {video['judge_usd']:.2f} 美元。\n",
         ]

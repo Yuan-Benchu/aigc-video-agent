@@ -11,7 +11,7 @@
     {"metric": "shared_region.sharpness_retention_min", "label": "清晰度保持（只比前后都看得到的那一块，最差一帧）", "keep": "at_least", "line": 0.5},
     {"metric": "temporal.warp_error_mean", "label": "扭曲误差（平均）", "keep": "at_most", "line": 0.05},
     {"metric": "temporal.abrupt_count", "label": "突变帧数", "keep": "at_most", "line": 0},
-    {"metric": "temporal.cut_count", "label": "切镜头次数（只要一个镜头的片子不该有）", "keep": "at_most", "line": 0},
+    {"metric": "temporal.cut_count", "label": "切镜头次数（只要一个镜头的片子不该有）", "keep": "at_most", "line": 0, "only_when": "one_shot"},
     {"metric": "temporal.brightness_jump_max", "label": "最大亮度跳变", "keep": "at_most", "line": 0.05},
     {"metric": "shared_region.color_similarity_min", "label": "颜色保持（只比前后都看得到的那一块，最差一帧）", "keep": "at_least", "line": 0.5},
     {"metric": "consistency.first_frame_ssim", "label": "首帧和输入图的相似度", "keep": "at_least", "line": 0.5},

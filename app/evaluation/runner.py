@@ -25,6 +25,7 @@ def evaluate_media(
     input_image_path: Path | None = None,
     expected_texts: list[str] | None = None,
     rigid_subject: bool = False,
+    one_shot: bool = True,
     read_text: bool = True,
     ocr_engine: OcrEngine | None = None,
     model_judge: ModelJudge | None = None,
@@ -34,6 +35,7 @@ def evaluate_media(
     input_image_path：图生图/图生视频时给模型的那张图，有它才能查「首帧像不像」。
     expected_texts：画面里应该出现的字。不给的话，有输入图就自动读输入图里的字来查。
     rigid_subject：主体是不是硬物（商品、招牌）。是的话才检查「形状保持」那条线。
+    one_shot：片子是不是本来就该一个镜头到底。一次出完的多镜头片子不是，就不拿「切镜头次数」判它不过。
     model_judge：看图模型裁判（照没照提示词做、有没有画坏），要花钱，所以由调用的人决定给不给。
     """
     clip = read_clip(media_path)
@@ -61,7 +63,7 @@ def evaluate_media(
     if model_judge is not None:
         metrics.update(model_judge(clip))
 
-    checks = apply_rules(metrics, rules if rules is not None else load_rules(), rigid_subject=rigid_subject)
+    checks = apply_rules(metrics, rules if rules is not None else load_rules(), rigid_subject=rigid_subject, one_shot=one_shot)
     return {
         "file": media_path.name,
         "kind": "video" if clip.is_video else "image",

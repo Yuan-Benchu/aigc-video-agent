@@ -1,19 +1,24 @@
-"""按业务场景考视频型号：同一张首帧、同一句动作，几个型号各出一段，照检查单打分，再两两盲比。
+"""按业务场景考视频型号：同一张首帧、同一个动作，几个型号各出一段，照检查单打分，再两两盲比。
 
-    python scripts/run_video_benchmark.py frames                 每道题出一张首帧，几个型号共用（GPT Image 2 低档，一张约 0.04 元）
+    python scripts/run_video_benchmark.py frames                  每道题出一张首帧，几个型号共用（GPT Image 2 低档，一张约 0.04 元）
         加 --redo <题号>：这张首帧不好，重出一张。从旧首帧出的视频跟着作废，下次 generate 会重出
-    python scripts/run_video_benchmark.py generate --budget 25   出视频（调收费接口；先算总价，超过 --budget 元就不开始）
-    python scripts/run_video_benchmark.py review                 每段视频：本机量画面和字，看图模型照检查单看三遍，取多数（收费）
+    python scripts/run_video_benchmark.py generate --budget 34    出视频（调收费接口；先算总价，超过 --budget 元就不开始）
+    python scripts/run_video_benchmark.py review                  每段视频：本机量画面和字，看图模型照检查单看三遍，取多数（收费）
         重跑只重量本机那几项，看图模型看过的不再问。尺子改过以后跑一遍，不用重出视频
-    python scripts/run_video_benchmark.py compare                每个型号和基准两两盲比，左右各换一次（收费）
-    python scripts/run_video_benchmark.py publish                把成绩并进 docs/benchmark，只换视频的那几行（不调接口）
+    python scripts/run_video_benchmark.py compare                 每个型号和基准两两盲比，左右各换一次（收费）
+    python scripts/run_video_benchmark.py publish                 把成绩并进 docs/benchmark，只换视频的那几行（不调接口）
 
 办法和考生图型号的 run_benchmark.py 一样：题目先冻结，第一次成功返回的就是成绩，不挑片，失败的也算一条，记成不可用。
 视频多出来的几条规矩：
 - 考的是出视频这一步，所以几个型号从同一张首帧开始动。首帧上的字写错了，几家都跟着错，出视频之前先把首帧看一遍。
+- 交给型号的，是 docs/benchmark/video_prompts/<题号>.txt 那份长提示词。它分两部分：第一部分自己就是一份完整的提示词，
+  画面、动作、时间、不许出现的都写齐了；后面是补充细则，把看得见的东西再往下写一层。
+  收得下全文的交全文；收不下的（H3 最多 7,000 字）交完整的第一部分，不从中间截断；连第一部分都收不下的，交题库里短的那句。
+  出之前会写明每家交的是哪一种。清晰度都是 480P 那一档。裁判看的都是短的那句，检查单也是照它出的。
 - 字要从头到尾都对：本机抽 16 帧认字，那几条线都要过；看图模型抽 6 帧，每一帧抄下来的都要对。
-- 它自己没生成出来、被审核拦下的，就是它的成绩。余额不足、限流、断网不是它的错：先记成失败，重跑 generate 时再交一次。
-  提交到一半断了、不知道对方收没收到的，不自动再交，怕收两次钱。去对方后台看过确实没有，再把 data/benchmark/samples.json 里它的 status 改成 failed，重跑就会补
+- 它自己没生成出来、被审核拦下的，就是它的成绩。余额不够、限流、断网不是它的错：先记成失败，重跑 generate 时再交一次。
+  提交到一半断了、不知道对方收没收到的，不自动再交，怕收两次钱。
+  去对方后台看过确实没有，再把 data/benchmark/samples.json 里它的 status 改成 failed，重跑就会补
 视频原样留在平台里，这里只读画面，不改文件。样本和 run_benchmark.py 存在同一个文件里，两个脚本别同时跑。
 """
 
@@ -53,10 +58,13 @@ from scripts.run_benchmark import (
 )
 
 PROMPTS_PATH = DOCS / "video_prompts.json"
-MODELS = {"bailian-wan3-video": "480P", "siliconflow-minimax-h3": "480p"}  # 型号：考哪一档清晰度。两家都取最便宜的一档
-# 基准＝测之前平台在这个场景会推荐的那个型号。12-23 用 choose_model 算的：不给场景成绩，画风 realistic，需求 product 和 text，选出来是万相。
-# 靠的是本机的成绩表：「前后稳定」这一项，万相评过 5 条过了 3 条，H3 才评过 2 条，不够数。
-# 换一台没评过的机器会选 H3：两家的优缺点对这句话一样，只能看图生视频盲测榜，H3 第 7，万相第 16
+LONG_PROMPTS = DOCS / "video_prompts"
+LONG_ENOUGH = 10_000  # 长提示词至少写这么多字
+DETAILS_FROM = "——以下是补充细则——"  # 这一行前面是完整的第一部分
+MODELS = {"bailian-wan3-video": "480P", "bailian-happywan": "480P", "siliconflow-minimax-h3": "480p"}  # 型号：考哪一档清晰度。都取最便宜的一档，大小写照各家的写法
+# 基准＝测之前平台在这个场景会推荐的那个型号。12-25 用 choose_model 算的：不给场景成绩，画风 realistic，需求 product 和 text，选出来是万相 wan3.0。
+# 靠的是本机的成绩表：「前后稳定」这一项，万相评过 5 条过了 3 条，别的都不够数。
+# 换一台没评过的机器会选 H3：几家的优缺点对这句话差不多，只能看图生视频盲测榜，H3 第 7，万相第 16
 BASELINES = {"ecommerce_ad": "bailian-wan3-video"}
 PAINTER = "openai-gpt-image-2-low"  # 首帧用它画：考生图那一轮，12 张全能直接用，也最便宜
 ROOM = "出图以后四边会裁掉一点，字和商品都离边缘远一些。"  # 它最窄只出 2:3，左右各裁掉一点才是 9:16
@@ -93,13 +101,30 @@ COMPARE_SCHEMA = {
 # ---- 题和首帧 ----
 
 def load_bank() -> dict:
-    """题库里「首帧怎么画」和「怎么动」是两段话。交给视频型号的是后一段，记成 prompt，和生图的题一个样子，现成的代码才接得上。"""
+    """题库里「首帧怎么画」和「怎么动」是两段话。考的是后一段，记成 prompt，和生图的题一个样子，现成的代码才接得上。"""
     bank = load_prompts(PROMPTS_PATH)
     return {**bank, "scenes": {scene: [{**item, "prompt": item["motion"]} for item in items] for scene, items in bank["scenes"].items()}}
 
 
 def questions(bank: dict) -> list[tuple[str, dict]]:
     return [(scene, item) for scene, items in bank["scenes"].items() for item in items]
+
+
+def long_prompt(item: dict) -> str:
+    """这道题写好的长提示词，没写是空的。"""
+    path = LONG_PROMPTS / f"{item['id']}.txt"
+    return path.read_text(encoding="utf-8").strip() if path.is_file() else ""
+
+
+def prompt_for(item: dict, limit: int) -> str:
+    """真的交给型号的那段话。limit 是它最多收多少字，0 是没说有上限。"""
+    written_out = long_prompt(item)
+    whole_ones = (written_out, written_out.split(DETAILS_FROM)[0].strip(), item["prompt"])  # 从长到短，每一份自己都是完整的
+    return next(text for text in whole_ones if text and (not limit or len(text) <= limit))
+
+
+def digest(text: str) -> str:
+    return hashlib.sha1(text.encode()).hexdigest()[:12]
 
 
 def request_number(kind: str, *parts) -> str:
@@ -113,7 +138,7 @@ def finished(client: httpx.Client, data: dict, files: dict | None = None) -> dic
     if response.is_error:  # 多半是密钥没填。平台会说清原因，原样给人看
         sys.exit(f"平台没收下：{response.text}")
     task = response.json()["task"]
-    if task["status"] == "timeout":  # 上次等太久先放下了。对方后来也许做完了，拿任务号再问一次，不收费
+    if task["status"] in ("timeout", "submit_unknown"):  # 上次等太久先放下了，或者断在半路。再问一次、再去找一遍，都不收费
         task = client.post(f"/api/tasks/{task['id']}/requery").json()["task"]
     while task["status"] not in DONE:
         time.sleep(POLL_SECONDS)
@@ -122,7 +147,7 @@ def finished(client: httpx.Client, data: dict, files: dict | None = None) -> dic
 
 
 def cut_to(image: np.ndarray, aspect: str) -> np.ndarray:
-    """照题目要的画幅裁，只裁多出来的那两边。给了首帧，两家出的视频都跟着首帧的画幅走，所以要在这里裁准。"""
+    """照题目要的画幅裁，只裁多出来的那两边。给了首帧，几家出的视频都跟着首帧的画幅走，所以要在这里裁准。"""
     across, down = (int(part) for part in aspect.split(":"))
     height, width = image.shape[:2]
     kept_width, kept_height = min(width, round(height * across / down)), min(height, round(width * down / across))
@@ -156,7 +181,10 @@ def draw_frames(settings, port: int, redo: str = "") -> None:
         print(f"要出 {len(todo)} 张首帧，按价目表约 {len(todo) * listing['yuan_per_image']:.2f} 元")
 
         def one(item: dict) -> None:
-            attempt = kept.get(item["id"], {}).get("attempt", 0) + 1  # 出过一次再来，就是要一张新的：换个编号，平台才会真的重出
+            before = kept.get(item["id"], {"attempt": 0, "status": ""})
+            # 出过一次再来，就是要一张新的：换个编号，平台才会真的重出。上次没等到回音的还用原来的编号，不收两次钱
+            waiting = before["status"] in ("timeout", "submit_unknown") and before["prompt"] == item["first_frame"] and item["id"] != redo
+            attempt = before["attempt"] + (0 if waiting else 1)
             params = json.dumps(fit_params(listing, "t2i", 0, item["aspect"]))
             task = finished(client, {
                 "model": PAINTER, "capability": "t2i", "prompt": item["first_frame"] + ROOM, "params": params,
@@ -178,7 +206,8 @@ def draw_frames(settings, port: int, redo: str = "") -> None:
     ready, read, sheet = ready_frames(settings, bank), build_rapidocr_engine(), []
     for item in items:
         if item["id"] not in ready:
-            print(f"{item['id']} 还没有首帧，再跑一次 frames")
+            lost = read_json(path).get(item["id"], {}).get("status") in ("timeout", "submit_unknown")
+            print(f"{item['id']} " + (f"交出去了没等到回音，可能已经收过钱。要再出一张就加 --redo {item['id']}" if lost else "还没有首帧，再跑一次 frames"))
             continue
         frame = cut_to(read_image(file_path(settings, ready[item["id"]])), item["aspect"])
         lines = [box.text for box in read(frame)]
@@ -193,12 +222,14 @@ def draw_frames(settings, port: int, redo: str = "") -> None:
 # ---- 出视频 ----
 
 def current_samples(settings, store: BenchmarkStore, bank: dict) -> dict[str, dict]:
-    """只留照现在的题、现在的首帧、现在的清晰度和时长出的视频。"""
+    """只留照现在的题、现在的提示词、现在的首帧、现在的清晰度和时长出的视频。"""
     ready = ready_frames(settings, bank)
+    sent = {item["id"]: {digest(text) for text in (item["prompt"], long_prompt(item), long_prompt(item).split(DETAILS_FROM)[0].strip()) if text} for _, item in questions(bank)}
     return {
         key: sample for key, sample in still_asked(store.samples(), bank).items()
         if sample["capability"] == "i2v" and sample["frame"] == ready.get(sample["prompt_id"], {}).get("file")
         and (sample["resolution"], sample["duration"]) == (MODELS.get(sample["model"]), bank["seconds"])
+        and sample["sent"] in sent[sample["prompt_id"]]
     }
 
 
@@ -208,45 +239,55 @@ def next_attempt(sample: dict | None) -> int:
         return 1
     if sample["status"] == "failed" and sample["error_kind"] not in ITS_OWN_FAULT:
         return sample["attempt"] + 1
-    # 超时的还用原来的编号，平台只会再问一次对方，不会重新生成。「提交结果不明」的不碰：也许已经收了钱
-    return sample["attempt"] if sample["status"] == "timeout" else 0
+    # 超时的、提交结果不明的，还用原来的编号：平台只会再去问一次、找一遍，不会重新生成，也就不会收两次钱
+    return sample["attempt"] if sample["status"] in ("timeout", "submit_unknown") else 0
 
 
 def generate(settings, port: int, budget: float) -> None:
+    """budget 是最多花多少元。"""
     store, bank = BenchmarkStore(settings.data_dir / "benchmark"), load_bank()
     ready, have = ready_frames(settings, bank), current_samples(settings, store, bank)
     if lacking := [item["id"] for _, item in questions(bank) if item["id"] not in ready]:
         sys.exit(f"这几道题还没有首帧，先跑 frames：{'、'.join(lacking)}")
     with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=120) as client:
         listing = {model["id"]: model for model in client.get("/api/meta").json()["models"]}
+        if waiting := [listing[model]["label"] for model in MODELS if not listing[model]["available"]]:
+            sys.exit(f"这几个型号现在用不了，先在 .env 里填好密钥：{'、'.join(waiting)}")
         todo = []
         for scene, item in questions(bank):
             for model, resolution in MODELS.items():
                 if attempt := next_attempt(have.get(sample_id(item["id"], model))):
                     params = {**fit_params(listing[model], "i2v", bank["seconds"], item["aspect"]), "resolution": resolution}
-                    yuan = listing[model]["yuan_per_second"][resolution] * params["duration"]
-                    todo.append({"scene": scene, "item": item, "model": model, "attempt": attempt, "params": params, "yuan": yuan})
+                    todo.append({
+                        "scene": scene, "item": item, "model": model, "attempt": attempt, "params": params,
+                        "prompt": prompt_for(item, listing[model]["prompt_limit"]),
+                        "yuan": listing[model]["yuan_per_second"][resolution] * params["duration"],
+                    })
         lanes = [[job for job in todo if job["model"] == model] for model in MODELS]
-        total = sum(job["yuan"] for job in todo)
+        total = round(sum(job["yuan"] for job in todo), 2)
         print(f"要出 {len(todo)} 段，按价目表一共约 {total:.2f} 元")
-        for model, jobs in zip(MODELS, lanes):  # 两家是两个账户，余额要分开看
+        for model, jobs in zip(MODELS, lanes):  # 几家是不同的账户，余额要分开看
             print(f"  {model}：{len(jobs)} 段，{sum(job['yuan'] for job in jobs):.2f} 元")
+            for part, picked in (("完整的第一部分", lambda job: job["prompt"] != job["item"]["prompt"]), ("题库里短的那句", lambda job: job["prompt"] == job["item"]["prompt"])):
+                if shorter := [job["item"]["id"] for job in jobs if long_prompt(job["item"]) not in ("", job["prompt"]) and picked(job)]:
+                    print(f"    它最多收 {listing[model]['prompt_limit']:,} 字，全文交不了，这几道交{part}：{'、'.join(shorter)}")
         if total > budget:
             sys.exit(f"超过了 {budget} 元的上限，没有开始")
 
         def one(job: dict) -> dict:
             item, model, frame = job["item"], job["model"], ready[job["item"]["id"]]
-            # 存成高质量的 jpg 再传：png 要大三四倍，H3 还没真收过这么大的图
+            # 存成高质量的 jpg 再传：png 要大三四倍，传得慢
             first = cv2.imencode(".jpg", cut_to(read_image(file_path(settings, frame)), item["aspect"]), [cv2.IMWRITE_JPEG_QUALITY, 95])[1].tobytes()
             params = json.dumps(job["params"])
             task = finished(client, {
-                "model": model, "capability": "i2v", "prompt": item["prompt"], "seed": str(SEED), "scene": job["scene"], "params": params,
-                "request_id": request_number("video", bank["version"], item["prompt"], model, SEED, params, frame["file"], job["attempt"]),
+                "model": model, "capability": "i2v", "prompt": job["prompt"], "seed": str(SEED), "scene": job["scene"], "params": params,
+                "request_id": request_number("video", bank["version"], job["prompt"], model, SEED, params, frame["file"], job["attempt"]),
             }, files={"image": ("first.jpg", first, "image/jpeg")})
             ok = task["status"] == "succeeded"
             return {
                 "id": sample_id(item["id"], model), "scene": job["scene"], "capability": "i2v", "prompt_id": item["id"], "model": model,
-                "seed": SEED, "prompt": item["prompt"], "frame": frame["file"], "resolution": job["params"]["resolution"], "duration": bank["seconds"],
+                "seed": SEED, "prompt": item["prompt"], "sent": digest(job["prompt"]), "characters": len(job["prompt"]),
+                "frame": frame["file"], "resolution": job["params"]["resolution"], "duration": bank["seconds"],
                 "attempt": job["attempt"], "task_id": task["id"], "status": task["status"], "error": task["error_message"] or "", "error_kind": task["error_kind"],
                 "file": Path(task["result_url"]).name if ok else "", "seconds": task["elapsed_seconds"], "yuan": job["yuan"] if ok else 0.0,
                 "dimensions": {}, "usable": False,
@@ -458,7 +499,7 @@ def publish(settings) -> None:
     usages = [votes["usage"] for seen in reviews.values() for votes in seen["rounds"]] + [r["usage"] for duel in duels for r in duel["rounds"]]
     details = []
     for key, sample in sorted(samples.items()):
-        row = {name: sample[name] for name in ("scene", "capability", "prompt_id", "model", "status", "usable", "dimensions", "seconds", "yuan")}
+        row = {name: sample[name] for name in ("scene", "capability", "prompt_id", "model", "status", "usable", "dimensions", "seconds", "yuan", "characters")}
         if seen := reviews.get(key):
             row |= {
                 "broken_votes": [votes["broken"] for votes in seen["rounds"]],
@@ -477,6 +518,8 @@ def publish(settings) -> None:
     board["video"] = {
         "version": bank["version"], "updated": date.today().isoformat(), "seed": SEED, "seconds": bank["seconds"], "models": MODELS, "judge_model": JUDGE,
         "checked": len(checked.keys() & samples.keys()), "yuan": round(sum(sample["yuan"] for sample in samples.values()), 2),
+        # 每个型号交上去的提示词有多长。收不下全文的，比的时候要把这个差别算上
+        "characters": {model: max(sample["characters"] for sample in samples.values() if sample["model"] == model) for model in MODELS},
         "frames_yuan": round(sum(frame["yuan"] for frame in ready_frames(settings, bank).values()), 2),
         "judge_usd": round(sum(cost_usd(JUDGE, usage) or 0 for usage in usages), 2),
     }

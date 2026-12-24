@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import copy
 import re
 import time
 
@@ -27,6 +28,13 @@ class GeminiClient:
             timeout=httpx.Timeout(60, connect=10),
             transport=transport,
         )
+        self._timeout = self._http.timeout
+
+    def with_options(self, *, timeout: float, max_retries: int) -> GeminiClient:
+        """同一条连接，换一种等法，用法和另两家一样。它本来就只请求一次，max_retries 用不上。"""
+        other = copy.copy(self)
+        other._timeout = httpx.Timeout(timeout)
+        return other
 
     def close(self) -> None:
         self._http.close()
@@ -43,7 +51,7 @@ class GeminiClient:
         }
         started = time.perf_counter()
         try:
-            response = self._http.post(f"models/{model}:generateContent", json=body)
+            response = self._http.post(f"models/{model}:generateContent", json=body, timeout=self._timeout)
         except httpx.TimeoutException as error:
             raise IntentError("Gemini 接口超时。") from error
         except httpx.TransportError as error:
@@ -92,10 +100,10 @@ class GeminiClient:
 
 def classify_with_gemini(
     text: str, *, client: GeminiClient, model: str = DEFAULT_MODEL, few_shot: bool = True,
-    history: list[dict] | None = None, attachments: int = 0,
+    history: list[dict] | None = None, attachments: int = 0, corrected: str = "",
 ) -> dict:
     answer, extra = client.generate(
-        model, system_prompt(few_shot), user_message(text, history or [], attachments), OUTPUT_SCHEMA,
+        model, system_prompt(few_shot), user_message(text, history or [], attachments, corrected), OUTPUT_SCHEMA,
     )
     if answer is None:
         return refused_result("Gemini", extra)

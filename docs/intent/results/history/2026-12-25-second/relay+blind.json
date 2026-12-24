@@ -1,0 +1,98 @@
+{
+  "method": "relay",
+  "method_label": "两级接力",
+  "model": "claude-haiku-5-5 ＋ gpt-6-luna → claude-opus-5-5",
+  "paper": "blind",
+  "asked_now": 100,
+  "errors": 0,
+  "cases": 100,
+  "correct": 99,
+  "accuracy": 0.99,
+  "accuracy_range": [
+    0.946,
+    0.998
+  ],
+  "per_intent": {
+    "ad_video": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 0.909
+    },
+    "short_drama": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "film": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "poster_image": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "image": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "video_clip": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "recut": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "evaluate": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "clarify": {
+      "cases": 10,
+      "recall": 0.9,
+      "precision": 1.0
+    },
+    "out_of_scope": {
+      "cases": 10,
+      "recall": 1.0,
+      "precision": 1.0
+    }
+  },
+  "confusions": [
+    {
+      "expected": "clarify",
+      "predicted": "ad_video",
+      "count": 1
+    }
+  ],
+  "wrongly_refused": 0.0,
+  "wrongly_asked": 0.0,
+  "reference": {
+    "cases": 0,
+    "accuracy": null
+  },
+  "wrong_ids": [
+    "b-ask-7"
+  ],
+  "spend": {
+    "calls": 205,
+    "tokens": {
+      "input_tokens": 10163,
+      "output_tokens": 45915,
+      "cache_read_input_tokens": 1303795,
+      "cache_creation_input_tokens": 0
+    },
+    "usd_total": 0.0788,
+    "usd_per_call": 0.00079,
+    "usd_per_call_cold": 0.00396,
+    "seconds_median": 1.98,
+    "seconds_p90": 3.82
+  },
+  "asked_senior": 5
+}

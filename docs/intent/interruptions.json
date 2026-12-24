@@ -1,0 +1,1274 @@
+{
+ "before": [
+  {
+   "case": "判断途中刷新页面",
+   "left": {
+    "sentences": 0,
+    "plans": 0,
+    "outline": false
+   },
+   "to_get_it_back": "重说 1 句",
+   "asked": {
+    "judge": 2,
+    "write": 1
+   },
+   "asked_if_nothing_broke": {
+    "judge": 1,
+    "write": 1
+   }
+  },
+  {
+   "case": "写大纲途中刷新页面",
+   "left": {
+    "sentences": 0,
+    "plans": 0,
+    "outline": false
+   },
+   "to_get_it_back": "重说 1 句",
+   "asked": {
+    "judge": 2,
+    "write": 2
+   },
+   "asked_if_nothing_broke": {
+    "judge": 1,
+    "write": 1
+   }
+  },
+  {
+   "case": "写大纲途中页面和平台断了线，再连上",
+   "left": {
+    "sentences": 1,
+    "plans": 1,
+    "outline": false
+   },
+   "to_get_it_back": "重说 1 句",
+   "asked": {
+    "judge": 2,
+    "write": 2
+   },
+   "asked_if_nothing_broke": {
+    "judge": 1,
+    "write": 1
+   }
+  },
+  {
+   "case": "写大纲途中平台连不上大模型，网好了再来",
+   "left": {
+    "sentences": 1,
+    "plans": 1,
+    "outline": false
+   },
+   "to_get_it_back": "重说 1 句",
+   "asked": {
+    "judge": 2,
+    "write": 2
+   },
+   "asked_if_nothing_broke": {
+    "judge": 1,
+    "write": 1
+   }
+  },
+  {
+   "case": "写大纲途中平台被杀掉，再起来",
+   "left": {
+    "sentences": 0,
+    "plans": 0,
+    "outline": false
+   },
+   "to_get_it_back": "重说 1 句",
+   "asked": {
+    "judge": 2,
+    "write": 2
+   },
+   "asked_if_nothing_broke": {
+    "judge": 1,
+    "write": 1
+   }
+  },
+  {
+   "case": "第二个标签页打开同一个对话",
+   "left": {
+    "sentences": 0,
+    "plans": 0,
+    "outline": false
+   },
+   "to_get_it_back": "重说 1 句",
+   "asked": {
+    "judge": 2,
+    "write": 2
+   },
+   "asked_if_nothing_broke": {
+    "judge": 1,
+    "write": 1
+   }
+  },
+  {
+   "case": "连点两次「发送」",
+   "left": {
+    "sentences": 0,
+    "plans": 0,
+    "outline": false
+   },
+   "to_get_it_back": "重说 1 句",
+   "asked": {
+    "judge": 2,
+    "write": 1
+   },
+   "asked_if_nothing_broke": {
+    "judge": 1,
+    "write": 1
+   }
+  },
+  {
+   "case": "发出去了，回音丢在半路，再点一次",
+   "left": {
+    "sentences": 1,
+    "plans": 0,
+    "outline": false
+   },
+   "to_get_it_back": "照原样再点一次",
+   "asked": {
+    "judge": 2,
+    "write": 1
+   },
+   "asked_if_nothing_broke": {
+    "judge": 1,
+    "write": 1
+   }
+  },
+  {
+   "case": "聊了三轮再刷新",
+   "left": {
+    "sentences": 0,
+    "plans": 0,
+    "outline": false
+   },
+   "to_get_it_back": "重说 3 句",
+   "asked": {
+    "judge": 6,
+    "write": 6
+   },
+   "asked_if_nothing_broke": {
+    "judge": 3,
+    "write": 3
+   }
+  }
+ ],
+ "now": [
+  {
+   "case": "判断途中刷新页面",
+   "left": {
+    "sentences": 1,
+    "plans": 0,
+    "outline": false
+   },
+   "to_get_it_back": "等着就行",
+   "asked": {
+    "judge": 1,
+    "write": 1
+   },
+   "asked_if_nothing_broke": {
+    "judge": 1,
+    "write": 1
+   }
+  },
+  {
+   "case": "写大纲途中刷新页面",
+   "left": {
+    "sentences": 1,
+    "plans": 1,
+    "outline": false
+   },
+   "to_get_it_back": "等着就行",
+   "asked": {
+    "judge": 1,
+    "write": 1
+   },
+   "asked_if_nothing_broke": {
+    "judge": 1,
+    "write": 1
+   }
+  },
+  {
+   "case": "写大纲途中页面和平台断了线，再连上",
+   "left": {
+    "sentences": 1,
+    "plans": 1,
+    "outline": false
+   },
+   "to_get_it_back": "等着就行",
+   "asked": {
+    "judge": 1,
+    "write": 1
+   },
+   "asked_if_nothing_broke": {
+    "judge": 1,
+    "write": 1
+   }
+  },
+  {
+   "case": "写大纲途中平台连不上大模型，网好了再来",
+   "left": {
+    "sentences": 1,
+    "plans": 1,
+    "outline": false
+   },
+   "to_get_it_back": "点一下「再写一次」",
+   "asked": {
+    "judge": 1,
+    "write": 2
+   },
+   "asked_if_nothing_broke": {
+    "judge": 1,
+    "write": 1
+   }
+  },
+  {
+   "case": "写大纲途中平台被杀掉，再起来",
+   "left": {
+    "sentences": 1,
+    "plans": 1,
+    "outline": false
+   },
+   "to_get_it_back": "点一下「接着写」",
+   "asked": {
+    "judge": 1,
+    "write": 2
+   },
+   "asked_if_nothing_broke": {
+    "judge": 1,
+    "write": 1
+   }
+  },
+  {
+   "case": "第二个标签页打开同一个对话",
+   "left": {
+    "sentences": 1,
+    "plans": 1,
+    "outline": true
+   },
+   "to_get_it_back": "等着就行",
+   "asked": {
+    "judge": 1,
+    "write": 1
+   },
+   "asked_if_nothing_broke": {
+    "judge": 1,
+    "write": 1
+   }
+  },
+  {
+   "case": "连点两次「发送」",
+   "left": {
+    "sentences": 1,
+    "plans": 1,
+    "outline": true
+   },
+   "to_get_it_back": "等着就行",
+   "asked": {
+    "judge": 1,
+    "write": 1
+   },
+   "asked_if_nothing_broke": {
+    "judge": 1,
+    "write": 1
+   }
+  },
+  {
+   "case": "发出去了，回音丢在半路，再点一次",
+   "left": {
+    "sentences": 0,
+    "plans": 0,
+    "outline": false
+   },
+   "to_get_it_back": "照原样再点一次",
+   "asked": {
+    "judge": 1,
+    "write": 1
+   },
+   "asked_if_nothing_broke": {
+    "judge": 1,
+    "write": 1
+   }
+  },
+  {
+   "case": "聊了三轮再刷新",
+   "left": {
+    "sentences": 3,
+    "plans": 3,
+    "outline": true
+   },
+   "to_get_it_back": "等着就行",
+   "asked": {
+    "judge": 3,
+    "write": 3
+   },
+   "asked_if_nothing_broke": {
+    "judge": 3,
+    "write": 3
+   }
+  }
+ ],
+ "waiting": [
+  {
+   "seconds": [
+    1.39,
+    6.83
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.026,
+     0.132
+    ]
+   },
+   "asking": {
+    "requests": 9,
+    "late": [
+     0.561,
+     0.751
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.84,
+    8.11
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.015,
+     0.057
+    ]
+   },
+   "asking": {
+    "requests": 10,
+    "late": [
+     0.155,
+     0.121
+    ]
+   }
+  },
+  {
+   "seconds": [
+    3.36,
+    8.67
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.061,
+     0.013
+    ]
+   },
+   "asking": {
+    "requests": 12,
+    "late": [
+     0.66,
+     0.045
+    ]
+   }
+  },
+  {
+   "seconds": [
+    3.84,
+    8.79
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.133,
+     0.169
+    ]
+   },
+   "asking": {
+    "requests": 13,
+    "late": [
+     0.167,
+     0.403
+    ]
+   }
+  },
+  {
+   "seconds": [
+    3.28,
+    9.27
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.127,
+     0.072
+    ]
+   },
+   "asking": {
+    "requests": 13,
+    "late": [
+     0.757,
+     0.548
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.42,
+    9.49
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.016,
+     0.101
+    ]
+   },
+   "asking": {
+    "requests": 11,
+    "late": [
+     0.571,
+     0.128
+    ]
+   }
+  },
+  {
+   "seconds": [
+    2.4,
+    9.65
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.007,
+     0.137
+    ]
+   },
+   "asking": {
+    "requests": 13,
+    "late": [
+     0.588,
+     1.013
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.77,
+    10.06
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.043,
+     0.156
+    ]
+   },
+   "asking": {
+    "requests": 12,
+    "late": [
+     0.233,
+     0.249
+    ]
+   }
+  },
+  {
+   "seconds": [
+    3.21,
+    3.25
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.161,
+     0.112
+    ]
+   },
+   "asking": {
+    "requests": 7,
+    "late": [
+     0.8,
+     0.549
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.68,
+    5.9
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.091,
+     0.154
+    ]
+   },
+   "asking": {
+    "requests": 8,
+    "late": [
+     0.294,
+     0.386
+    ]
+   }
+  },
+  {
+   "seconds": [
+    2.42,
+    4.42
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.167,
+     0.097
+    ]
+   },
+   "asking": {
+    "requests": 7,
+    "late": [
+     0.608,
+     0.184
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.71,
+    6.26
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.077,
+     0.138
+    ]
+   },
+   "asking": {
+    "requests": 8,
+    "late": [
+     0.297,
+     0.043
+    ]
+   }
+  },
+  {
+   "seconds": [
+    2.77,
+    6.32
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.042,
+     0.171
+    ]
+   },
+   "asking": {
+    "requests": 10,
+    "late": [
+     0.261,
+     0.955
+    ]
+   }
+  },
+  {
+   "seconds": [
+    3.74,
+    5.78
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.01,
+     0.159
+    ]
+   },
+   "asking": {
+    "requests": 10,
+    "late": [
+     0.248,
+     0.496
+    ]
+   }
+  },
+  {
+   "seconds": [
+    4.11,
+    6.12
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.139,
+     0.163
+    ]
+   },
+   "asking": {
+    "requests": 11,
+    "late": [
+     0.917,
+     0.827
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.56,
+    6.04
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.071,
+     0.14
+    ]
+   },
+   "asking": {
+    "requests": 8,
+    "late": [
+     0.441,
+     0.448
+    ]
+   }
+  },
+  {
+   "seconds": [
+    2.96,
+    6.76
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.14,
+     0.142
+    ]
+   },
+   "asking": {
+    "requests": 10,
+    "late": [
+     0.081,
+     0.384
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.52,
+    6.61
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.077,
+     0.162
+    ]
+   },
+   "asking": {
+    "requests": 9,
+    "late": [
+     0.474,
+     0.914
+    ]
+   }
+  },
+  {
+   "seconds": [
+    2.8,
+    5.64
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.069,
+     0.015
+    ]
+   },
+   "asking": {
+    "requests": 9,
+    "late": [
+     0.209,
+     0.624
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.68,
+    5.42
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.046,
+     0.042
+    ]
+   },
+   "asking": {
+    "requests": 8,
+    "late": [
+     0.295,
+     0.899
+    ]
+   }
+  },
+  {
+   "seconds": [
+    2.74,
+    7.74
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.024,
+     0.045
+    ]
+   },
+   "asking": {
+    "requests": 11,
+    "late": [
+     0.206,
+     0.513
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.5,
+    6.16
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.119,
+     0.135
+    ]
+   },
+   "asking": {
+    "requests": 8,
+    "late": [
+     0.485,
+     0.396
+    ]
+   }
+  },
+  {
+   "seconds": [
+    6.51,
+    7.9
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.075,
+     0.185
+    ]
+   },
+   "asking": {
+    "requests": 15,
+    "late": [
+     0.478,
+     0.598
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.74,
+    5.28
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.031,
+     0.095
+    ]
+   },
+   "asking": {
+    "requests": 8,
+    "late": [
+     0.196,
+     0.948
+    ]
+   }
+  },
+  {
+   "seconds": [
+    2.78,
+    5.94
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.013,
+     0.089
+    ]
+   },
+   "asking": {
+    "requests": 9,
+    "late": [
+     0.228,
+     0.334
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.48,
+    10.09
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.099,
+     0.013
+    ]
+   },
+   "asking": {
+    "requests": 12,
+    "late": [
+     0.507,
+     0.517
+    ]
+   }
+  },
+  {
+   "seconds": [
+    2.2,
+    5.72
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.195,
+     0.012
+    ]
+   },
+   "asking": {
+    "requests": 8,
+    "late": [
+     0.812,
+     0.071
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.46,
+    6.83
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.013,
+     0.037
+    ]
+   },
+   "asking": {
+    "requests": 9,
+    "late": [
+     0.461,
+     0.662
+    ]
+   }
+  },
+  {
+   "seconds": [
+    2.72,
+    6.43
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.02,
+     0.057
+    ]
+   },
+   "asking": {
+    "requests": 10,
+    "late": [
+     0.29,
+     0.958
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.57,
+    6.23
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.17,
+     0.165
+    ]
+   },
+   "asking": {
+    "requests": 8,
+    "late": [
+     0.431,
+     0.204
+    ]
+   }
+  },
+  {
+   "seconds": [
+    2.49,
+    6.0
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.156,
+     0.116
+    ]
+   },
+   "asking": {
+    "requests": 9,
+    "late": [
+     0.519,
+     0.618
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.48,
+    7.38
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.066,
+     0.02
+    ]
+   },
+   "asking": {
+    "requests": 9,
+    "late": [
+     0.456,
+     0.11
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.6,
+    5.66
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.192,
+     0.078
+    ]
+   },
+   "asking": {
+    "requests": 8,
+    "late": [
+     0.35,
+     0.778
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.73,
+    4.48
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.093,
+     0.156
+    ]
+   },
+   "asking": {
+    "requests": 7,
+    "late": [
+     0.26,
+     0.793
+    ]
+   }
+  },
+  {
+   "seconds": [
+    2.58,
+    6.67
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.053,
+     0.027
+    ]
+   },
+   "asking": {
+    "requests": 10,
+    "late": [
+     0.433,
+     0.823
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.33,
+    6.33
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.131,
+     0.044
+    ]
+   },
+   "asking": {
+    "requests": 8,
+    "late": [
+     0.656,
+     0.494
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.35,
+    8.23
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.053,
+     0.122
+    ]
+   },
+   "asking": {
+    "requests": 10,
+    "late": [
+     0.657,
+     0.541
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.48,
+    3.85
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.129,
+     0.073
+    ]
+   },
+   "asking": {
+    "requests": 6,
+    "late": [
+     0.52,
+     0.741
+    ]
+   }
+  },
+  {
+   "seconds": [
+    2.8,
+    5.82
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.098,
+     0.174
+    ]
+   },
+   "asking": {
+    "requests": 9,
+    "late": [
+     0.303,
+     0.562
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.58,
+    5.62
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.086,
+     0.084
+    ]
+   },
+   "asking": {
+    "requests": 8,
+    "late": [
+     0.514,
+     0.896
+    ]
+   }
+  },
+  {
+   "seconds": [
+    2.61,
+    3.36
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.054,
+     0.167
+    ]
+   },
+   "asking": {
+    "requests": 6,
+    "late": [
+     0.455,
+     0.102
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.77,
+    5.87
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.121,
+     0.017
+    ]
+   },
+   "asking": {
+    "requests": 8,
+    "late": [
+     0.202,
+     0.404
+    ]
+   }
+  },
+  {
+   "seconds": [
+    3.05,
+    6.28
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.011,
+     0.071
+    ]
+   },
+   "asking": {
+    "requests": 10,
+    "late": [
+     0.961,
+     0.688
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.74,
+    6.74
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.158,
+     0.185
+    ]
+   },
+   "asking": {
+    "requests": 9,
+    "late": [
+     0.252,
+     0.581
+    ]
+   }
+  },
+  {
+   "seconds": [
+    2.92,
+    6.9
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.177,
+     0.016
+    ]
+   },
+   "asking": {
+    "requests": 10,
+    "late": [
+     0.066,
+     0.25
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.34,
+    5.82
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.09,
+     0.011
+    ]
+   },
+   "asking": {
+    "requests": 8,
+    "late": [
+     0.624,
+     0.8
+    ]
+   }
+  },
+  {
+   "seconds": [
+    2.65,
+    6.71
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.194,
+     0.109
+    ]
+   },
+   "asking": {
+    "requests": 10,
+    "late": [
+     0.368,
+     0.698
+    ]
+   }
+  },
+  {
+   "seconds": [
+    1.43,
+    5.44
+   ],
+   "sse": {
+    "requests": 1,
+    "late": [
+     0.121,
+     0.098
+    ]
+   },
+   "asking": {
+    "requests": 7,
+    "late": [
+     0.557,
+     0.146
+    ]
+   }
+  }
+ ]
+}

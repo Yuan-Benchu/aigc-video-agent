@@ -28,6 +28,7 @@ from app.providers.base import (
     ProviderError,
     QueryOutcome,
     SubmitOutcome,
+    refuse_long_prompt,
 )
 from app.providers.http_support import (
     SYNC_IMAGE_TIMEOUT_SECONDS,
@@ -48,6 +49,8 @@ GENERATION_PATH = "/services/aigc/multimodal-generation/generation"
 WAN_SIZES = ("1K", "2K", "1280*720", "720*1280", "1280*960", "960*1280")
 # 千问用「宽*高」写大小（中间是星号）。后四个是文档推荐的横竖比例
 QWEN_SIZES = ("1024*1024", "2048*2048", "2688*1536", "1536*2688", "2368*1728", "1728*2368")
+WAN_PROMPT_LIMIT = 5_000
+QWEN_PROMPT_LIMIT = 1_300  # 文档按 token 算，上限 1300。一个汉字最多算一个 token，按字数拦不会漏
 WAN_FIXED_PARAMETERS = {"n": 1, "watermark": False}
 QWEN_FIXED_PARAMETERS = {"n": 1, "prompt_extend": False, "watermark": False}
 
@@ -60,6 +63,7 @@ class BailianImageSpec:
     yuan_per_image: float
     sizes: tuple[str, ...]
     size_when_editing: bool  # 改图时还发不发 size；不发的话出图大小跟着输入图走
+    prompt_limit: int  # 提示词最多多少字。文档写明超了「自动截断」，所以在这里先拦下
     fixed_parameters: dict = field(default_factory=dict)
 
 
@@ -70,6 +74,7 @@ WAN27_IMAGE = BailianImageSpec(
     yuan_per_image=0.20,
     sizes=WAN_SIZES,
     size_when_editing=True,
+    prompt_limit=WAN_PROMPT_LIMIT,
     fixed_parameters=WAN_FIXED_PARAMETERS,
 )
 WAN27_IMAGE_PRO = BailianImageSpec(
@@ -79,6 +84,7 @@ WAN27_IMAGE_PRO = BailianImageSpec(
     yuan_per_image=0.50,
     sizes=WAN_SIZES,
     size_when_editing=True,
+    prompt_limit=WAN_PROMPT_LIMIT,
     fixed_parameters=WAN_FIXED_PARAMETERS,
 )
 QWEN_IMAGE_2 = BailianImageSpec(
@@ -88,6 +94,7 @@ QWEN_IMAGE_2 = BailianImageSpec(
     yuan_per_image=0.20,
     sizes=QWEN_SIZES,
     size_when_editing=False,
+    prompt_limit=QWEN_PROMPT_LIMIT,
     fixed_parameters=QWEN_FIXED_PARAMETERS,
 )
 QWEN_IMAGE_2_PRO = BailianImageSpec(
@@ -97,6 +104,7 @@ QWEN_IMAGE_2_PRO = BailianImageSpec(
     yuan_per_image=0.50,
     sizes=QWEN_SIZES,
     size_when_editing=False,
+    prompt_limit=QWEN_PROMPT_LIMIT,
     fixed_parameters=QWEN_FIXED_PARAMETERS,
 )
 BAILIAN_IMAGE_SPECS = (WAN27_IMAGE, QWEN_IMAGE_2, WAN27_IMAGE_PRO, QWEN_IMAGE_2_PRO)
@@ -121,6 +129,7 @@ class BailianImageProvider:
         self.label = spec.label
         self.cost_note = f"每张 {spec.yuan_per_image:.2f} 元。生成失败不收费"
         self.yuan_per_image = spec.yuan_per_image
+        self.prompt_limit = spec.prompt_limit
 
     def supports_seed(self, capability: Capability) -> bool:
         return True  # 文档写明：同一个 seed 结果会接近，但不保证一模一样
@@ -132,6 +141,7 @@ class BailianImageProvider:
         return (ParamField("size", "图片大小", sizes, sizes[0]),)
 
     async def submit(self, request: GenerationRequest) -> SubmitOutcome:
+        refuse_long_prompt(request.prompt, self.prompt_limit)
         parameters = {"seed": request.seed, **self._spec.fixed_parameters}
         if "size" in request.params:
             parameters["size"] = request.params["size"]

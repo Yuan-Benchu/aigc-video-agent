@@ -46,5 +46,35 @@
    "defects": true
   },
   "why": "放大看，左手握着剑鞘，鞘身从袖子后面穿过去，前后在一条直线上，没有断开，不算画坏。"
+ },
+ "ad-video-3/siliconflow-minimax-h3/20261223": {
+  "dimensions": {
+   "text": true
+  },
+  "why": "本机把「黄昏」认错了一个字。均匀抽 8 帧放大看，「开灯就是黄昏」「台灯69元」每一帧都一字不差"
+ },
+ "ad-video-3/siliconflow-minimax-h3/20261223#detail": {
+  "dimensions": {
+   "text": true
+  },
+  "why": "本机把「黄昏」认错了一个字。均匀抽 8 帧放大看，「开灯就是黄昏」「台灯69元」每一帧都一字不差"
+ },
+ "ad-video-3/siliconflow-minimax-h3/20261223#line": {
+  "dimensions": {
+   "text": true
+  },
+  "why": "本机把「黄昏」认错了一个字。均匀抽 8 帧放大看，「开灯就是黄昏」「台灯69元」每一帧都一字不差"
+ },
+ "ad-video-5/siliconflow-minimax-h3/20261223": {
+  "dimensions": {
+   "text": true
+  },
+  "why": "本机说「泡岚」的字形变了，是杯子的倒影爬上了罐身左边。均匀抽 8 帧放大看，「泡岚」「每罐4.9元」每一帧都没变。背景结尾一下变暗又变亮是真的，前后稳定那一项不改"
+ },
+ "ad-video-5/siliconflow-minimax-h3/20261223#detail": {
+  "dimensions": {
+   "text": true
+  },
+  "why": "本机说「泡岚」的字形变了，是杯子的倒影爬上了罐身左边。均匀抽 8 帧放大看，「泡岚」「每罐4.9元」每一帧都没变。背景结尾一下变暗又变亮是真的，前后稳定那一项不改"
  }
 }

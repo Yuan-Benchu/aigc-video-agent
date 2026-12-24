@@ -10,17 +10,20 @@
 3. 型号优缺点表（market.py，资料上的说法加公开盲测榜）。拿这句话的画风和需求标签去对每个型号的长处短处。
    「一次能出 30 秒」「多镜头是长处」这类说法，说明不了它做这个场景就好，所以排在最后。
 
-三层都没话说时，才用一张写明「暂定」的默认顺序。每一步凭什么都写进 reason，给用户看。
+三层都没话说时，才用一张写明「暂定」的默认顺序，它和型号登记在一起（providers/catalog.py）。
+这个文件里不写任何型号编号：新接一个型号，只动 providers/ 和优缺点表。每一步凭什么都写进 reason，给用户看。
 """
 
 from __future__ import annotations
 
 from app.benchmark.score import estimate, own_weight, starting_points
 from app.evaluation.summary import DIMENSION_LABELS
-from app.intent.market import rank, why
+from app.intent.market import market_id_of, rank, why
 from app.intent.tags import NEED_BY_ID
+from app.providers.catalog import DEFAULT_ORDER, DEFAULT_ORDER_FOR_TEXT
+from app.providers.fake import FakeProvider
 
-FAKE_MODEL = "fake"
+FAKE_MODEL = FakeProvider.name
 MIN_CHECKED = 3  # 一个型号在这一项上评过的条数少于这个数，就不拿它的成绩说事
 PASS_LINE = 0.5  # 评够了条数、通过的比例还不到一半：排除
 MEASURED_BONUS = 1.0  # 实测过关的型号，在优缺点表的分数上再加这么多：亲眼看过的比资料上写的可信
@@ -31,17 +34,6 @@ VIDEO_CAPABILITIES = ("t2v", "i2v")
 
 # 每一类事最在意成绩表里的哪一项。给人看的叫法在 evaluation/summary.py，几张表用同一套
 KEY_DIMENSION: dict[str, str] = {"poster_image": "text", "image": "adherence", "video_clip": "stability"}
-
-# 几层依据都分不出先后时的默认顺序。这是暂定的：等「同一句提示词、不同型号」的对比表做出来，要按结果重排。
-# GPT Image 2 的三档画质在优缺点表里是同一条、分数一样，这个场景又没测过时，靠这里定用哪一档：海报要写字，用中档；普通图片用最便宜的低档
-DEFAULT_ORDER: dict[tuple[str, str], tuple[str, ...]] = {
-    ("poster_image", "t2i"): ("bailian-qwen-image-2", "siliconflow-qwen-image", "bailian-wan27-image", "siliconflow-kolors", "openai-gpt-image-2-medium"),
-    ("poster_image", "i2i"): ("bailian-wan27-image", "siliconflow-qwen-image-edit", "siliconflow-kolors", "openai-gpt-image-2-medium"),
-    ("image", "t2i"): ("siliconflow-kolors", "siliconflow-z-image-turbo", "bailian-wan27-image", "openai-gpt-image-2-low"),
-    ("image", "i2i"): ("siliconflow-kolors", "siliconflow-qwen-image-edit", "bailian-wan27-image", "openai-gpt-image-2-low"),
-    ("video_clip", "t2v"): ("bailian-wan3-video", "siliconflow-minimax-h3"),
-    ("video_clip", "i2v"): ("bailian-wan3-video", "siliconflow-minimax-h3"),
-}
 
 
 def _capability(model: dict, capability: str) -> dict | None:
@@ -58,6 +50,11 @@ def _record(scoreboard: list[dict], label: str, dimension: str) -> tuple[int, in
     row = next((item for item in scoreboard if item["group"] == label), None)
     numbers = (row or {}).get("dimensions", {}).get(dimension, {})
     return numbers.get("checked", 0), numbers.get("passed", 0)
+
+
+def _not_ready(models: list[dict]) -> str:
+    """接进来了，差的不是密钥，是别的一步（LibTV 的型号要先在页面上连好账号）。不是这样就是空的。"""
+    return next((model["not_ready"] for model in models if model.get("not_ready")), "")
 
 
 def _comparison(rows: list[dict], models: list[dict], picked_id: str) -> list[dict]:
@@ -78,7 +75,7 @@ def _comparison(rows: list[dict], models: list[dict], picked_id: str) -> list[di
         elif any(model["available"] for model in connected):
             status = "能用"
         else:
-            status = "接了，密钥没填"
+            status = f"接了，{_not_ready(connected) or '密钥没填'}"
         table.append({
             "name": row["name"], "vendor": row["vendor"], "status": status,
             "picked": picked_id in row["provider_ids"],
@@ -87,23 +84,44 @@ def _comparison(rows: list[dict], models: list[dict], picked_id: str) -> list[di
     return table
 
 
-def _price(model: dict, capability: str) -> float:
-    """比贵贱用的单价：图按张（改图加上原图另收的钱），视频按秒。没写价钱的排在最后。"""
+def _price(model: dict, capability: str, unit: str = "yuan") -> float:
+    """比贵贱用的单价：图按张（改图加上原图另收的钱），视频按秒。没写价钱的排在最后。
+
+    unit 是 credits 时看它按积分怎么收（LibTV 的型号）。积分和元没法比，要比就各比各的。
+    """
     if capability not in VIDEO_CAPABILITIES:
         price = model.get("yuan_per_image")
         extra = model.get("yuan_per_input_image") or 0.0 if capability == "i2i" else 0.0
         return float("inf") if price is None else price + extra
     # 视频按清晰度分档收费，拿页面默认的那一档比；没有默认的就比最便宜的一档
-    prices = model.get("yuan_per_second") or {}
+    prices = model.get(f"{unit}_per_second") or {}
     fields = _capability(model, capability)["params"]
     default = next((field["default"] for field in fields if field["name"] == "resolution"), None)
     return prices.get(default, min(prices.values(), default=float("inf")))
+
+
+def _dearer(model: dict, picked: dict, capability: str) -> bool:
+    """比选中的贵不贵。元和元比，积分和积分比。一个按积分、一个按元的没法比，不能说它贵。"""
+    return any(_price(picked, capability, unit) < _price(model, capability, unit) < float("inf") for unit in ("yuan", "credits"))
 
 
 def _longest(model: dict, capability: str) -> int:
     """这个型号在平台里一次最多能选几秒。没有时长可选的是 0。"""
     fields = (_capability(model, capability) or {}).get("params", [])
     return max((option for field in fields if field["name"] == "duration" for option in field["options"]), default=0)
+
+
+def _all_longest(models: list[dict], capability: str) -> dict[str, int]:
+    """每个型号一次最多能选几秒。
+
+    同一个型号可能接了两条路（万相有百炼的，也有 LibTV 的）。有一条能用，就不看用不了的那条：
+    不然 LibTV 还没连上，也会照它的 30 秒说万相「时长长是它的强项」。
+    """
+    usable = {market_id_of(model["id"]) for model in models if model["available"]}
+    return {
+        model["id"]: _longest(model, capability) for model in models
+        if model["available"] or market_id_of(model["id"]) not in usable
+    }
 
 
 def _same_tags(one: dict | None, other: dict | None) -> bool:
@@ -122,7 +140,7 @@ def _pick_by_scene(candidates: list[dict], fits: dict[str, float], scores: dict[
     top = max(rates, key=rates.get)
     record = {model_id: (scores[model_id]["usable"], scores[model_id]["samples"]) for model_id in rates}
     close = [model for model in candidates if rates[top] - rates[model["id"]] < CLOSE_ENOUGH or record[model["id"]] == record[top]]
-    picked = min(close, key=lambda model: (_price(model, capability), -rates[model["id"]]))
+    picked = min(close, key=lambda model: (_price(model, capability), _price(model, capability, "credits"), -rates[model["id"]]))
     return picked, rates, {model["id"] for model in close}
 
 
@@ -167,7 +185,7 @@ def choose_model(
     里面写明为什么没选它：平台没接、密钥没填，或者它还没有够数的实测。
     """
     # 禁用是硬约束，不能在按成绩筛选失败后又把这些型号补回来。
-    longest = {model["id"]: _longest(model, capability) for model in models}
+    longest = _all_longest(models, capability)
     rows = rank(capability, style, needs, longest)
     banned = {pid for row in rows if row["id"] in (excluded_models or []) for pid in row["provider_ids"]}
     rows = [row for row in rows if row["id"] not in (excluded_models or [])]
@@ -212,7 +230,7 @@ def choose_model(
     candidates = [model for model in real if model["id"] not in excluded] or real  # 全被排除了也得给一个
     if by_name:
         candidates = by_name
-    order = DEFAULT_ORDER.get((intent_id, capability), ())
+    order = (DEFAULT_ORDER_FOR_TEXT if dimension == "text" else DEFAULT_ORDER).get(capability, ())
 
     def standing(model: dict) -> tuple:
         # 先比总分（对标签的分加实测过关的分）；打平了看谁更对这句话的标签：
@@ -246,8 +264,10 @@ def choose_model(
     else:
         # 点了名但用不了的：说清是没接还是没填密钥，再照常挑
         for wanted_row in wanted:
-            connected = any(model["id"] in wanted_row["provider_ids"] for model in models)
-            parts.append(f"你点名的{wanted_row['name']}{'密钥还没填' if connected else '平台还没接'}，这次换一个。")
+            connected = [model for model in models if model["id"] in wanted_row["provider_ids"]]
+            step = _not_ready(connected)
+            missing = f"要{step}" if step else "密钥还没填" if connected else "平台还没接"
+            parts.append(f"你点名的{wanted_row['name']}{missing}，这次换一个。")
         if not rates:
             parts += [f"{item[2]['label']}的「{dimension_label}」这一项 {item[0]} 条只过了 {item[1]} 条，排除。" for item in ruled_out]
     if by_name:
@@ -285,7 +305,7 @@ def choose_model(
         parts.append(f"估计可用率 {_percent(rates[picked['id']])}（{_shares(score['samples'])}）。")
         level = [
             _short(model["label"]) for model in candidates
-            if model["id"] != picked["id"] and model["id"] in close and _price(model, capability) > _price(picked, capability)
+            if model["id"] != picked["id"] and model["id"] in close and _dearer(model, picked, capability)
         ]
         if level:
             parts.append(f"{'、'.join(level)}也差不多，但更贵。")
@@ -300,7 +320,7 @@ def choose_model(
         # 「时长长」是照平台能选到的秒数说的，不是资料上的说法
         from_docs = [label for label in row["good"] + row["fair"] + row["bad"] if label not in (*row["measured"], NEED_BY_ID["long"].label)]
         if row["measured"]:
-            parts.append(f"{'、'.join(row['measured'])}是本平台自己试出来的，样本很少。")
+            parts.append(f"{'、'.join(row['measured'])}是本平台自己试出来的。")
         if from_docs:
             parts.append(f"{'、'.join(from_docs)}是资料上的说法，不是本平台实测的。")
 
@@ -312,7 +332,7 @@ def choose_model(
         if ours and by_name:
             status = "平台里能用，这次听你点名的"
         elif even:
-            dearer = all(_price(model, capability) > _price(picked, capability) for model in even)
+            dearer = all(_dearer(model, picked, capability) for model in even)
             status = f"平台里能用，成绩差不多，{'这次选了更便宜的' if dearer else '排在它后面'}"
         elif ours:
             status = (
@@ -321,8 +341,8 @@ def choose_model(
             )
         elif any(model["id"] in best["provider_ids"] for model in too_short):
             status = "平台里能用，但一次出不了这么长"
-        elif any(model["id"] in best["provider_ids"] for model in models):
-            status = "接了，密钥没填"
+        elif connected := [model for model in models if model["id"] in best["provider_ids"]]:
+            status = f"接了，{_not_ready(connected) or '密钥没填'}"
         else:
             status = "平台还没接"
         market_best = {"name": best["name"], "status": status, "why": why(best)}
@@ -356,8 +376,7 @@ def choose_model(
             record = f"同一套题 {score['samples']} {unit}里 {score['usable']} {unit}能用"
             mine_score = tested[picked["id"]]
             if model["id"] in close:
-                dearer = _price(model, capability) > _price(picked, capability)
-                skip(model, f"{record}，和它差不多{'，但更贵' if dearer else ''}。")
+                skip(model, f"{record}，和它差不多{'，但更贵' if _dearer(model, picked, capability) else ''}。")
             elif score["usable"] * mine_score["samples"] >= mine_score["usable"] * score["samples"]:
                 skip(model, f"{record}，不比它差，但公开资料上不如它，估计可用率 {_percent(rates[model['id']])}。")
             else:
@@ -384,7 +403,8 @@ def choose_model(
         if not model["available"] and _capability(model, capability) and model["id"] not in (FAKE_MODEL, *banned)
     ]
     for model in no_key:
-        skip(model, "接进平台了，但密钥还没填，用不了。")
+        step = _not_ready([model])
+        skip(model, f"接进平台了，但{f'要{step}' if step else '密钥还没填'}，用不了。")
     why_not = [f"{'、'.join(names)}：{sentence}" for sentence, names in passed_over.items()]
     if market_best and market_best["status"] == "平台还没接":
         why_not.append(f"{market_best['name']}：资料上比它更对口（{market_best['why'].rstrip('。')}），但平台还没接。")

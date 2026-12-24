@@ -1,0 +1,440 @@
+{
+ "model": "siliconflow-minimax-h3",
+ "resolution": "480p",
+ "seconds": 5,
+ "seed": 20261223,
+ "version": "v1",
+ "judge_model": "claude-sonnet-5-5",
+ "arms": {
+  "line": "一句话",
+  "detail": "写细了"
+ },
+ "summary": {
+  "line": {
+   "clips": 6,
+   "usable": 4,
+   "range": [
+    0.3,
+    0.903
+   ],
+   "characters": [
+    79,
+    104
+   ],
+   "passed": {
+    "quality": 6,
+    "stability": 6,
+    "input": 6,
+    "text": 4,
+    "adherence": 5,
+    "defects": 4
+   }
+  },
+  "detail": {
+   "clips": 6,
+   "usable": 5,
+   "range": [
+    0.436,
+    0.97
+   ],
+   "characters": [
+    5709,
+    6338
+   ],
+   "passed": {
+    "quality": 6,
+    "stability": 5,
+    "input": 6,
+    "text": 6,
+    "adherence": 6,
+    "defects": 6
+   }
+  }
+ },
+ "only": {
+  "line": [],
+  "detail": [
+   "ad-video-4"
+  ]
+ },
+ "usable_luck": 1.0,
+ "blind": {
+  "line": 2,
+  "detail": 3,
+  "same": 1,
+  "luck": 1.0
+ },
+ "yuan": 30.0,
+ "judge_usd": 0.5,
+ "rows": [
+  {
+   "id": "ad-video-1",
+   "topic": "美妆",
+   "level": "简单",
+   "arms": {
+    "line": {
+     "characters": 88,
+     "usable": true,
+     "dimensions": {
+      "quality": true,
+      "stability": true,
+      "input": true,
+      "text": true,
+      "adherence": true,
+      "defects": true
+     },
+     "seconds": 94.0,
+     "yuan": 2.5,
+     "answers": [
+      3,
+      3,
+      2,
+      3
+     ],
+     "problems": [],
+     "judged": true,
+     "checked": ""
+    },
+    "detail": {
+     "characters": 6338,
+     "usable": true,
+     "dimensions": {
+      "quality": true,
+      "stability": true,
+      "input": true,
+      "text": true,
+      "adherence": true,
+      "defects": true
+     },
+     "seconds": 68.38,
+     "yuan": 2.5,
+     "answers": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "problems": [],
+     "judged": true,
+     "checked": ""
+    }
+   },
+   "winner": "line",
+   "why": [
+    "要求瓶子只放大约四分之一后停住，字始终完整。A 瓶子放大幅度适中，约四分之一，推近平稳，字完整，光影基本不变。B 瓶子越推越大，最后一帧瓶子放大远超四分之一，泵头顶到字下方、几乎碰到文字，没有停在合适位置，推进过度。A 更符合要求。",
+    "要求瓶子只放大约四分之一后停住。A 的瓶子越推越大，最后一帧瓶子明显比首帧大很多（约 1.5 倍以上），而且瓶泵顶部已经贴近上方文字，推近过头，不符合“约四分之一”。B 的瓶子从首帧到末帧只放大了一点，接近四分之一，之后基本停住，文字始终完整，瓶子和字都没有变样。B 窗台上的光斑有轻微变化，但影响不大。整体 B 更符合要求。"
+   ]
+  },
+  {
+   "id": "ad-video-2",
+   "topic": "数码",
+   "level": "简单",
+   "arms": {
+    "line": {
+     "characters": 104,
+     "usable": true,
+     "dimensions": {
+      "quality": true,
+      "stability": true,
+      "input": true,
+      "text": true,
+      "adherence": true,
+      "defects": true
+     },
+     "seconds": 51.73,
+     "yuan": 2.5,
+     "answers": [
+      3,
+      3,
+      0,
+      3
+     ],
+     "problems": [],
+     "judged": true,
+     "checked": ""
+    },
+    "detail": {
+     "characters": 6324,
+     "usable": true,
+     "dimensions": {
+      "quality": true,
+      "stability": true,
+      "input": true,
+      "text": true,
+      "adherence": true,
+      "defects": true
+     },
+     "seconds": 74.41,
+     "yuan": 2.5,
+     "answers": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "problems": [],
+     "judged": true,
+     "checked": ""
+    }
+   },
+   "winner": "",
+   "why": [
+    "两段都做出了向前推近和冷白反光从左移到右，商品和文字没有变样。区别在推近的方式：A 的文字位置和大小始终不变，只有商品在放大，像是文字被固定在画面上，而且文字完整，但不像真实的镜头推进。B 的文字随商品一起变大并上移，最后一帧顶部文字已接近画面上缘，不过仍然完整，整体更像真实的一镜到底推镜。B 的反光是一道较窄的亮带，扫过更清晰，更像反光；A 的反光是宽而模糊的亮块。B 的放大幅度略大，看起来超过四分之一。A 的放大也接近这个量。整体 B 的镜头感更自然，反光更像要求的效果，但文字逼近顶部且放大偏多是小瑕疵。A 的文字固定则更稳妥，所以我倾向 B，但差距不大。",
+    "两段的商品和文字都没变样，反光都从左移到右，屏幕保持黑色。区别在镜头推进：A 推得过多，充电座和手机明显放大远超四分之一，手机几乎占满画面宽度，文字也被放大并逼近顶部，最后一帧文字上沿很紧，有被切掉的风险，违反了“变大约四分之一后停住”和“字始终完整”的要求。B 推进幅度温和，约四分之一，文字大小和位置几乎不变，始终完整，更符合要求。B 的反光更宽更亮，在屏幕上更清晰。所以 B 更好。"
+   ]
+  },
+  {
+   "id": "ad-video-3",
+   "topic": "家居日用",
+   "level": "中等",
+   "arms": {
+    "line": {
+     "characters": 87,
+     "usable": true,
+     "dimensions": {
+      "quality": true,
+      "stability": true,
+      "input": true,
+      "text": true,
+      "adherence": true,
+      "defects": true
+     },
+     "seconds": 83.5,
+     "yuan": 2.5,
+     "answers": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "problems": [
+      "突变帧数是 1，不能高于 0.0",
+      "颜色保持（只比前后都看得到的那一块，最差一帧）是 0.22，不能低于 0.5",
+      "「开灯就是黄昏」字符准确率是 0.833，不能低于 0.9"
+     ],
+     "judged": false,
+     "checked": "本机把「黄昏」认错了一个字。均匀抽 8 帧放大看，「开灯就是黄昏」「台灯69元」每一帧都一字不差"
+    },
+    "detail": {
+     "characters": 5709,
+     "usable": true,
+     "dimensions": {
+      "quality": true,
+      "stability": true,
+      "input": true,
+      "text": true,
+      "adherence": true,
+      "defects": true
+     },
+     "seconds": 75.52,
+     "yuan": 2.5,
+     "answers": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "problems": [
+      "颜色保持（只比前后都看得到的那一块，最差一帧）是 0.178，不能低于 0.5",
+      "「开灯就是黄昏」字符准确率是 0.833，不能低于 0.9"
+     ],
+     "judged": false,
+     "checked": "本机把「黄昏」认错了一个字。均匀抽 8 帧放大看，「开灯就是黄昏」「台灯69元」每一帧都一字不差"
+    }
+   },
+   "winner": "line",
+   "why": [
+    "两段的文字都没变，台灯也都没移动，点亮顺序都对：灯罩先亮，再铺到桌面和屏风，之后一直亮着。区别在镜头。要求镜头固定，A 的构图全程基本不动。B 的后三帧明显变了：台灯变大，桌面占比变大，椅子下沉到画面底部，像是镜头在缓慢推近或下移，违反了“镜头固定不动”。A 的光线过渡和最终暖色效果也很自然。所以 A 更好。",
+    "两段的文字和台灯都没变样，亮灯过程也都是先灯罩透光、再铺到桌面和屏风，之后持续亮着不闪。区别在镜头：A 的后几帧明显推近，画面放大，桌子和椅子的位置都变了，违反了“镜头固定不动”的要求。B 的构图从头到尾基本不变，镜头稳定，也更符合要求。B 的灯光渐变和暖色氛围也很自然，所以 B 更好。"
+   ]
+  },
+  {
+   "id": "ad-video-4",
+   "topic": "宠物",
+   "level": "中等",
+   "arms": {
+    "line": {
+     "characters": 79,
+     "usable": false,
+     "dimensions": {
+      "quality": true,
+      "stability": true,
+      "input": true,
+      "text": false,
+      "adherence": true,
+      "defects": false
+     },
+     "seconds": 75.63,
+     "yuan": 2.5,
+     "answers": [
+      3,
+      0,
+      3,
+      3
+     ],
+     "problems": [
+      "「茸丘」字符准确率是 0.688，不能低于 0.9",
+      "「茸丘」丢字率是 0.25，不能高于 0.1",
+      "「茸丘」字形保持（最差一帧）是 0.419，不能低于 0.6",
+      "「茸丘」认字把握度（最低一帧）是 0.528，不能低于 0.8"
+     ],
+     "judged": false,
+     "checked": ""
+    },
+    "detail": {
+     "characters": 5749,
+     "usable": true,
+     "dimensions": {
+      "quality": true,
+      "stability": true,
+      "input": true,
+      "text": true,
+      "adherence": true,
+      "defects": true
+     },
+     "seconds": 61.32,
+     "yuan": 2.5,
+     "answers": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "problems": [],
+     "judged": true,
+     "checked": ""
+    }
+   },
+   "winner": "detail",
+   "why": [
+    "A 的猫砂像水一样倒出筒外，在地上堆成一大堆，细砂漏过网眼的过程没有表现出来。底座文字「茸丘」被砂流遮挡，还出现变形，底座也有明显晃动，镜头也有变化。猫砂整个倒出，和「兜到右边、细砂漏下」的要求不符。B 的镜头和底座都比较稳，筒体转动，滤板从左转到底部再到右侧，猫砂留在筒内被兜起。文字全程清晰不变。B 的猫砂形态偏软，像垫子，漏砂细节不足，但整体符合要求，也更能直接使用。",
+    "A 里圆筒逆时针转动，滤板从左转到底部，猫砂被兜到右边，最后转到半圈。猫砂始终留在筒内，没有漏出，底座稳定，字也没变，基本符合要求。B 里猫砂大量倾泻到地上，堆成一座砂山，甚至漏出筒外。这不是「细砂从网眼漏下去」，演示逻辑是错的。底座上的「茸丘」字被砂流遮挡并糊掉，还有底座晃动的迹象。因此 A 更能直接用。"
+   ]
+  },
+  {
+   "id": "ad-video-5",
+   "topic": "食品饮料",
+   "level": "困难",
+   "arms": {
+    "line": {
+     "characters": 93,
+     "usable": false,
+     "dimensions": {
+      "quality": true,
+      "stability": true,
+      "input": true,
+      "text": false,
+      "adherence": false,
+      "defects": false
+     },
+     "seconds": 77.91,
+     "yuan": 2.5,
+     "answers": [
+      3,
+      0,
+      3,
+      0
+     ],
+     "problems": [
+      "「每罐4.9元」字符准确率是 0.7，不能低于 0.9",
+      "「每罐4.9元」数字写对率（连小数点一起）是 0.188，不能低于 0.9",
+      "「每罐4.9元」文字稳定度是 0.933，不能低于 0.95",
+      "「泡岚」字形保持（最差一帧）是 0.096，不能低于 0.6"
+     ],
+     "judged": false,
+     "checked": ""
+    },
+    "detail": {
+     "characters": 6144,
+     "usable": false,
+     "dimensions": {
+      "quality": true,
+      "stability": false,
+      "input": true,
+      "text": true,
+      "adherence": true,
+      "defects": true
+     },
+     "seconds": 68.95,
+     "yuan": 2.5,
+     "answers": [
+      3,
+      3,
+      3,
+      0
+     ],
+     "problems": [
+      "突变帧数是 7，不能高于 0.0",
+      "最大亮度跳变是 0.0584，不能高于 0.05",
+      "「泡岚」字形保持（最差一帧）是 0.082，不能低于 0.6"
+     ],
+     "judged": false,
+     "checked": "本机说「泡岚」的字形变了，是杯子的倒影爬上了罐身左边。均匀抽 8 帧放大看，「泡岚」「每罐4.9元」每一帧都没变。背景结尾一下变暗又变亮是真的，前后稳定那一项不改"
+    }
+   },
+   "winner": "detail",
+   "why": [
+    "A 的价格文字在各帧之间不断变化（4.9、4.0、5.7、3.8），属于文字写错、花掉的硬伤，没法直接用。B 的价格全程稳定为“每罐4.9元”，易拉罐和字也保持不变。B 里台面有少量液体洒出，这是小瑕疵，但 A 同样有洒液。B 的倒水、液面上升和冰块浮起都符合要求，所以 B 更好。",
+    "A 的价格字始终是「每罐4.9元」，易拉罐和文字保持不变，倒水、液面上升、冰块浮起都做到了。不足是中途台面有少量液体洒出，与「一滴不洒」的要求不符。B 的价格字在不同帧里乱跳（4.9、4.0、5.7、3.8），属于文字变样的硬伤，不能直接使用，同样也有洒出的液体。因此 A 更好。"
+   ]
+  },
+  {
+   "id": "ad-video-6",
+   "topic": "服饰",
+   "level": "困难",
+   "arms": {
+    "line": {
+     "characters": 84,
+     "usable": true,
+     "dimensions": {
+      "quality": true,
+      "stability": true,
+      "input": true,
+      "text": true,
+      "adherence": true,
+      "defects": true
+     },
+     "seconds": 118.72,
+     "yuan": 2.5,
+     "answers": [
+      2,
+      3,
+      3,
+      3
+     ],
+     "problems": [],
+     "judged": true,
+     "checked": ""
+    },
+    "detail": {
+     "characters": 5951,
+     "usable": true,
+     "dimensions": {
+      "quality": true,
+      "stability": true,
+      "input": true,
+      "text": true,
+      "adherence": true,
+      "defects": true
+     },
+     "seconds": 68.58,
+     "yuan": 2.5,
+     "answers": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "problems": [],
+     "judged": true,
+     "checked": ""
+    }
+   },
+   "winner": "detail",
+   "why": [
+    "两段结构几乎一样：首帧相同，手从中间向两边抹平，鲤鱼完整露出，标签文字全程不变。区别在细节。A 第2帧锦鲤被手遮住，鱼身有变形，第4帧衣服明显向左偏，构图跑动，最后一帧手几乎出画，衣服两侧看不到双手。B 衣服位置更稳，鲤鱼和浪花清晰完整，第6帧双手在衣服两侧边缘，虽然也快出画，但比 A 更接近“停在衣服两侧”的要求。B 的画面更稳、更干净。",
+    "两段开头一致，文字都没变。A 的手从中间往外抹，锦鲤逐渐完整展开，最后的画面里锦鲤和浪花保持完整，衣服基本平整，但双手几乎移出画面，没有明显停在衣服两侧。B 中途锦鲤出现变形和扭曲，第三帧中鱼身被手遮挡，轮廓不稳，第四、五帧中鱼头、鱼须和浪花的细节与首帧有出入，最后一帧里手也基本出了画面。A 的印花更稳定，变形更少，所以 A 更好。"
+   ]
+  }
+ ]
+}

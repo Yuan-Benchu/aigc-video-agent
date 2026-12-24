@@ -8,7 +8,8 @@
   和上一帧比。正常运动挪回去能对上；画面凭空变形、长出东西就对不上，误差就大。
 原版用神经网络 RAFT 算光流，这里用 OpenCV 自带的 Farneback 算法，精度低一些但不用显卡。
 
-切镜头的那几帧扭曲误差一定很大，但那不是画面崩了。所以切镜头单独数（cut_count），不算进突变帧。
+切镜头的那几帧，画面整个换了，闪烁、亮度跳变、扭曲误差都一定很大，但那不是画面崩了。
+所以切镜头单独数（cut_count），那几对帧不算进闪烁、亮度和扭曲误差，也不算突变帧。运动量照旧全算。
 """
 
 from __future__ import annotations
@@ -41,7 +42,10 @@ def measure_temporal(clip: Clip, cuts: list[Cut] | None = None) -> dict | None:
         motion.append(float(np.mean(np.linalg.norm(flow, axis=2))) / diagonal)
         warp_error.append(_warp_error(earlier, later, flow))
 
-    median = float(np.median(warp_error))
+    steady = [pair for pair in range(len(flicker)) if pair not in cutting] or list(range(len(flicker)))  # 从头切到尾的，只好全算
+    flicker, brightness_jump = [flicker[pair] for pair in steady], [brightness_jump[pair] for pair in steady]
+    kept_warp = [warp_error[pair] for pair in steady]
+    median = float(np.median(kept_warp))
     limit = max(ABRUPT_RATIO * median, ABRUPT_FLOOR)
     abrupt = [
         round(clip.time_of(position + 1), 2)
@@ -54,8 +58,8 @@ def measure_temporal(clip: Clip, cuts: list[Cut] | None = None) -> dict | None:
         "flicker_max": round(max(flicker), 4),
         "brightness_jump_max": round(max(brightness_jump), 4),
         "motion_mean": round(float(np.mean(motion)), 5),
-        "warp_error_mean": round(float(np.mean(warp_error)), 4),
-        "warp_error_max": round(max(warp_error), 4),
+        "warp_error_mean": round(float(np.mean(kept_warp)), 4),
+        "warp_error_max": round(max(kept_warp), 4),
         "abrupt_count": len(abrupt),
         "abrupt_times": abrupt,
         "cut_count": len(cuts),
