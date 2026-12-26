@@ -1,0 +1,94 @@
+[
+ {
+  "case": "聊一句",
+  "asked": 1
+ },
+ {
+  "case": "写剧本，看着它长出来，版本是 1",
+  "asked": 3
+ },
+ {
+  "case": "手改一格台词再说一句",
+  "asked": 1
+ },
+ {
+  "case": "对着第 3 格说",
+  "asked": 2
+ },
+ {
+  "case": "拆成分镜",
+  "asked": 2
+ },
+ {
+  "case": "送进分镜工坊，那边有台词和秒数",
+  "asked": 0
+ },
+ {
+  "case": "出图方案点开始，图出现在卡片里",
+  "asked": 4
+ },
+ {
+  "case": "刷新以后对话、稿子、图都还在",
+  "asked": 0
+ },
+ {
+  "case": "从「以前的」里打开",
+  "asked": 0
+ },
+ {
+  "case": "写到一半刷新页面",
+  "asked": 3,
+  "asked_if_nothing_broke": 3,
+  "said": 1,
+  "papers": 1,
+  "rows": 8
+ },
+ {
+  "case": "写到一半剪断网线，再接上",
+  "asked": 3,
+  "asked_if_nothing_broke": 3,
+  "said": 1,
+  "papers": 1,
+  "rows": 8
+ },
+ {
+  "case": "写到一半杀掉平台，起来点「接着办」",
+  "asked": 4,
+  "asked_if_nothing_broke": 3,
+  "said": 1,
+  "papers": 1,
+  "rows": 8
+ },
+ {
+  "case": "连点两下「发送」",
+  "asked": 3,
+  "asked_if_nothing_broke": 3,
+  "said": 1,
+  "papers": 1,
+  "rows": 8
+ },
+ {
+  "case": "写到一半点「停下」",
+  "asked": 2,
+  "asked_if_nothing_broke": 2,
+  "said": 1,
+  "papers": 0,
+  "rows": 0
+ },
+ {
+  "case": "第二个标签页打开同一次对话",
+  "asked": 3,
+  "asked_if_nothing_broke": 3,
+  "said": 1,
+  "papers": 1,
+  "rows": 8
+ },
+ {
+  "case": "发出去了，回音丢在半路，再点一次",
+  "asked": 3,
+  "asked_if_nothing_broke": 3,
+  "said": 1,
+  "papers": 1,
+  "rows": 8
+ }
+]

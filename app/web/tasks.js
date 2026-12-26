@@ -25,6 +25,7 @@ taskFilter.addEventListener("change", () => drawTasks(true));
 const liveStatus = document.getElementById("live-status");
 
 let models = []; // form.js 读到型号清单后填进来，卡片上要用型号的名字
+let usualModels = {}; // 每种能力先选好哪个型号：{ t2i: 型号编号, … }，后端照场景评测的成绩定
 let latestTasks = [];
 let drawnSignature = ""; // 上次画出来的内容。没变就不重画，正在播的视频才不会被打断
 let cutOffTasks = ""; // 因为 LibTV 断开了、没成或者没结果的任务，上次看到的是哪几条
@@ -43,6 +44,7 @@ async function refreshTasks() {
     liveStatus.textContent = "";
   }
   drawTasks();
+  document.dispatchEvent(new Event("taskschange")); // 聊天里的方案卡也接着显示进度
   return latestTasks;
 }
 

@@ -18,8 +18,11 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 import anthropic
+import httpx2  # Anthropic 的 SDK 底下用的网络库
 
 from app.intent.catalog import BY_ID, GENERATING_IDS, INTENT_IDS, INTENTS
 from app.intent.market import MODEL_IDS, model_names
@@ -34,7 +37,7 @@ MAX_TOKENS = 2048
 # 这几个型号可能因为安全规则不回话（stop_reason 是 refusal）。带上这个参数，
 # 接口会自己换一个型号再试一次；别的型号不支持这个参数，就不带
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
-FALLBACK_MODELS = frozenset({"claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fable-5-2"})
+FALLBACK_MODELS = frozenset({"claude-opus-5-6", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fable-5-2"})
 ASPECT_RATIOS = ("", "16:9", "9:16", "1:1", "4:3", "3:4")  # 空字符串是「用户没说」
 MAX_HISTORY_TURNS = 8  # 只带最近这么多轮，再往前的不带，免得越聊越贵
 
@@ -175,7 +178,9 @@ def user_message(text: str, history: list[dict], attachments: int, corrected: st
 
 
 def _usage(usage) -> dict:
+    kept = getattr(getattr(usage, "cache_creation", None), "ephemeral_1h_input_tokens", 0) or 0  # 叫对方多记一会儿的那部分，收得更贵
     return {
+        **({"cache_creation_1h_input_tokens": kept} if kept else {}),
         "input_tokens": getattr(usage, "input_tokens", 0) or 0,
         "output_tokens": getattr(usage, "output_tokens", 0) or 0,
         "cache_read_input_tokens": getattr(usage, "cache_read_input_tokens", 0) or 0,
@@ -183,20 +188,17 @@ def _usage(usage) -> dict:
     }
 
 
-def ask(client: anthropic.Anthropic, model: str, request: dict):
-    """发一次请求，回（接口的回话，等了几秒）。各种失败都翻成 IntentError，消息是给人看的。"""
-    started = time.perf_counter()
+@contextmanager
+def plain_errors(model: str) -> Iterator[None]:
+    """接口的各种失败都翻成 IntentError，消息是给人看的。"""
     try:
-        if model in FALLBACK_MODELS:
-            response = client.beta.messages.create(**request, betas=[FALLBACK_BETA], fallbacks="default")
-        else:
-            response = client.messages.create(**request)
+        yield
     except anthropic.AuthenticationError as error:
         raise IntentError("Claude 的密钥不对或者已经失效，检查 .env 里的 ANTHROPIC_API_KEY。") from error
     except anthropic.PermissionDeniedError as error:
         raise IntentError(f"这把密钥没有权限用 {model}。") from error
     except anthropic.NotFoundError as error:
-        raise IntentError(f"没有 {model} 这个型号，检查 .env 里的 INTENT_MODEL。") from error
+        raise IntentError(f"没有 {model} 这个型号，检查 .env 里填的型号。") from error
     except anthropic.RateLimitError as error:
         raise IntentError("Claude 那边说请求太快了，过一会儿再试。") from error
     except anthropic.APIStatusError as error:
@@ -204,6 +206,18 @@ def ask(client: anthropic.Anthropic, model: str, request: dict):
         raise IntentError(f"Claude 接口报错（{error.status_code}）：{said or error.message}。") from error
     except anthropic.APIConnectionError as error:
         raise IntentError("没连上 Claude 的接口，检查网络。") from error
+    except httpx2.TransportError as error:  # 边写边收的时候断在半路，SDK 不管，抛的是它底下那一层的错
+        raise IntentError("和 Claude 的接口断了线，检查网络。") from error
+
+
+def ask(client: anthropic.Anthropic, model: str, request: dict):
+    """发一次请求，回（接口的回话，等了几秒）。"""
+    started = time.perf_counter()
+    with plain_errors(model):
+        if model in FALLBACK_MODELS:
+            response = client.beta.messages.create(**request, betas=[FALLBACK_BETA], fallbacks="default")
+        else:
+            response = client.messages.create(**request)
     if not hasattr(response, "content"):  # 网络中间插进来一页网页时，SDK 会把那页文字原样交回来
         raise IntentError("Claude 回的不是约定的格式，多半是网络中间有东西拦着。")
     return response, time.perf_counter() - started

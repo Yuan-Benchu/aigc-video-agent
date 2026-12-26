@@ -39,9 +39,9 @@ OPENAI_KEY_SETTING = "OPENAI_API_KEY"
 DEFAULT_ORDER: dict[str, tuple[str, ...]] = {
     "t2i": (KOLORS.name, Z_IMAGE_TURBO.name, WAN27_IMAGE.name, GPT_IMAGE_2_LOW.name),
     "i2i": (KOLORS.name, QWEN_IMAGE_EDIT.name, WAN27_IMAGE.name, GPT_IMAGE_2_LOW.name),
-    # LibTV 的排在后面：同一个型号两边都能用时，先用按元标价的那边
-    "t2v": (Wan3VideoProvider.name, MiniMaxH3VideoProvider.name, HappyWanVideoProvider.name, KLING_4_5.name, WAN_3.name, HAPPY_WAN.name, MINIMAX_H3.name),
-    "i2v": (Wan3VideoProvider.name, MiniMaxH3VideoProvider.name, HappyWanVideoProvider.name, KLING_4_5.name, WAN_3.name, HAPPY_WAN.name, MINIMAX_H3.name),
+    # H3 在前：按元收的几家里，只有它照广告视频考过一整套题（docs/benchmark）。LibTV 的排在后面：同一个型号两边都能用时，先用按元标价的那边
+    "t2v": (MiniMaxH3VideoProvider.name, Wan3VideoProvider.name, HappyWanVideoProvider.name, KLING_4_5.name, WAN_3.name, HAPPY_WAN.name, MINIMAX_H3.name),
+    "i2v": (MiniMaxH3VideoProvider.name, Wan3VideoProvider.name, HappyWanVideoProvider.name, KLING_4_5.name, WAN_3.name, HAPPY_WAN.name, MINIMAX_H3.name),
 }
 # 图上要写字的（海报）换成这一份。GPT Image 2 的三档画质在优缺点表里是同一条、分数一样，这个场景又没测过时，
 # 靠这里定用哪一档：要写字用中档，上面那种普通图片用最便宜的低档
@@ -91,7 +91,7 @@ def build_model_listings(settings: Settings, libtv: LibTV | None = None) -> list
     openai_images = [OpenAIImageProvider(spec, settings.openai_api_key) for spec in OPENAI_IMAGE_SPECS]
     studio = Studio(libtv, settings.data_dir / "libtv_project.json")
     return [
-        ModelListing(FakeProvider()),
+        *([ModelListing(FakeProvider())] if settings.practice_model else []),
         *(ModelListing(provider, siliconflow_missing) for provider in siliconflow_images),
         *(ModelListing(provider, bailian_missing) for provider in bailian_images),
         *(ModelListing(provider, openai_missing) for provider in openai_images),

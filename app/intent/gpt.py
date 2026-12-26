@@ -13,7 +13,9 @@ store 填 False：不让对方把这次对话存下来。
 from __future__ import annotations
 
 import copy
+import json
 import time
+from collections.abc import Iterator
 
 import httpx
 
@@ -72,6 +74,33 @@ class GPTClient:
                     return response
             time.sleep(RETRY_WAITS_SECONDS[min(attempt, len(RETRY_WAITS_SECONDS) - 1)])
         raise AssertionError("走不到这里")
+
+    def events(self, body: dict) -> Iterator[dict]:
+        """同一个接口，边写边收：对方写出一点就送来一条事件，最后一条里是整份回话。连不上、限流的，还没开始收就重发。"""
+        model, started = body["model"], False
+        for attempt in range(self._retries + 1):
+            is_last = attempt == self._retries
+            try:
+                with self._http.stream("POST", "/responses", json={**body, "stream": True}, timeout=self._timeout) as response:
+                    if response.status_code == 200:
+                        started = True
+                        yield from _read_events(response)
+                        return
+                    response.read()
+                    if is_last or not _worth_retrying(response):
+                        raise _failure(response, model)
+            except httpx.TimeoutException as error:
+                raise IntentError("OpenAI 的接口太久没回话。") from error
+            except httpx.TransportError as error:
+                if is_last or started:  # 收到一半断的不重发：已经写出来的那些还得重写一遍、再收一次钱
+                    raise IntentError("和 OpenAI 的接口断了线，检查网络。") from error
+            time.sleep(RETRY_WAITS_SECONDS[min(attempt, len(RETRY_WAITS_SECONDS) - 1)])
+
+
+def _read_events(response: httpx.Response) -> Iterator[dict]:
+    for line in response.iter_lines():
+        if line.startswith("data: ") and line != "data: [DONE]":
+            yield json.loads(line.removeprefix("data: "))
 
 
 def _error_of(response: httpx.Response) -> dict:

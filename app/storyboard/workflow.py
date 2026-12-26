@@ -83,10 +83,13 @@ class StoryboardWorkflow:
         plan_id: str = "",
         models: dict | None = None,
         film_params: dict | None = None,
+        title: str = "",
+        paper: dict | None = None,
     ) -> dict:
         """kind 是哪一类成片，scene 是业务场景，plan_id 是从对话框的哪个方案来的，models 是方案推荐的出图、出视频型号，
         film_params 是用户对整条片子要的比例和总长。
-        自己打开「新建分镜」写的，这几样都是空的。"""
+        自己打开「新建分镜」写的，这几样都是空的。
+        title 和 paper 是助手写好的分镜送过来时才有：片名，和它是哪次对话的哪份稿子、第几版。"""
         if not brief.strip():
             raise WorkflowError("大纲不能为空")
         project_id = uuid.uuid4().hex
@@ -97,7 +100,8 @@ class StoryboardWorkflow:
             material_path.write_bytes(image_bytes)
         project = {
             "id": project_id,
-            "title": (title_of(brief) or brief.strip())[:TITLE_LENGTH],
+            "title": (title or title_of(brief) or brief.strip())[:TITLE_LENGTH],
+            "paper": paper,
             "brief": brief.strip(),
             "kind": kind,
             "scene": scene,
@@ -135,12 +139,14 @@ class StoryboardWorkflow:
         self._store.save(project)
         return project
 
-    def edit_shot(self, project_id: str, index: int, *, scene: str, motion: str) -> dict:
+    def edit_shot(self, project_id: str, index: int, *, scene: str, motion: str, speech: str | None = None) -> dict:
         project = self.require(project_id)
         shot = _shot(project, index)
         if not scene.strip():
             raise WorkflowError("画面不能为空")
         shot["scene"], shot["motion"] = scene.strip(), motion.strip()
+        if speech is not None:  # 台词和声音。自己拆的、早先的项目没有这一格
+            shot["speech"] = speech.strip()
         self._store.save(project)
         return project
 

@@ -422,10 +422,21 @@ def image_prompt(project: dict, shot: dict, like_portrait: bool = False) -> str:
 
     like_portrait 是照着定妆照出：前面先说清参考图只管长相，不然每一镜都会站成定妆照的样子。
     """
-    parts = [shot.get("shot_size", ""), shot["scene"], project.get("subject", ""), project.get("style", "")]
+    parts = [shot.get("shot_size", ""), shot["scene"], _who_is_in(project.get("subject", ""), shot.get("in_frame", [])), project.get("style", "")]
     return (LIKE_THE_PORTRAIT if like_portrait else "") + "，".join(part.rstrip("。，, ") for part in parts if part.strip())
 
 
+def _who_is_in(subject: str, names: list[str]) -> str:
+    """主体外观里，这一镜用得上的那几行。
+
+    好几个角色的戏，外观是一行一个（「小周：黄色外卖服」）。整段都带上，画图的会把不在场的人也画进来，所以只留在场的。
+    没写谁在场、一个都对不上的，照旧整段带上。
+    """
+    lines = [line for line in subject.splitlines() if line.partition("：")[0].strip() in names]
+    return "；".join(lines) if lines else subject
+
+
 def video_prompt(shot: dict) -> str:
-    """图生视频用的提示词：只说怎么动。画面已经由选中的分镜图定了。"""
-    return shot["motion"].strip() or DEFAULT_MOTION
+    """图生视频用的提示词：怎么动，说什么话、有什么声音。画面已经由选中的分镜图定了。"""
+    motion = shot["motion"].strip() or DEFAULT_MOTION
+    return f"{motion.rstrip('。')}。\n{shot['speech']}\n只有人声和这些动作的声音，没有配乐。" if shot.get("speech") else motion

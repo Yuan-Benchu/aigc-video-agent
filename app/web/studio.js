@@ -1,4 +1,4 @@
-// 创作台辅助操作都留在浏览器里，不通过灵感卡触发识别或生成。
+// 创作台辅助操作都留在浏览器里，灵感卡只把话填进创作助手，不替人发。
 (() => {
   const byId = (id) => document.getElementById(id);
   const toast = byId("studio-toast");
@@ -27,17 +27,17 @@
   }
 
   byId("help").addEventListener("click", () => showInfo("从想法到作品", infoRows([
-    ["先说想法", "写下主体、画风和用途，也可以点灵感卡改一改。回车发送，Shift + 回车换行。继续聊天就能改需求，换个主题时点「重新开始」。"],
-    ["它先听懂你", "你要什么由大模型来揣摩，会把文字和对话发给它，可能计费。图只告诉它有几张，不发图片内容。听错了，在「判得不对？」里选对的那一类。"],
-    ["确认生成", "检查型号、画幅和费用。开启自动生成只适用于标明免费的单个任务。点了生成、拆镜头，图片才会发给模型。"],
-    ["关掉再来", "说过的话、写好的大纲、改过的表单和传的图都存在这台电脑上，刷新、断网、平台重启以后接着来。不想留，就点「删掉这次对话」。"],
+    ["直接说", "在「创作助手」里说想拍什么。它会聊、会问，也会自己动手写剧本、拆分镜。回车发送，Shift + 回车换行。说过的话、稿子和传的图会发给大模型，每句回话下面写着花了多少。"],
+    ["改稿子", "稿子摆在右边，点哪一格就改哪一格，它看得到你改了什么。想让它改，点那一行的「对它说」。"],
+    ["开拍", "分镜满意了，送进分镜工坊，一镜一镜出图、挑图、出视频。只要一张图、一段视频，直接跟它说。收费的，点之前都写着价钱。"],
+    ["关掉再来", "对话和稿子都存在这台电脑上，刷新、断网、平台重启以后接着来。不想留，在右上角「⋯」里删掉。"],
     ["查看和评测", "在生成记录里查看进度、下载原件和打分。评测中心汇总不同型号的表现。"],
   ])));
 
   function modelRows() {
     const choices = models.slice().sort((a, b) => Number(b.available) - Number(a.available));
     return infoRows([
-      ["意图识别", askBrains.map((item) => item.name).join(" · ") || "还没接大模型，先按关键词猜"],
+      ["创作助手", minds.map((mind) => `${mind.name}（${mind.model}）`).join(" · ") || "还没接大模型，聊天和写稿用不了"],
       ...choices.map((model) => [
         model.label,
         model.available
@@ -57,19 +57,14 @@
     checkLibTV();
   });
 
-  // 快捷入口只定位，不覆盖草稿，也不发起识别。
+  // 去创作助手的两个入口：只把人带过去，不替他发
   const quiet = matchMedia("(prefers-reduced-motion: reduce)");
-  const assistant = byId("assistant-title").closest(".card");
-  let highlightTimer;
-  byId("prompt-help").addEventListener("click", (event) => {
-    event.preventDefault();
-    askInput.focus({ preventScroll: true });
-    const target = assistant.offsetHeight + 24 <= window.innerHeight ? assistant : askInput;
-    target.scrollIntoView({ block: "nearest", behavior: quiet.matches ? "instant" : "smooth" });
-    assistant.classList.add("is-highlighted");
-    clearTimeout(highlightTimer);
-    highlightTimer = setTimeout(() => assistant.classList.remove("is-highlighted"), 2600);
-  });
+  const goToTalk = () => {
+    selectTab(byId("tab-chat"));
+    showPane("chat");
+    talkInput.focus();
+  };
+  byId("prompt-help").addEventListener("click", goToTalk);
 
   const ideas = byId("ideas");
   const toggle = byId("idea-toggle");
@@ -78,22 +73,10 @@
     toggle.setAttribute("aria-expanded", String(!ideas.hidden));
     toggle.textContent = ideas.hidden ? "展开" : "收起";
   });
-  let lastExample = "";
   for (const card of ideas.querySelectorAll(".idea")) {
-    card.addEventListener("click", async () => {
-      const draft = askInput.value;
-      if (draft.trim() && draft !== lastExample) {
-        const replace = await openDialog({
-          title: "用示例替换输入框里的文字？", body: [el("p", { text: card.dataset.prompt })],
-          confirmLabel: "替换", read: () => true,
-        });
-        if (!replace || draft !== askInput.value) return;
-      }
-      lastExample = askInput.value = card.dataset.prompt;
-      askInput.dispatchEvent(new Event("input", { bubbles: true }));
-      askInput.focus();
-      askInput.scrollIntoView({ block: "nearest" });
-      notifyUser("示例已填入，改好后点发送");
+    card.addEventListener("click", () => {
+      goToTalk();
+      fillInput(card.dataset.prompt);
     });
   }
 
@@ -119,14 +102,12 @@
     copy.disabled = !taskPrompt.value.trim();
   }
   form.addEventListener("input", syncControls);
-  const observer = new MutationObserver(syncControls);
-  observer.observe(seedInput, { attributes: true, attributeFilter: ["disabled"] });
-  observer.observe(askThread, { childList: true, subtree: true });
+  new MutationObserver(syncControls).observe(seedInput, { attributes: true, attributeFilter: ["disabled"] });
   syncControls();
 
   // 按下时从落点弹出小圆环；键盘激活和减少动态效果模式只保留原生焦点反馈。
   document.addEventListener("pointerdown", (event) => {
-    if (quiet.matches || event.button !== 0 || !event.target.closest("button:enabled, .ask-attach, .segments label")) return;
+    if (quiet.matches || event.button !== 0 || !event.target.closest("button:enabled, .attach, .segments label")) return;
     const ring = el("span", { className: "tap-ring", "aria-hidden": "true" });
     ring.style.left = event.clientX + "px";
     ring.style.top = event.clientY + "px";

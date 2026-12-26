@@ -19,7 +19,7 @@ const taskPrompt = document.getElementById("prompt");
 const uncertainTasks = new Map();
 let lastAcceptedDraft = "";
 let taskSubmitting = false;
-let taskPlanning = false;
+let taskPlan = null; // 表单里现在填的是哪个方案 { plan_id, scene }。改几个字再交也还算它的，换了创作类型就不算了
 
 function reportTask(message, state = "error") {
   formMessage.dataset.state = state;
@@ -27,7 +27,7 @@ function reportTask(message, state = "error") {
 }
 
 function updateSubmitState() {
-  submitButton.disabled = taskPlanning || taskSubmitting || !selectedModel()?.available;
+  submitButton.disabled = taskSubmitting || !selectedModel()?.available;
   form.setAttribute("aria-busy", String(taskSubmitting));
 }
 
@@ -36,6 +36,7 @@ async function readModels() {
   if (!response.ok) throw new Error("型号列表加载失败");
   const meta = await response.json();
   models = meta.models;
+  usualModels = meta.usual_models;
   const usable = models.filter((model) => model.available);
   const usableNote = document.getElementById("usable-models");
   usableNote.textContent = `可用模型 ${usable.length} / ${models.length}`;
@@ -64,7 +65,7 @@ async function loadMeta() {
   const options = document.getElementById("capability-options");
   capabilities.forEach((capability, index) => {
     const radio = el("input", { type: "radio", name: "capability", value: capability.value, checked: index === 0, onchange: () => {
-      planSources.tasks = null; // 人自己换了创作类型，写的就不是方案里那件事了
+      taskPlan = null; // 人自己换了创作类型，写的就不是方案里那件事了
       applyCapability();
     } });
     options.append(el("label", {}, radio, CAPABILITY_LABELS[capability.value]));
@@ -111,7 +112,7 @@ function applyCapability() {
     model.capabilities.some((item) => item.value === capability.value));
   document.getElementById("connect-libtv").hidden = !candidates.some((model) => model.not_ready);
   modelSelect.replaceChildren(...modelOptions(candidates));
-  modelSelect.value = candidates.find((model) => model.available)?.id || "";
+  modelSelect.value = (candidates.find((model) => model.available && model.id === usualModels[capability.value]) || candidates.find((model) => model.available))?.id || "";
   applyModel();
 }
 
@@ -123,7 +124,9 @@ function applyModel() {
     paramFields.replaceChildren();
     seedInput.disabled = true;
     document.getElementById("seed-note").textContent = "";
-    document.getElementById("model-note").textContent = "当前没有可用型号，请切换类型或检查配置。";
+    document.getElementById("model-note").textContent = models.some((model) => model.available)
+      ? "这一类还没有能用的型号，换一类，或者在 .env 里填上它的密钥。"
+      : "还没有能用的型号。在 .env 里填上生图、生视频的密钥，重开平台就好。";
     submitButton.textContent = "暂无可用型号";
     return;
   }
@@ -221,9 +224,9 @@ function confirmGeneration(draft, price, repeat) {
   });
 }
 
-// 两个入口共用校验、确认和防重逻辑。只有拿到任务号才算提交成功。
+// 创作台和聊天里的方案卡共用校验、确认和防重逻辑。只有拿到任务号才算提交成功，回 true。
 async function submitTask(auto = false) {
-  if (taskSubmitting || taskPlanning) return;
+  if (taskSubmitting) return false;
   if (!selectedModel()?.available || !selectedModelCapability()) return reportTask("请先选择可用型号。");
   if (!form.reportValidity() || !taskPrompt.value.trim()) {
     reportTask("还没提交，请检查提示词、参考图和随机种子。");
@@ -241,7 +244,6 @@ async function submitTask(auto = false) {
   if (auto && (price !== 0 || repeat || retryId)) return;
   taskSubmitting = true;
   updateSubmitState();
-  form.dispatchEvent(new Event("taskbusy"));
   let accepted = false;
   let requestId;
   try {
@@ -254,7 +256,7 @@ async function submitTask(auto = false) {
     if (draft.image) body.append("image", draft.image);
     requestId = retryId || crypto.randomUUID();
     body.append("request_id", requestId);
-    const source = planSources.tasks;
+    const source = taskPlan;
     if (source) for (const name of ["plan_id", "scene"]) body.append(name, source[name]);
     reportTask("正在提交…", "busy");
     const response = await fetch("/api/tasks", { method: "POST", body });
@@ -266,7 +268,7 @@ async function submitTask(auto = false) {
     if (!response.ok || !payload.task?.id) throw new Error("未收到任务编号");
 
     accepted = true;
-    if (source === planSources.tasks) planSources.tasks = null; // 这个方案已经用掉了，同一张表单再点一次不算它的
+    if (source === taskPlan) taskPlan = null; // 这个方案已经用掉了，同一张表单再点一次不算它的
     uncertainTasks.delete(draft.key);
     lastAcceptedDraft = draft.key;
     const message = payload.created === false ? "已找到原任务，没有重复生成。" : "已提交，请在任务列表查看进度。";
@@ -274,7 +276,6 @@ async function submitTask(auto = false) {
     // 后续操作都是只读。刷新失败不能让用户再次付费提交。
     taskFilter.value = "any";
     drawTasks(true);
-    selectTab(document.getElementById("tab-tasks"));
     try { followWithServerSentEvents(payload.task.id); } catch { /* 保留列表轮询 */ }
     await refreshTasks();
   } catch {
@@ -289,8 +290,8 @@ async function submitTask(auto = false) {
   } finally {
     taskSubmitting = false;
     updateSubmitState();
-    form.dispatchEvent(new CustomEvent("tasksettled", { detail: { accepted, message: formMessage.textContent } }));
   }
+  return accepted;
 }
 
 form.addEventListener("submit", (event) => {

@@ -12,14 +12,18 @@ from collections import Counter
 from app.intent.catalog import INTENT_IDS, REFERENCE_IDS
 
 # 每 100 万 token 的美元价：（输入，输出，读缓存）。写缓存按输入价的 1.25 倍。
-# 来源：Anthropic 公开价目（2026-11-03 抄的）、OpenAI 公开价目（2026-12-09 抄的）；型号不在表里就不算钱
+# 来源：Anthropic 公开价目（2026-11-03 抄的，5.6 两个是 2026-12-25）、OpenAI 公开价目（2026-12-09 抄的，6.3 astra 和 6.1 sol 是 2026-12-25）；型号不在表里就不算钱
 PRICES_PER_MILLION = {
     "claude-fable-5-2": (8.0, 40.0, 0.20),
+    "claude-opus-5-6": (4.0, 20.0, 0.20),
     "claude-opus-5-5": (4.0, 20.0, 0.20),
+    "claude-sonnet-5-6": (2.0, 10.0, 0.10),
     "claude-sonnet-5-5": (2.0, 10.0, 0.10),
     "claude-haiku-5-5": (0.10, 0.50, 0.01),
+    "gpt-6.3-astra": (8.0, 40.0, 0.40),
     "gpt-6.2-astra": (8.0, 40.0, 0.40),
     "gpt-6.2-sol": (2.0, 10.0, 0.10),
+    "gpt-6.1-sol": (2.0, 10.0, 0.10),
     "gpt-6.1-terra": (1.0, 5.0, 0.05),
     "gpt-6-sol": (2.0, 10.0, 0.20),
     "gpt-6-luna": (0.10, 0.50, 0.01),
@@ -29,6 +33,7 @@ PRICES_PER_MILLION = {
     "gpt-5.4": (2.50, 15.0, 0.25),
 }
 CACHE_WRITE_TIMES = 1.25
+LONG_CACHE_WRITE_TIMES = 2.0  # 叫对方记一小时的，不是五分钟
 
 
 def interval(correct: int, total: int) -> tuple[float, float]:
@@ -114,6 +119,7 @@ def cost_usd(model: str, usage: dict, cold: bool = False) -> float | None:
         + usage.get("output_tokens", 0) * output_price
         + usage.get("cache_read_input_tokens", 0) * cache_read_price
         + usage.get("cache_creation_input_tokens", 0) * input_price * CACHE_WRITE_TIMES
+        + usage.get("cache_creation_1h_input_tokens", 0) * input_price * (LONG_CACHE_WRITE_TIMES - CACHE_WRITE_TIMES)  # 上一行已经按便宜的算过一遍
     ) / 1_000_000
 
 

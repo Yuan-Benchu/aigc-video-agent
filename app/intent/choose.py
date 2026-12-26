@@ -155,6 +155,23 @@ def _shares(samples: int) -> str:
     return f"{words[own]}成看自己测的，{words[10 - own]}成看公开资料"
 
 
+def usual_model(capability: str, models: list[dict], rows: list[dict]) -> str:
+    """人自己填表时，先替他选好哪个型号：场景评测里能用的占比最高的那个，一样高选便宜的；没考过的，照暂定的默认顺序。
+
+    rows 是场景评测的成绩表。改图没单独考过，跟着文生图的成绩走。都用不了回空的。
+    """
+    usable = {model["id"]: model for model in models if model["available"] and model["id"] != FAKE_MODEL and _capability(model, capability)}
+    tried: dict[str, list[int]] = {}
+    for row in rows:
+        if row["model"] in usable and row["capability"] in (capability, "t2i" if capability == "i2i" else capability):
+            counted = tried.setdefault(row["model"], [0, 0])
+            counted[0] += row["usable"]
+            counted[1] += row["samples"]
+    if tried:
+        return max(tried, key=lambda one: (tried[one][0] / max(tried[one][1], 1), -(usable[one]["yuan_per_image"] or 0)))
+    return next((one for one in (*DEFAULT_ORDER.get(capability, ()), *usable) if one in usable), "")
+
+
 def choose_model(
     intent_id: str,
     capability: str,

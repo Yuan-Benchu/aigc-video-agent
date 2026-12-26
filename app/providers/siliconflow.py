@@ -86,7 +86,8 @@ class MiniMaxH3VideoProvider:
     name = "siliconflow-minimax-h3"
     label = "MiniMax H3（硅基流动，每秒 0.50 元）"
     capabilities = frozenset({Capability.TEXT_TO_VIDEO, Capability.IMAGE_TO_VIDEO})
-    cost_note = "每秒 0.50 元。官方价格页只写了这一个价，480p 是不是同价没核实"
+    # 官方价格页只写了这一个价，没按清晰度分档，所以每一档都照它估
+    cost_note = "每秒 0.50 元，各档清晰度都按这个价估"
     yuan_per_second = {resolution: H3_YUAN_PER_SECOND for resolution in H3_RESOLUTIONS}
     yuan_per_image = 0.0
     prompt_limit = H3_PROMPT_LIMIT

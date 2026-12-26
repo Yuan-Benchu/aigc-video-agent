@@ -46,7 +46,10 @@ def spread(total: int, count: int) -> list[int]:
 
 
 def usual_seconds(project: dict, longest: int) -> list[int]:
-    """还没人定过时每一镜几秒：用户说过整条要多长就平摊，没说就每镜 3 秒。longest 是现有的型号一次最多出几秒。"""
+    """还没人定过时每一镜几秒：分镜稿里写了就照稿子；没写的，用户说过整条要多长就平摊，没说就每镜 3 秒。longest 是现有的型号一次最多出几秒。"""
+    planned = [min(max(round(shot.get("seconds") or 0), SHOT_SECONDS[0]), SHOT_SECONDS[-1]) for shot in project["shots"]]
+    if all(shot.get("seconds") for shot in project["shots"]) and sum(planned) <= longest:
+        return planned
     count = len(project["shots"])
     wanted = (project.get("film_params") or {}).get("duration_seconds") or count * USUAL_SHOT_SECONDS
     return spread(max(count, min(int(wanted), longest, count * SHOT_SECONDS[-1])), count)

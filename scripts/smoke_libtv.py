@@ -9,6 +9,7 @@ LibTV 是假的（scripts/fake_libtv.py），开在本机另一个端口上，�
 
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import socket
@@ -22,6 +23,7 @@ from urllib.request import urlopen
 from playwright.sync_api import Error, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+os.environ["PRACTICE_MODEL"] = "1"  # 走查用画假图的假接口，平台那个进程会跟着打开它
 KLING = "libtv-kling-4-5"
 WIDTHS = (1440, 375)
 SERVER = """
@@ -85,6 +87,7 @@ def exercise(page, base: str, libtv: str, shoot) -> None:
         tab.close()
 
     page.goto(base)
+    find("#tab-tasks").click()  # 打开先是创作助手那一页
     find("#task-empty").wait_for()
     find("#capability-options label", has_text="图生视频").click()
     find("#prompt").fill("一只橘猫在列车窗边打盹，尾巴慢慢晃，窗外的海一直往后退。")

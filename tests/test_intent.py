@@ -468,7 +468,7 @@ def test_the_model_follows_the_tags_and_a_better_one_elsewhere_is_named():
     assert [row["name"] for row in with_sound["comparison"] if row["picked"]] == ["MiniMax H3（海螺 3.0）"]
 
     fluffy = choose_model("video_clip", "t2v", models, [], style="fluffy")
-    assert fluffy["id"] == "bailian-wan3-video" and fluffy["basis"] == "default"  # 两个都没依据，分不出先后
+    assert fluffy["id"] == "siliconflow-minimax-h3" and fluffy["basis"] == "default"  # 两个都没依据，分不出先后，用默认排在前面的
     assert fluffy["market_best"]["name"] == "Seedance 2.5" and fluffy["market_best"]["status"] == "平台还没接"
 
     # 总分打平时看谁更对标签：wan3.0 画面稳定过了关（加分），但用户点名要声音，声音是 H3 的强项

@@ -305,8 +305,10 @@ async def edit_look(project_id: str, request: Request, subject: str = Form(""), 
 
 
 @router.put("/{project_id}/shots/{index}")
-async def edit_shot(project_id: str, index: int, request: Request, scene: str = Form(...), motion: str = Form("")) -> dict:
-    project = _run(request, lambda: _workflow(request).edit_shot(project_id, index, scene=scene, motion=motion))
+async def edit_shot(
+    project_id: str, index: int, request: Request, scene: str = Form(...), motion: str = Form(""), speech: str | None = Form(None),
+) -> dict:
+    project = _run(request, lambda: _workflow(request).edit_shot(project_id, index, scene=scene, motion=motion, speech=speech))
     return {"storyboard": _view(request, project)}
 
 

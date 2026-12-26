@@ -11,6 +11,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { width: 1920px; background: var(--page); color: var(--ink); font: 16px/1.5 "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
   section { padding: 40px 48px; }
+  #framework { min-height: 1674px; }  /* 出 framework.png 的大小固定是 3840×3348 */
   h1 { font-size: 30px; line-height: 1.3; }
   .sub { margin: 4px 0 22px; color: var(--muted); font-size: 17px; }
   .map { display: grid; grid-template-columns: 1fr 292px; gap: 18px; }
@@ -56,13 +57,13 @@
       <div class="layers">
         <div class="layer user"><div class="name">用户层</div><div class="body"><div class="row" style="grid-template-columns: 1.15fr 1fr 1.3fr">
           <div class="card plain"><strong>用户的一句话</strong><br>「生成一个小猫的短剧视频」</div>
-          <div class="card plain"><strong>对话框</strong><br>打字，传一张图，接着聊</div>
-          <div class="card plain"><strong>人说了算的地方</strong><br>改正类别，改大纲，改镜头，挑图，盲评</div>
+          <div class="card plain"><strong>创作助手</strong><br>聊天，传图，右边摆着稿子</div>
+          <div class="card plain"><strong>人说了算的地方</strong><br>改稿子，改镜头，挑图，点开始生成，盲评</div>
         </div></div></div>
         <div class="flow"><span>↓ 一句话进来</span><span>↑ 方案和理由、分镜图、成片，交回给人看</span></div>
         <div class="layer agent"><div class="name">Agent<br>层</div><div class="body"><div class="row steps" id="agent" style="grid-template-columns: repeat(3, 1fr); gap: 14px 18px"></div>
-          <div class="row" style="grid-template-columns: 1fr; margin-top: 14px"><div class="card"><p><b>应用层：能办的事，数得清</b>广告视频，短剧视频，讲解和记录视频，海报，图片，单段视频，改现成的片子，评测。兜底两类：先问一句，办不了。意图识别就是把用户的话对到这张表上。</p></div></div></div></div>
-        <div class="flow"><span>↓ 命中哪条流程，就按它的步骤一个个调用</span><span>↑ 每一步的结果</span></div>
+          <div class="row" style="grid-template-columns: 1fr; margin-top: 14px"><div class="card"><p><b>能办的事</b>聊想法，写剧本和分镜，出图、出单段视频，分镜送进工坊开拍，改现成的片子，看评测。要办哪件事，创作助手看着前后文定。</p></div></div></div></div>
+        <div class="flow"><span>↓ 下一步用哪样工具，助手看着结果定</span><span>↑ 每一步的结果</span></div>
         <div class="layer ability"><div class="name">能力层</div><div class="body"><div class="row steps" id="ability" style="grid-template-columns: repeat(5, 1fr); gap: 18px"></div></div></div>
         <div class="flow"><span>↓ 只通过统一接口调用，换型号主要动下面这一层</span><span>↑ 图、视频、文字、分数</span></div>
         <div class="layer model"><div class="name">模型和<br>工具层</div><div class="body"><div class="row" id="model" style="grid-template-columns: repeat(5, 1fr)"></div></div></div>
@@ -70,7 +71,7 @@
       <div class="loops">
         <div class="loop"><strong>回路一：评测 → 选型号</strong>同一套题各型号都跑，成绩存成表，下次选型号先看它。</div>
         <div class="loop"><strong>回路二：用户的动作 → 指标</strong>改没改、挑没挑、重出几次，都记下来算采纳率。</div>
-        <div class="loop todo"><strong>回路三：改过的稿 → 例句（下一步）</strong>用户改过的大纲攒够了，挑好的放回提示词当例子。</div>
+        <div class="loop todo"><strong>回路三：改过的稿 → 例句（下一步）</strong>用户改过的稿攒够了，挑好的放回提示词当例子。</div>
       </div>
       <p class="legend">层和层之间只通过接口打交道：新接一个型号，只动最下面一层和型号资料表。实线是做好的，虚线是下一步。</p>
     </div>

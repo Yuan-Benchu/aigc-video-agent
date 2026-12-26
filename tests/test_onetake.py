@@ -622,3 +622,12 @@ def test_without_a_key_people_can_still_paste_their_own(studio, monkeypatch, goo
     pasted = studio.client.put(f"{studio.root}/onetake", data={"prompt": good}).json()["onetake"]
     assert pasted["check"]["passed"] and not pasted["can_write"] and make_it(studio).json()["created"]
     assert studio.client.get("/api/storyboards/nope/onetake").status_code == 404
+
+
+def test_seconds_written_in_the_storyboard_are_used_first():
+    from app.storyboard.onetake import usual_seconds
+
+    shots = [{"seconds": 5.0}, {"seconds": 2.0}, {"seconds": 3.0}]
+    assert usual_seconds({"shots": shots, "film_params": {"duration_seconds": 30}}, longest=15) == [5, 2, 3]
+    assert sum(usual_seconds({"shots": shots}, longest=6)) <= 6  # 一次出不了这么长，照旧平摊
+    assert usual_seconds({"shots": [{}, {}]}, longest=15) == [3, 3]  # 老项目没写秒数

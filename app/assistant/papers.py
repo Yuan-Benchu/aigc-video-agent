@@ -1,0 +1,140 @@
+"""稿子：助手写的剧本、分镜和别的文字稿。摆在聊天右边，助手能改，用户也能直接改，谁改的、改过几版都留着。
+
+一份稿子一个文件：<目录>/<对话号>_<稿子号>.json，只存在本机。里面是一版一版的内容，只往后加，改坏了找得回来。
+只有一种情况不加新版：用户在稿纸上接连改几个字，每停一下就存一次，都算他的同一版，不然翻旧版时全是只差一个字的。
+
+稿子长什么样在 paper_shape.py，查毛病在 paper_checks.py，转成文字在 paper_text.py。外面用的名字都从这里拿。
+"""
+
+from __future__ import annotations
+
+import re
+import threading
+import time
+from pathlib import Path
+
+from app.assistant.paper_checks import check, facts
+from app.assistant.paper_shape import PaperError, apply_changes, clean
+from app.assistant.paper_text import to_markdown, to_project_plan, to_text, what_changed
+from app.evaluation.records import _when_free, read_json, write_json
+
+__all__ = [
+    "PaperError", "PaperStore", "StalePaper", "apply_changes", "check", "clean", "facts", "to_markdown", "to_project_plan", "to_text", "what_changed",
+]
+
+
+class StalePaper(ValueError):
+    """他是照着旧的那版改的，这期间稿子又被改过。硬存下去会把新的盖掉。"""
+
+
+class PaperStore:
+    """每个动作从读到写都锁着：用户在稿纸上改，助手在后台也在改，不锁会互相盖掉。"""
+
+    def __init__(self, directory: Path) -> None:
+        self._directory = directory
+        self._lock = threading.RLock()
+
+    def save(self, conversation_id: str, paper_type: str, content: dict, *, by: str, note: str = "", paper_id: str = "", base: int = 0) -> dict:
+        """by 是 agent 或 user。paper_id 空就新开一份。和最后一版一个字不差的，不多记一版。
+
+        base 是照着哪一次存的（revision）改的，这期间又被改过就不存，抛 StalePaper；0 是不查。
+        不能只比第几版：人接连改几次算同一版，两个标签页都照着第 2 版改，后存的会把先存的盖掉，还找不回来。
+        """
+        content = clean(paper_type, content)
+        with self._lock:
+            paper = self._read(conversation_id, paper_id) if paper_id else self._blank(conversation_id, paper_type)
+            if paper["type"] != paper_type:
+                raise PaperError(f"{paper_id} 不是这一种稿子，存不进去。要新写一份就把稿子号留空")
+            if base and base != _revision(paper):
+                raise StalePaper("这份稿子刚被改过，先看最新的")
+            versions = paper["versions"]
+            if versions and versions[-1]["content"] == content:
+                return self._view(conversation_id, paper)
+            still_editing = by == "user" and versions and versions[-1]["by"] == "user"
+            if still_editing:
+                versions[-1] |= {"at": time.time(), "note": note or versions[-1]["note"], "content": content}
+                self._write(conversation_id, paper)
+            else:
+                self._add(conversation_id, paper, content, by, note)
+            return self._view(conversation_id, paper)
+
+    def save_by_hand(self, conversation_id: str, paper_id: str, content: dict, base: int) -> dict:
+        """用户在稿纸上改的。base 是他拿到的那份的 revision。"""
+        with self._lock:
+            paper = self._read(conversation_id, paper_id)
+            return self.save(conversation_id, paper["type"], content, by="user", paper_id=paper_id, base=base or -1)
+
+    def get(self, conversation_id: str, paper_id: str, version: int = 0) -> dict:
+        with self._lock:
+            return self._view(conversation_id, self._read(conversation_id, paper_id), version)
+
+    def list(self, conversation_id: str) -> list[dict]:
+        with self._lock:
+            papers = [read_json(path) for path in self._path(conversation_id).parent.glob(f"{conversation_id}_*.json")]
+            papers.sort(key=lambda paper: paper["versions"][-1]["at"], reverse=True)
+            views = [self._view(conversation_id, paper) for paper in papers]
+        return [{name: value for name, value in view.items() if name != "content"} for view in views]
+
+    def restore(self, conversation_id: str, paper_id: str, version: int, by: str) -> dict:
+        """抄成新的一版，不退回去：退错了，刚才那版也还在。"""
+        with self._lock:
+            paper = self._read(conversation_id, paper_id)
+            self._add(conversation_id, paper, _version(paper, version)["content"], by, f"换回第 {version} 版")
+            return self._view(conversation_id, paper)
+
+    def delete_all(self, conversation_id: str) -> None:
+        with self._lock:
+            for left in self._path(conversation_id).parent.glob(f"{conversation_id}_*"):
+                _when_free(left.unlink)
+
+    def _path(self, conversation_id: str, paper_id: str = "note-1") -> Path:
+        # 两个号都会从网址里来：只认自己起的那种写法，别的一律当成没有，免得被拿来拼出别处的路径
+        if not re.fullmatch(r"[0-9a-f]{32}", conversation_id) or not re.fullmatch(r"(script|storyboard|note)-[1-9][0-9]{0,4}", paper_id):
+            raise KeyError(paper_id)
+        return self._directory / f"{conversation_id}_{paper_id}.json"
+
+    def _read(self, conversation_id: str, paper_id: str) -> dict:
+        path = self._path(conversation_id, paper_id)
+        if not path.is_file():
+            raise KeyError(paper_id)
+        return read_json(path)
+
+    def _blank(self, conversation_id: str, paper_type: str) -> dict:
+        used = [int(path.stem.rpartition("-")[2]) for path in self._path(conversation_id).parent.glob(f"{conversation_id}_{paper_type}-*.json")]
+        return {"id": f"{paper_type}-{max(used, default=0) + 1}", "type": paper_type, "versions": []}
+
+    def _add(self, conversation_id: str, paper: dict, content: dict, by: str, note: str) -> None:
+        paper["versions"].append({"n": len(paper["versions"]) + 1, "at": time.time(), "by": by, "note": note, "content": content})
+        self._write(conversation_id, paper)
+
+    def _write(self, conversation_id: str, paper: dict) -> None:
+        paper["revision"] = paper.get("revision", max(len(paper["versions"]) - 1, 0)) + 1
+        write_json(self._path(conversation_id, paper["id"]), paper)
+
+    def _view(self, conversation_id: str, paper: dict, version: int = 0) -> dict:
+        """毛病现查，不存：剧本改了，照着它写的分镜就可能对不上了。"""
+        shown = _version(paper, version or len(paper["versions"]))
+        content = shown["content"]
+        return {
+            "id": paper["id"], "type": paper["type"], "title": content["title"], "version": shown["n"], "revision": _revision(paper),
+            "versions": [{name: one[name] for name in ("n", "at", "by", "note")} for one in paper["versions"]],
+            "content": content,
+            "checks": check(paper["type"], content, self._script_of(conversation_id, content)),
+            "facts": facts(paper["type"], content),
+        }
+
+    def _script_of(self, conversation_id: str, content: dict) -> dict | None:
+        """分镜照着的那份剧本，最新的一版。没写照着哪份、或者那份不在，就不对着查。"""
+        path = self._path(conversation_id, content["script_id"]) if content.get("script_id") else None
+        return read_json(path)["versions"][-1]["content"] if path and path.is_file() else None
+
+
+def _revision(paper: dict) -> int:
+    """存过几次。每存一次加一，人接连改、没记成新版的也算。"""
+    return paper.get("revision", len(paper["versions"]))
+
+
+def _version(paper: dict, number: int) -> dict:
+    if not 1 <= number <= len(paper["versions"]):
+        raise KeyError(number)
+    return paper["versions"][number - 1]

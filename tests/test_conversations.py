@@ -1,4 +1,4 @@
-"""对话断了接着来：先存再判断、页面不在也照样写完、断线从下一条接着收、重发不多问、重启以后接着写。不联网。"""
+"""对话断了接着来：先存再办、页面不在也照样办完、断线从下一条接着收、重发不多问、重启以后接着办、能停能删。不联网。"""
 
 from __future__ import annotations
 
@@ -8,60 +8,71 @@ import shutil
 import subprocess
 import threading
 import time
+from base64 import b64decode
+from io import BytesIO
 from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 
+from app.assistant import conversations
+from app.assistant.minds import PICTURE_SIDE
 from app.config import PROJECT_ROOT
-from app.intent import conversations
-from app.intent.offline import SUBMITTED_NOTE
+from app.evaluation.records import write_json
 from app.main import create_app
+from tests.fake_minds import Script, fake_claude
 from tests.provider_helpers import PNG_SIGNATURE
-from tests.test_intent import API_KEY, answer, claude_reply, fake_claude, settings_for
+from tests.test_intent import settings_for
 
 ID = "0123456789abcdef0123456789abcdef"
 WAIT_SECONDS = 10
-CAT = "生成一个小猫的短剧视频"
-DRAMA = answer("short_drama", brief="小猫够毛线球", style="fluffy", use="story")
-CELLS = {"named": ["小猫"], "title": "够毛线球", "hero": "灰猫", "want": "毛线球", "trouble": "门关着", "turn": "拽上来", "ending": "睡着了", "tone": "暖", "ask": ""}
+CAT = "写个小猫够毛线球的短剧"
+NOTE = {"change_note": "初稿", "title": "够毛线球", "text": "灰猫趴在窗台上。"}
+
+
+def small_picture() -> bytes:
+    kept = BytesIO()
+    Image.new("RGB", (4, 4), "red").save(kept, "PNG")
+    return kept.getvalue()
+
+
+def until(done) -> None:
+    deadline = time.monotonic() + WAIT_SECONDS
+    while not done():
+        assert time.monotonic() < deadline, "等太久了"
+        time.sleep(0.01)
 
 
 class Talk:
-    """跟平台聊一次。judged、written 是大模型怎么判、怎么写，asked 是它被问了哪几步。hold 让它在某一步收到了先不回。"""
+    """跟助手聊一次。它照 script 里的步子演；hold 让它收到下一次提问先不回，let_go 再放开。"""
 
-    def __init__(self, client: TestClient, conversation_id: str = ID) -> None:
-        self.client, self.root = client, f"/api/intent/conversations/{conversation_id}"
+    def __init__(self, client: TestClient, *steps, conversation_id: str = ID) -> None:
+        self.client, self.root = client, f"/api/conversations/{conversation_id}"
         self.path = client.app.state.conversations._path(conversation_id)
-        self.judged, self.written = DRAMA, CELLS
-        self.asked: list[str] = []
-        self.messages: list[str] = []
-        self.held, self.gate = "", threading.Event()
-        client.app.state.intent_client, _ = fake_claude(self._reply)
+        self.script = Script(*steps)
+        self.gate = threading.Event()
+        self.gate.set()
+        client.app.state.intent_client = fake_claude(self.script)
 
-    def _reply(self, request):
-        body = json.loads(request.content)
-        step = "write" if any(writer in body["system"][0]["text"] for writer in ("大纲编写员", "改写员")) else "judge"
-        self.messages.append(body["messages"][0]["content"])
-        self.asked.append(step)
-        if step == self.held:
-            self.gate.wait(WAIT_SECONDS)
-        answered = self.written if step == "write" else self.judged
-        return claude_reply(answered) if isinstance(answered, dict) else answered
+    def plays(self, *steps) -> None:
+        self.script.steps = list(steps)
 
-    def hold(self, step: str) -> None:
-        self.held = step
+    def held(self, step: dict):
+        """这一步先不回，等 let_go。"""
         self.gate.clear()
 
-    def let_go(self) -> None:
-        self.held = ""
-        self.gate.set()
+        def wait(_):
+            self.gate.wait(WAIT_SECONDS)
+            return step
+
+        return wait
 
     def post(self, path: str, **fields):
         return self.client.post(self.root + path, data=fields)
 
     def say(self, text: str, request_id: str = "", **fields):
-        return self.post("/say", text=text, request_id=request_id or text, method="claude", **fields)
+        return self.post("/say", text=text, request_id=request_id or text, **fields)
 
     def listen(self, after: int = 0, headers: dict | None = None) -> tuple[list[int], dict]:
         """听到它说办完了为止。回（收到了第几条到第几条，最后那句）。"""
@@ -75,53 +86,56 @@ class Talk:
     def kinds(self) -> list[str]:
         return [item["type"] for item in self.items()]
 
-    def until_asked(self, step: str, times: int = 1) -> None:
-        until(lambda: self.asked.count(step) >= times)
+    def until_asked(self, times: int) -> None:
+        until(lambda: len(self.script.asked) >= times)
 
 
-def until(done) -> None:
-    deadline = time.monotonic() + WAIT_SECONDS
-    while not done():
-        assert time.monotonic() < deadline, "等太久了"
-        time.sleep(0.01)
+WRITES_THEN_TALKS = ({"use": [("write_note", NOTE)]}, {"say": "写好了。"})
 
 
 @pytest.fixture
 def client(tmp_path):
-    with TestClient(create_app(settings_for(tmp_path, anthropic_api_key=API_KEY))) as opened:
+    with TestClient(create_app(settings_for(tmp_path))) as opened:
         yield opened
 
 
 @pytest.fixture
 def talk(client):
-    opened = Talk(client)
+    opened = Talk(client, *WRITES_THEN_TALKS)
     yield opened
-    opened.let_go()
+    opened.gate.set()
 
 
 # ---- 先存，再办 ----
 
 def test_the_sentence_is_on_disk_before_the_model_is_asked(talk):
-    talk.hold("judge")
+    talk.plays(talk.held({"say": "在呢。"}))
     assert talk.say(CAT).json() == {"received": CAT}  # 大模型还没回，页面已经知道收到了
-    talk.until_asked("judge")
+    talk.until_asked(1)
     assert [item["text"] for item in json.loads(talk.path.read_text(encoding="utf-8"))["items"]] == [CAT]
 
 
-def test_the_outline_gets_written_with_no_page_open(talk):
+def test_a_turn_is_finished_with_no_page_open(talk):
     talk.say(CAT)
-    until(lambda: talk.kinds() == ["said", "plan", "draft"])  # 一次都没有去听
-    plan, draft = talk.items()[1]["plan"], talk.items()[2]
-    assert draft["plan_id"] == plan["plan_id"] and draft["draft"]["prompt"].startswith("片名：够毛线球")
-    assert talk.client.app.state.feedback_store.get_plan(plan["plan_id"])["draft"] == draft["draft"]["prompt"]  # 指标那边也记得
-    assert talk.asked == ["judge", "write"]
+    until(lambda: talk.kinds() == ["said", "step", "reply"])  # 一次都没有去听
+    said, step, reply = talk.items()
+    assert step["paper"]["title"] == "够毛线球" and reply["text"] == "写好了。"
+    assert talk.client.get(f"{talk.root}/papers/note-1").json()["paper"]["content"]["text"] == NOTE["text"]
+
+
+def test_what_is_kept_for_the_model_never_reaches_the_page(talk):
+    talk.say(CAT)
+    talk.listen()
+    kept = json.loads(talk.path.read_text(encoding="utf-8"))["items"][1]
+    assert kept["_call"]["input"] == NOTE and "第 1 版" in kept["_result"]
+    assert not [key for item in talk.items() for key in item if key.startswith("_")]
 
 
 def test_another_start_of_the_platform_reads_the_same_conversation(talk, tmp_path):
     talk.say(CAT)
     talk.listen()
     before = talk.client.get(talk.root).json()
-    with TestClient(create_app(settings_for(tmp_path, anthropic_api_key=API_KEY))) as reopened:
+    with TestClient(create_app(settings_for(tmp_path))) as reopened:
         assert reopened.get(talk.root).json() == before
         assert Talk(reopened).listen() == ([1, 2, 3], {"cut": False, "gone": False})
 
@@ -136,283 +150,237 @@ def test_after_a_dropped_line_it_continues_from_the_next_record(talk):
     assert talk.listen(after=3) == ([], {"cut": False, "gone": False})
 
 
-def test_each_record_is_sent_the_moment_it_is_done(talk):
-    """大纲还在写的时候，方案已经送到了；写好了接着在同一条线上送过来。"""
-    talk.hold("write")
-    talk.say(CAT)
-    talk.until_asked("write")
+def test_the_page_sees_the_words_while_they_are_being_written(talk, monkeypatch):
+    """写到一半，说的话、稿子已经写好的那几格都送得过来；存成记录以后，正在写的那一段就清空。"""
+    monkeypatch.setattr(conversations, "CHECK_SECONDS", 0)
     request = SimpleNamespace(app=talk.client.app, headers={}, is_disconnected=lambda: asyncio.sleep(0, False))
+    store = talk.client.app.state.conversations
+    job = store.say(ID, {"request_id": "r", "text": CAT, "who": "auto", "picture": None, "quote": None, "view": None})
+    script = json.dumps({"title": "买家", "beats": [{"seconds": 7, "picture": "女儿推开老房子的门"}]}, ensure_ascii=False)
 
-    async def listen() -> list[str]:
-        got = []
-        async for piece in (await conversations.stream_conversation(ID, request)).body_iterator:
-            got.append(piece.split("\n")[0])
-            if piece.startswith("id: 2"):
-                assert talk.kinds() == ["said", "plan"]
-                talk.let_go()
-        return got
+    async def listen() -> list[dict]:
+        seen, stream = [], (await conversations.stream_conversation(ID, request)).body_iterator
+        async for piece in stream:
+            if piece.startswith("event: live"):
+                seen.append(json.loads(piece.split("data: ")[1]))
+                if len(seen) == 1:
+                    job.show(text="我先写个开头 <choi")
+                elif len(seen) == 2:
+                    job.show(tool="write_script", written=script[: script.index("老房子")])
+                elif len(seen) == 3:
+                    job.record("reply", text="好了", choices=[], _said="好了")
+        return seen
 
-    assert asyncio.run(listen()) == [f"retry: {conversations.RECONNECT_MILLISECONDS}", "id: 1", "id: 2", "id: 3", "event: done"]
+    first, words, writing = asyncio.run(listen())[:3]
+    assert first["status"] == "想一想…" and words["text"] == "我先写个开头"  # 半个标签不给人看
+    assert writing["status"] == "写剧本…" and writing["draft"] == {"type": "script", "content": {"title": "买家", "beats": [{"seconds": 7, "picture": "女儿推开"}]}}
+    assert job.live()["draft"] is None
 
 
 def test_the_same_request_never_asks_twice(talk):
-    talk.hold("judge")
+    talk.plays(talk.held(WRITES_THEN_TALKS[0]), WRITES_THEN_TALKS[1])
     talk.say(CAT, "r1")
-    talk.until_asked("judge")
-    assert talk.say(CAT, "r1").status_code == 200  # 正在判断的时候又来一次
-    talk.let_go()
+    talk.until_asked(1)
+    assert talk.say(CAT, "r1").status_code == 200  # 正在办的时候又来一次
+    talk.gate.set()
     talk.listen()
     assert talk.say(f"  {CAT} ", "r1").status_code == 200  # 办完了以后又来一次
-    assert talk.listen()[0] == [1, 2, 3] and talk.asked == ["judge", "write"]
-    refused = talk.say("画一只狗", "r1")
-    assert refused.status_code == 409 and talk.kinds() == ["said", "plan", "draft"]
+    assert talk.listen()[0] == [1, 2, 3] and len(talk.script.asked) == 2
+    assert talk.say("画一只狗", "r1").status_code == 409 and talk.kinds() == ["said", "step", "reply"]
 
 
 def test_the_next_sentence_waits_for_the_last_one(talk):
-    talk.hold("judge")
+    talk.plays(talk.held({"say": "在呢。"}), {"say": "好。"})
     talk.say(CAT)
-    talk.until_asked("judge")
+    talk.until_asked(1)
     assert talk.say("画一只狗").status_code == 409  # 另一个标签页抢着说
-    talk.let_go()
+    talk.gate.set()
     talk.listen()
-    assert talk.kinds() == ["said", "plan", "draft"] and talk.say("画一只狗").status_code == 200
+    assert talk.say("画一只狗").status_code == 200
 
 
 # ---- 平台重启 ----
 
-@pytest.mark.parametrize(("left", "missing"), [(1, ["judge", "write"]), (2, ["write"])])
-def test_after_a_restart_only_the_missing_steps_are_asked_again(talk, tmp_path, left, missing):
+def cut_after(talk: Talk, left: int) -> None:
+    """办到第几条被杀掉。"""
+    saved = json.loads(talk.path.read_text(encoding="utf-8"))
+    talk.path.write_text(json.dumps({**saved, "items": saved["items"][:left]}, ensure_ascii=False), encoding="utf-8")
+
+
+def test_after_a_restart_it_goes_on_from_what_is_already_done(talk, tmp_path):
     talk.say(CAT)
     talk.listen()
-    saved = json.loads(talk.path.read_text(encoding="utf-8"))
-    talk.path.write_text(json.dumps({**saved, "items": saved["items"][:left]}, ensure_ascii=False), encoding="utf-8")  # 办到这里被杀掉
-    with TestClient(create_app(settings_for(tmp_path, anthropic_api_key=API_KEY))) as reopened:
-        again = Talk(reopened)
-        assert again.listen(after=left) == ([], {"cut": True, "gone": False}) and again.asked == []  # 只说断了，不自己花钱
+    cut_after(talk, 2)  # 稿子写好了，话还没说
+    with TestClient(create_app(settings_for(tmp_path))) as reopened:
+        again = Talk(reopened, {"say": "刚才写好了。"})
+        assert again.listen(after=2) == ([], {"cut": True, "gone": False}) and again.script.asked == []  # 只说断了，不自己花钱
         assert again.post("/resume").status_code == 200
         assert again.post("/resume").status_code == 200  # 连点两下
-        assert again.listen()[1]["cut"] is False
-        assert again.asked == missing and again.kinds() == ["said", "plan", "draft"]
+        assert again.listen()[1]["cut"] is False and again.kinds() == ["said", "step", "reply"]
+        (asked,) = again.script.asked
+        done = asked["messages"][-1]["content"][0]
+        assert done["type"] == "tool_result" and "第 1 版" in done["content"][0]["text"]  # 它知道稿子已经写过了，不再写一遍
         again.post("/resume")  # 都办完了，再点也不多问
-        assert again.listen()[0] == [1, 2, 3] and again.asked == missing
+        assert again.listen()[0] == [1, 2, 3] and len(again.script.asked) == 1
+
+
+def test_cut_off_right_after_it_spoke_still_goes_on(talk, tmp_path):
+    talk.plays({"say": "我先写一稿。", "use": [("write_note", NOTE)]}, {"say": "写好了。"})
+    talk.say(CAT)
+    talk.listen()
+    cut_after(talk, 2)  # 话说了，工具还没用
+    with TestClient(create_app(settings_for(tmp_path))) as reopened:
+        again = Talk(reopened, *WRITES_THEN_TALKS)
+        again.post("/resume")
+        again.listen()
+        assert again.kinds() == ["said", "note", "step", "reply"]
+        assert again.script.asked[0]["messages"][-1]["role"] == "user"  # 最后一句不是用户的，接口不收
 
 
 def test_sending_the_same_sentence_again_after_a_restart_carries_on(talk, tmp_path):
     talk.say(CAT, "r1")
     talk.listen()
-    saved = json.loads(talk.path.read_text(encoding="utf-8"))
-    talk.path.write_text(json.dumps({**saved, "items": saved["items"][:2]}, ensure_ascii=False), encoding="utf-8")
-    with TestClient(create_app(settings_for(tmp_path, anthropic_api_key=API_KEY))) as reopened:
-        again = Talk(reopened)
+    cut_after(talk, 2)
+    with TestClient(create_app(settings_for(tmp_path))) as reopened:
+        again = Talk(reopened, {"say": "接着说。"})
         again.say(CAT, "r1")
         again.listen()
-        assert again.asked == ["write"] and again.kinds() == ["said", "plan", "draft"]
+        assert len(again.script.asked) == 1 and again.kinds() == ["said", "step", "reply"]
 
 
-# ---- 没办成 ----
+# ---- 没办成、停下 ----
 
-def test_a_failed_outline_says_why_and_can_be_written_again(talk):
-    talk.written = claude_reply("", stop_reason="refusal")
+def test_a_failure_says_why_and_trying_again_keeps_what_was_done(talk):
+    talk.plays(WRITES_THEN_TALKS[0], 500, 500)
     talk.say(CAT)
     talk.listen()
-    failed = talk.items()[-1]
-    assert failed["draft"] is None and "安全规则" in failed["problem"]
-    talk.written = CELLS
+    assert talk.kinds() == ["said", "step", "problem"] and "Claude 接口报错（500）" in talk.items()[-1]["text"]
+    talk.plays({"say": "写好了。"})
     talk.post("/resume")
     talk.listen()
-    assert talk.kinds() == ["said", "plan", "draft", "again", "draft"] and talk.items()[-1]["draft"]
-    assert talk.asked == ["judge", "write", "write"]  # 方案还在，不用重新判断
+    assert talk.kinds() == ["said", "step", "problem", "again", "reply"] and len(talk.script.asked) == 4
 
 
-def test_a_failed_judgement_ends_with_a_reason_instead_of_waiting_forever(talk, monkeypatch):
-    talk.judged = claude_reply("这不是约定的格式")
+def test_an_error_nobody_thought_of_does_not_hang_the_page(talk, monkeypatch):
+    monkeypatch.setattr(conversations, "run_turn", lambda *_: 1 / 0)
     talk.say(CAT)
-    assert talk.listen()[1]["cut"] is False
-    assert talk.kinds() == ["said", "problem"] and "约定的格式" in talk.items()[-1]["text"]
-
-    monkeypatch.setattr(conversations, "plan_for", lambda *_, **__: 1 / 0)  # 谁也没想到的错
-    talk.say("再来一句")
     assert talk.listen()[1]["cut"] is False and "没想到的错" in talk.items()[-1]["text"]
 
 
-def test_nothing_is_written_when_there_is_no_form_to_put_it_in(talk):
-    """要改片子、看成绩的，页面上没有地方放稿子，写了也是白花钱。"""
-    for intent in ("recut", "evaluate", "clarify", "out_of_scope"):
-        talk.judged = answer(intent, brief="把第二段换掉", style="fluffy", needs=["motion"])
-        talk.say(f"换掉第二段（{intent}）")
-        assert talk.listen()[1]["cut"] is False
-    assert talk.asked == ["judge"] * 4 and talk.kinds() == ["said", "plan"] * 4
+def test_stopping_keeps_the_words_said_so_far_and_drops_what_comes_later(talk):
+    talk.plays(talk.held({"say": "晚到的话"}), {"say": "行，听你的。"})
+    talk.say(CAT)
+    talk.until_asked(1)
+    _, job = talk.client.app.state.conversations.look(ID)
+    job.show(text="我打算先写")
+    assert talk.post("/stop").status_code == 200
+    assert talk.items()[-1] | {"at": 0} == {"n": 2, "at": 0, "type": "dropped", "text": "我打算先写"}
+    talk.gate.set()
+    until(lambda: not talk.client.app.state.background_jobs)
+    assert talk.kinds() == ["said", "dropped"]
+    talk.say("先别写，聊聊")
+    talk.listen()
+    history = talk.script.asked[-1]["messages"]
+    assert history[1]["content"][0]["text"] == "我打算先写" and "他点了停" in history[-1]["content"][0]["text"]  # 下一句它知道刚才被叫停了
+    assert talk.post("/stop").status_code == 200 and talk.kinds()[-1] == "reply"  # 没有在办的，点了也没事
+
+
+def test_stopping_before_the_first_tool_is_done_does_not_break_later_sentences(talk):
+    """它说了「我先写一稿」、工具还没用就被叫停。以前这样以后，这个对话每一句都报错。"""
+    talk.plays({"say": "好。"}, {"say": "我先写一稿。", "use": [("write_note", NOTE)]})
+    talk.say("在吗")
+    talk.listen()
+    talk.say(CAT)
+    talk.listen()
+    cut_after(talk, 4)  # 在吗、好、写个短剧、我先写一稿
+    talk.post("/stop")
+    talk.plays({"say": "在。"})
+    talk.say("还在吗")
+    talk.listen()
+    assert talk.kinds()[-2:] == ["said", "reply"]
+
+
+def test_conversations_from_the_old_version_still_go_on(talk):
+    old = [{"type": "said", "text": "画只猫", "request_id": "a", "picture": None}, {"type": "plan", "plan": {"memo": "走文生图。内容：猫"}, "kept": False, "writes": False},
+           {"type": "said", "text": "换成狗", "request_id": "b", "picture": None}, {"type": "dropped", "step": "judge"}]
+    write_json(talk.path, {"id": ID, "at": 0, "items": [{"n": number, "at": number, **item} for number, item in enumerate(old, start=1)], "desk": {}})
+    assert talk.listen(after=4)[1] == {"cut": False, "gone": False}
+    talk.plays({"say": "画的是狗。"})
+    talk.say("现在画的是什么")
+    talk.listen()
+    assert talk.kinds()[-1] == "reply" and "走文生图。内容：猫" in json.dumps(talk.script.asked[-1]["messages"], ensure_ascii=False)
+    saved = json.loads(talk.path.read_text(encoding="utf-8"))
+    talk.path.write_text(json.dumps({**saved, "items": saved["items"][:2]}), encoding="utf-8")
+    assert talk.listen(after=2)[1]["cut"] is False  # 停在旧的方案上，是办完了，不是断了
+
+
+def test_trying_again_works_even_after_an_older_plan_was_used(talk):
+    talk.plays(500, 500, {"say": "这回好了。"})
+    talk.say(CAT)
+    talk.listen()
+    talk.post("/submitted", plan_id="x", message="已提交")
+    talk.post("/resume")
+    talk.listen()
+    assert talk.kinds() == ["said", "problem", "submitted", "again", "reply"]
 
 
 def test_too_long_or_empty_sentences_are_refused_before_they_are_kept(talk):
-    assert talk.say("猫" * 501, "long").status_code == 400 and talk.say("   ", "blank").status_code == 400
-    assert talk.post("/say", text="猫", request_id="x", method="magic").status_code == 400
-    assert not talk.path.is_file()
+    for text in ("   ", "猫" * (conversations.MAX_TEXT_LENGTH + 1)):
+        assert talk.say(text, "r").status_code == 400
+    assert talk.post("/say", text="猫", request_id="r", who="谁").status_code == 400
+    assert talk.post("/say", text="猫", request_id="r", quote="[1]").status_code == 400
+    assert not talk.path.exists()
 
 
-# ---- 人改了主意 ----
+# ---- 图、清单、用掉的方案 ----
 
-def test_an_answer_that_comes_after_the_person_took_over_is_thrown_away(talk):
-    talk.hold("write")
-    talk.say(CAT)
-    talk.until_asked("write")
-    plan_id = talk.items()[1]["plan"]["plan_id"]
-    talk.post("/drop", drawn=2)
-    talk.let_go()
-    until(lambda: not talk.client.app.state.background_jobs)  # 那一次的回话这时候才到
-    assert talk.kinds() == ["said", "plan", "dropped"] and talk.items()[-1]["step"] == "write"
-    assert talk.client.app.state.feedback_store.get_plan(plan_id)["draft"] == ""  # 没给他看过，不能算他改了草稿
-    talk.post("/drop", drawn=3)  # 没有活在办，再说一遍也不多记
-    assert talk.kinds() == ["said", "plan", "dropped"]
-
-
-@pytest.mark.parametrize("held", ["write", ""])
-def test_a_plan_the_person_never_saw_does_not_count(talk, held):
-    """方案（和稿）刚办好、页面还只画到他那句话，人就动手改了表单。刷新以后不能再冒出来，把他改的盖掉。"""
-    talk.hold(held)
-    talk.say(CAT)
-    talk.until_asked("write") if held else talk.listen()
-    talk.post("/drop", drawn=1)
-    talk.let_go()
-    until(lambda: not talk.client.app.state.background_jobs)
-    assert talk.kinds() == ["said", "unseen", *([] if held else ["unseen"]), "dropped"] and talk.items()[-1]["step"] == "judge"
-    talk.say("画一只狗")
-    talk.listen()
-    told = [message for message, step in zip(talk.messages, talk.asked) if step == "judge"][-1]
-    assert "earlier_turns" not in told and talk.client.get(talk.root).json()["used"] == []  # 下一句也不接着它说
-
-
-def test_correcting_the_kind_while_the_outline_is_being_written(talk):
-    """按错的类别写的那份不要了，马上按对的写，不用等。"""
-    talk.hold("write")
-    talk.say(CAT)
-    talk.until_asked("write")
-    wrong = talk.items()[1]["plan"]["plan_id"]
-    assert talk.say("应该是广告视频生成", corrects=wrong, intent="ad_video").status_code == 200
-    talk.until_asked("write", 2)
-    talk.let_go()
-    talk.listen()
-    until(lambda: not talk.client.app.state.background_jobs)
-    assert talk.kinds() == ["said", "plan", "said", "plan", "draft"]
-    plan, draft = talk.items()[-2:]
-    assert plan["plan"]["intent"] == "ad_video" and draft["plan_id"] == plan["plan"]["plan_id"] != wrong
-    assert talk.asked.count("judge") == 2  # 改正类别后，各格由大模型按这一类重想一遍
-    told = [message for message, step in zip(talk.messages, talk.asked) if step == "judge"][-1]
-    assert "<user_correction>ad_video（广告视频生成）</user_correction>" in told and "earlier_turns" not in told  # 问的还是他原来那句话
-
-
-def test_when_only_the_kind_changes_the_persons_own_version_is_kept(talk):
-    talk.say(CAT)
-    talk.listen()
-    wrong = talk.items()[1]["plan"]["plan_id"]
-    forms = {"own": {"tasks": "", "storyboard": "片名：我自己改的"}, "keep": "storyboard"}
-    talk.say("应该是广告视频生成", corrects=wrong, intent="ad_video", forms=json.dumps(forms))
-    talk.listen()
-    said, plan = talk.items()[-2:]
-    assert said["own"] == forms["own"] and plan["kept"] is True and talk.asked == ["judge", "write", "judge"]  # 不再写一份
-    talk.say("应该是图片生成", corrects=plan["plan"]["plan_id"], intent="image", forms=json.dumps(forms))
-    talk.listen()
-    assert talk.kinds()[-2:] == ["plan", "draft"] and talk.asked[-1] == "write"  # 换到另一张表单，那一版用不上，要重新写
-
-
-# ---- 之前聊过的 ----
-
-def test_the_model_sees_what_was_agreed_earlier_and_not_what_led_nowhere(talk):
-    talk.say(CAT)
-    talk.listen()
-    plan = talk.items()[1]["plan"]
-    talk.judged = answer("out_of_scope")
-    talk.say("帮我查一下明天的天气")
-    talk.listen()
-    talk.judged = claude_reply("坏了")
-    talk.say("换成粉色")
-    talk.listen()
-    talk.judged = DRAMA
-    talk.post("/submitted", plan_id=plan["plan_id"], message="已提交")
-    talk.say("结尾改成下雨天")
-    talk.listen()
-
-    told = [message for message, step in zip(talk.messages, talk.asked) if step == "judge"][-1]
-    assert f"<user>{CAT}</user>\n<assistant>{plan['memo']}</assistant>\n<assistant>{SUBMITTED_NOTE}</assistant>" in told
-    assert "天气" not in told and "粉色" not in told
-    follows = talk.client.app.state.feedback_store.get_plan(talk.items()[-2]["plan"]["plan_id"])["result"]["follows"]
-    assert follows == plan["plan_id"]  # 还是同一件事
-
-
-def test_a_long_talk_only_carries_the_latest_turns():
-    plan = {"type": "plan", "plan": {"intent": "image", "memo": "好"}}
-    items = [item for number in range(9) for item in ({"type": "said", "text": f"第 {number} 句"}, plan)]
-    turns = conversations.turns_of(items)
-    assert len(turns) == 8 and turns[0]["text"] == "第 5 句"
-
-
-# ---- 图、表单、用掉的方案 ----
-
-def test_the_picture_is_kept_with_the_conversation(talk):
-    content = PNG_SIGNATURE + b"cat"
-    first = talk.client.post(f"{talk.root}/pictures", files={"image": ("我的猫.png", content)}).json()
+def test_a_picture_goes_with_the_sentence_and_the_model_really_sees_it(talk, tmp_path):
+    Image.new("RGB", (3000, 40), "red").save(tmp_path / "杯子.png")
+    content = (tmp_path / "杯子.png").read_bytes()
+    first = talk.client.post(f"{talk.root}/pictures", files={"image": ("杯子.png", content)}).json()
     again = talk.client.post(f"{talk.root}/pictures", files={"image": ("又一次.png", content)}).json()
-    assert first["name"] == "我的猫.png" and first["file"] == again["file"]  # 同一张图只存一份
+    assert first["name"] == "杯子.png" and first["file"] == again["file"]  # 同一张图只存一份
     assert talk.client.get(f"{talk.root}/pictures/{first['file']}").content == content
-    talk.client.put(f"{talk.root}/desk", data={"changes": json.dumps({"picture": first})})  # 图先到，一句话都还没说
-    assert talk.client.get(talk.root).json()["desk"]["picture"] == first
-
-    talk.judged = answer("image", brief="把背景换成雪山", uses_reference_image=True)
-    talk.say("把背景换成雪山", picture=json.dumps(first))
+    talk.plays({"say": "红色的长条。"})
+    talk.say("这是什么", picture=json.dumps(first))
     talk.listen()
-    assert "<attachments>用户传了 1 张图</attachments>" in talk.messages[0]
-    plan = talk.items()[1]["plan"]
-    assert plan["route"]["capability"] == "i2i" and plan["route"]["needs_upload"] is False
-    talk.post("/submitted", plan_id=plan["plan_id"], message="已提交")
-    assert talk.client.get(talk.root).json()["desk"]["picture"] is None  # 跟着任务交出去了
-    assert talk.client.post(f"{talk.root}/pictures", files={"image": ("坏.txt", b"x")}).status_code == 400
+    picture, words = talk.script.asked[0]["messages"][0]["content"]
+    sent = Image.open(BytesIO(b64decode(picture["source"]["data"])))
+    assert (sent.format, sent.width) == ("JPEG", PICTURE_SIDE) and words["text"] == "这是什么"  # 缩小了再给它看
+    assert talk.items()[0]["picture"] == first
+    for name, broken in (("坏.txt", b"x"), ("坏.png", PNG_SIGNATURE + b"cat")):  # 后缀对、内容坏的也不收
+        assert talk.client.post(f"{talk.root}/pictures", files={"image": (name, broken)}).status_code == 400
+    talk.client.app.state.conversations.picture(ID, first["file"]).write_bytes(b"x")  # 存下以后文件坏了
+    talk.plays({"say": "嗯。"})
+    talk.say("继续")
+    talk.listen()
+    assert talk.kinds()[-1] == "reply"  # 看不了就不看，不能卡住后面每一句
 
 
-def test_two_tabs_can_each_change_their_own_part_of_the_desk(talk):
-    for changes in ({"tasks": {"fields": {"prompt": "猫"}}}, {"storyboard": {"fields": {"sb-brief": "片名"}}}):
-        assert talk.client.put(f"{talk.root}/desk", data={"changes": json.dumps(changes)}).status_code == 200
-    desk = talk.client.get(talk.root).json()["desk"]
-    assert desk["tasks"]["fields"]["prompt"] == "猫" and desk["storyboard"]["fields"]["sb-brief"] == "片名"
-    assert talk.client.put(f"{talk.root}/desk", data={"changes": "[1]"}).status_code == 400
-
-
-def test_a_page_left_open_does_not_bring_a_deleted_conversation_back(talk):
-    talk.say(CAT)
-    drawn = len(talk.listen()[0])
-    talk.client.delete(talk.root)
-    late = talk.client.put(f"{talk.root}/desk", data={"changes": json.dumps({"storyboard": {"fields": {}}}), "drawn": drawn})
-    assert late.status_code == 404 and not talk.path.exists()
-
-
-def test_the_page_can_tell_which_plans_were_already_used(talk):
+def test_earlier_conversations_are_listed_by_their_papers_name(talk):
     talk.say(CAT)
     talk.listen()
-    drama = talk.items()[1]["plan"]["plan_id"]
-    assert talk.client.get(talk.root).json()["used"] == []
-    talk.client.post("/api/storyboards", data={"brief": "猫", "mode": "manual", "shots_text": "猫在窗台", "plan_id": drama})
-    assert talk.client.get(talk.root).json()["used"] == [drama]
-
-    talk.judged = answer("image", brief="一只猫")
-    talk.say("画一只猫")
-    talk.listen()
-    image = talk.items()[-2]["plan"]["plan_id"]
-    talk.client.post("/api/tasks", data={"model": "fake", "capability": "t2i", "prompt": "猫", "request_id": "t", "plan_id": image})
-    assert sorted(talk.client.get(talk.root).json()["used"]) == sorted([drama, image])
+    other = Talk(talk.client, {"say": "在。"}, conversation_id=ID[::-1])
+    other.say("在吗")
+    other.listen()
+    listed = talk.client.get("/api/conversations").json()["conversations"]
+    assert [(one["title"], one["papers"]) for one in listed] == [("在吗", 0), ("够毛线球", 1)]
 
 
 # ---- 删掉 ----
 
-def test_deleting_removes_the_words_and_the_pictures(talk):
-    picture = talk.client.post(f"{talk.root}/pictures", files={"image": ("猫.png", PNG_SIGNATURE)}).json()
-    talk.client.put(talk.root.replace(ID, ID[::-1]) + "/desk", data={"changes": "{}"})  # 另一次对话，不能被一起删掉
-    talk.hold("write")
-    talk.say(CAT, picture=json.dumps(picture))
-    talk.until_asked("write")
+def test_deleting_removes_the_words_the_papers_and_the_pictures(talk):
+    talk.client.post(f"{talk.root}/pictures", files={"image": ("猫.png", small_picture())})
+    talk.plays(WRITES_THEN_TALKS[0], talk.held({"say": "写好了。"}))
+    talk.say(CAT)
+    talk.until_asked(2)
+    papers = talk.path.parents[1] / "papers"
+    assert list(papers.iterdir())
     assert talk.client.delete(talk.root).status_code == 200
-    assert talk.client.app.state.conversations.look(ID) == (None, False)  # 在办的那份也停了，别的标签页不用等它
-    talk.let_go()  # 那一份这时候才写好，不能把对话变回来
+    assert talk.client.app.state.conversations.look(ID) == (None, None)  # 在办的那份也停了，别的标签页不用等它
+    talk.gate.set()  # 那一份这时候才写好，不能把对话变回来
     until(lambda: not talk.client.app.state.background_jobs)
-    assert [path.name for path in talk.path.parent.iterdir()] == [f"{ID[::-1]}.json"]
+    assert not list(talk.path.parent.iterdir()) and not list(papers.iterdir())
     assert talk.client.get(talk.root).status_code == 404
     assert talk.listen() == ([], {"cut": False, "gone": True})  # 别的标签页还在听的，告诉它没了
 
@@ -423,87 +391,25 @@ def test_a_page_left_open_does_not_quietly_start_over_after_the_file_is_gone(tal
     talk.listen()
     talk.path.unlink()
     assert talk.say("结尾改成下雨天", drawn=3).status_code == 404 and not talk.path.is_file()
-    assert talk.say("结尾改成下雨天").status_code == 200 and talk.listen()[0] == [1, 2, 3]
+    assert talk.say("结尾改成下雨天").status_code == 200
 
 
 def test_only_ids_we_made_are_looked_up(talk):
     talk.say(CAT)
     talk.listen()
     for path in ("ABC", "x" * 32, "..%2F..%2Ftasks", ID[:-1]):
-        assert talk.client.get(f"/api/intent/conversations/{path}").status_code == 404
-        assert talk.client.post(f"/api/intent/conversations/{path}/say", data={"text": "猫", "request_id": "x"}).status_code in (404, 405)
+        assert talk.client.get(f"/api/conversations/{path}").status_code == 404
+        assert talk.client.post(f"/api/conversations/{path}/say", data={"text": "猫", "request_id": "x"}).status_code in (404, 405)
     for name in ("..%2F..%2Ftasks.sqlite3", "0123456789abcdef.png", f"{ID}.json"):
         assert talk.client.get(f"{talk.root}/pictures/{name}").status_code == 404
-
-
-# ---- 页面 ----
-
-WEB = PROJECT_ROOT / "app" / "web"
-PAGE = """
-const vm = require("vm"), fs = require("fs");
-const storage = () => { const kept = {}; return { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; }, removeItem: (k) => { delete kept[k]; } }; };
-const sent = [], drawn = [];
-let answers = true;
-const page = {
-  console, setTimeout, clearTimeout, WeakMap, Event, crypto, localStorage: storage(), sessionStorage: storage(), attachedFile: null,
-  addEventListener() {}, describeBrain() {}, clearPassing() {}, showWork() {}, drawItem: async (item) => { drawn.push(item.n); },
-  document: { getElementById: () => ({ addEventListener() {} }) }, BroadcastChannel: class { addEventListener() {} postMessage() {} },
-  formBody: (fields) => fields, fetch: async (_, { body }) => { sent.push(body.request_id); if (!answers) throw new Error("断了"); return { ok: true, json: async () => ({}) }; },
-};
-vm.createContext(page);
-vm.runInContext(fs.readFileSync(process.argv[1], "utf8"), page);
-(async () => {
-  const say = (text) => vm.runInContext(`sayInConversation(${JSON.stringify(text)}, {}).then(() => "收到", () => "没回音")`, page);
-  const said = [];
-  answers = false; said.push(await say("画一只猫"), await say("画一只猫"));
-  answers = true; said.push(await say("画一只猫"), await say("画一只猫"));
-  answers = false; said.push(await say("画一只狗"));
-  await vm.runInContext(`drawInOrder([{ n: 1, request_id: ${JSON.stringify(sent[4])} }, { n: 1 }, { n: 2 }])`, page);
-  answers = true; said.push(await say("画一只狗"));
-  console.log(JSON.stringify({ said, sent, drawn, same: page.localStorage.getItem("conversation-id") === page.sessionStorage.getItem("conversation-id") }));
-})();
-"""
-
-
-@pytest.mark.skipif(not shutil.which("node"), reason="这台电脑没装 node")
-def test_the_page_reuses_the_request_id_until_it_hears_back():
-    run = subprocess.run(["node", "-e", PAGE, str(WEB / "conversation.js")], capture_output=True, text=True, encoding="utf-8", timeout=30)
-    seen = json.loads(run.stdout)
-    first, second, third, fourth, dog, dog_again = seen["sent"]
-    assert seen["said"] == ["没回音", "没回音", "收到", "收到", "没回音", "收到"] and seen["same"]
-    assert first == second == third != fourth  # 没等到回音的，照原样再发是同一个编号；收到了以后再说同样的话，是新的一句
-    assert dog != dog_again  # 没等到回音，可是记录里看见它了，说明后端收到过
-    assert seen["drawn"] == [1, 2]  # 同一条来两次只画一次
-
-
-def test_the_page_loads_the_conversation_script_between_its_neighbours():
-    page = (WEB / "index.html").read_text(encoding="utf-8")
-    assert page.index('src="ask.js"') < page.index('src="conversation.js"') < page.index('src="studio.js"') and 'id="ask-delete"' in page
-
-
-def test_what_was_said_is_never_put_on_the_page_as_html():
-    for name in ("ask.js", "conversation.js"):
-        source = (WEB / name).read_text(encoding="utf-8")
-        assert not any(danger in source for danger in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write"))
-
-
-def test_the_saved_walk_loses_nothing_and_asks_nothing_twice():
-    """九种断法要真浏览器才走得了（scripts/smoke_conversation.py），这里对它存下来的结果。说明文档里的数也从这里来。"""
-    saved = json.loads((PROJECT_ROOT / "docs" / "intent" / "interruptions.json").read_text(encoding="utf-8"))
-    assert [row["case"] for row in saved["before"]] == [row["case"] for row in saved["now"]]
-    assert not any("重说" in row["to_get_it_back"] for row in saved["now"])
-    asked = {when: sum(sum(row["asked"].values()) for row in saved[when]) for when in ("before", "now")}
-    smooth = sum(sum(row["asked_if_nothing_broke"].values()) for row in saved["now"])
-    assert (smooth, asked["before"], asked["now"]) == (22, 41, 24)  # 多的两次是没等到回音的，只好再写一遍
-    requests = {name: sum(row[name]["requests"] for row in saved["waiting"]) for name in ("sse", "asking")}
-    assert requests == {"sse": 48, "asking": 448}
 
 
 # ---- 只存本机 ----
 
 @pytest.mark.skipif(not shutil.which("git"), reason="这台电脑没装 git")
 def test_conversations_never_go_into_the_repository():
-    ignored = subprocess.run(["git", "check-ignore", f"data/conversations/{ID}.json", f"data/conversations/{ID}_0.png"], cwd=PROJECT_ROOT, capture_output=True, text=True)
+    private = [f"data/conversations/{ID}.json", f"data/conversations/{ID}_0.png", f"data/papers/{ID}_script-1.json", "data/memory.json"]
+    ignored = subprocess.run(["git", "check-ignore", *private], cwd=PROJECT_ROOT, capture_output=True, text=True)
     if ignored.returncode == 128:
         pytest.skip("不在 git 仓库里")
-    assert len(ignored.stdout.split()) == 2
+    assert len(ignored.stdout.split()) == len(private)

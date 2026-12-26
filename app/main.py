@@ -14,6 +14,12 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.agent.routes import router as agent_router
+from app.assistant.conversations import Conversations, router as conversations_router
+from app.assistant.library import SkillLibrary
+from app.assistant.memory import Memory
+from app.assistant.paper_routes import router as papers_router
+from app.assistant.papers import PaperStore
+from app.assistant.routes import router as assistant_router
 from app.benchmark.routes import router as benchmark_router
 from app.benchmark.store import BenchmarkStore
 from app.config import Settings, load_settings
@@ -25,7 +31,6 @@ from app.feedback.store import FeedbackStore
 from app.local_access import LocalAccessMiddleware
 from app.evaluation.routes import router as evaluation_router
 from app.intent.claude import build_client
-from app.intent.conversations import Conversations, router as conversations_router
 from app.intent.gpt import GPTClient
 from app.intent.gemini import GeminiClient
 from app.intent.routes import router as intent_router
@@ -92,6 +97,9 @@ def create_app(
         )
         app.state.feedback_store = FeedbackStore(settings.database_path)
         app.state.conversations = Conversations(settings.data_dir / "conversations")
+        app.state.papers = PaperStore(settings.data_dir / "papers")  # 助手写的剧本和分镜，人也在上面改
+        app.state.memory = Memory(settings.data_dir / "memory.json")
+        app.state.skills = SkillLibrary(settings.skill_dirs, settings.skill_pinned)
         app.state.benchmark_store = BenchmarkStore(settings.data_dir / "benchmark")
         app.state.repairs_dir = settings.data_dir / "repairs"
         app.state.creative_dir = settings.data_dir / "creative"
@@ -109,6 +117,8 @@ def create_app(
             build_client(settings.anthropic_api_key, settings.intent_base_url) if settings.anthropic_api_key else None
         )
         app.state.intent_model = settings.intent_model
+        app.state.agent_model = settings.agent_model  # 助手想事情用的，比判断一句话的那个强
+        app.state.gpt_agent_model = settings.gpt_agent_model
         # GPT 也能做这两步，和 Claude 并列；没填 OpenAI 的密钥就是 None
         app.state.gpt_client = GPTClient(settings.openai_api_key) if settings.openai_api_key else None
         app.state.gpt_model = settings.gpt_intent_model
@@ -148,6 +158,8 @@ def create_app(
     app.include_router(recut_router)
     app.include_router(intent_router)
     app.include_router(conversations_router)
+    app.include_router(papers_router)
+    app.include_router(assistant_router)
     app.include_router(feedback_router)
     app.include_router(benchmark_router)
     app.include_router(agent_router)

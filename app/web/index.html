@@ -7,13 +7,15 @@
   <link rel="icon" href="bunny.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="assistant.css">
 </head>
 <body>
-  <a class="skip-link" href="#ask-input">跳到创作输入框</a>
+  <a class="skip-link" href="#talk-input">跳到创作助手的输入框</a>
   <header class="topbar"><div class="top-inner">
     <h1><img src="bunny.svg" alt="" width="40" height="40">泡泡片场</h1>
     <nav class="tabs" role="tablist" aria-label="工作区">
-      <button id="tab-tasks" class="tab" role="tab" type="button" aria-selected="true" aria-controls="panel-tasks"><svg class="icon " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM4 9h16M9 9v11"/><path d="M4 6.5h.1"/></svg>创作台</button>
+      <button id="tab-chat" class="tab" role="tab" type="button" aria-selected="true" aria-controls="panel-chat"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3C11.8 10 13 11.2 20 13C13 14.8 11.8 16 10 23C8.2 16 7 14.8 0 13C7 11.2 8.2 10 10 3ZM19 0Q19.6 4.4 24 5Q19.6 5.6 19 10Q18.4 5.6 14 5Q18.4 4.4 19 0Z"/></svg>创作助手</button>
+      <button id="tab-tasks" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-tasks"><svg class="icon " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM4 9h16M9 9v11"/><path d="M4 6.5h.1"/></svg>创作台</button>
       <button id="tab-storyboard" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-storyboard"><svg class="icon " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4Z"/></svg>分镜工坊</button>
       <button id="tab-summary" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-summary"><svg class="icon " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m8 10V4m8 16v-7"/></svg>评测中心</button>
     </nav>
@@ -23,38 +25,72 @@
     </div>
   </div></header>
 
-  <main id="main" class="layout">
-    <section class="ask" aria-labelledby="assistant-title">
-      <div class="card">
-        <h2 id="assistant-title"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3C11.8 10 13 11.2 20 13C13 14.8 11.8 16 10 23C8.2 16 7 14.8 0 13C7 11.2 8.2 10 10 3ZM19 0Q19.6 4.4 24 5Q19.6 5.6 19 10Q18.4 5.6 14 5Q18.4 4.4 19 0Z"/></svg>AI 创作助手</h2>
-        <div class="welcome">
-          <img class="mascot" src="director.svg" alt="" width="270" height="164">
-          <h3>今天，想创作点什么<span>？</span></h3>
-          <p>说出你的想法，我来帮你选模型、写提示词。</p>
-        </div>
-        <ol id="ask-thread" role="log" aria-label="创作对话" class="ask-thread" aria-live="polite" hidden></ol>
-        <form id="ask-form">
-          <label class="visually-hidden" for="ask-input">想做什么，直接说；有图就传上来</label>
-          <div id="ask-attachment" class="ask-attachment" hidden></div>
-          <div class="ask-row">
-            <label class="ask-attach" title="添加参考图">
-              <input id="ask-file" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/bmp">
-              <svg class="icon " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 17 4-4 3.5 3.5L16 11l5 5"/></svg><span class="visually-hidden">传一张图</span>
-            </label>
-            <textarea id="ask-input" rows="1" maxlength="500" autocomplete="off" placeholder="比如，给这款保温杯做一条 15 秒的带货视频"></textarea>
-            <button id="ask-button" class="primary" type="submit">发送</button>
-          </div>
-          <div class="ask-foot">
-            <p id="ask-note" class="hint"></p>
-            <label id="ask-brain-field" class="ask-brain" hidden><span>判断交给</span><select id="ask-brain"></select></label>
-            <label class="check"><input id="ask-auto" type="checkbox"><span>仅自动生成免费任务</span></label>
-            <button id="ask-reset" class="link-button" type="button" hidden>重新开始</button>
-            <button id="ask-delete" class="link-button" type="button" hidden>删掉这次对话</button>
-          </div>
-        </form>
+  <main id="main">
+  <section id="panel-chat" class="assistant" role="tabpanel" aria-labelledby="tab-chat" data-pane="chat">
+    <div class="pane-switch" role="group" aria-label="看聊天还是看稿子">
+      <button id="pane-chat" type="button" aria-pressed="true">聊天</button>
+      <button id="pane-paper" type="button" aria-pressed="false">稿子<span id="pane-news" class="news" hidden><span class="visually-hidden">有新的</span></span></button>
+    </div>
+
+    <section class="talk" aria-label="聊天">
+      <div class="talk-head">
+        <h2 id="talk-title"></h2>
+        <button id="talk-new" class="quiet" type="button">新对话</button>
+        <button class="quiet" type="button" popovertarget="past-menu" aria-expanded="false">以前的</button>
+        <button class="quiet" type="button" popovertarget="more-menu" aria-expanded="false" aria-label="更多">⋯</button>
       </div>
+      <div id="talk-scroll" class="talk-scroll">
+        <div id="welcome" class="welcome">
+          <img src="director.svg" alt="" width="270" height="164">
+          <h3>今天，想创作点什么？</h3>
+          <p>写剧本、拆分镜、画图、出视频，直接说就行。</p>
+          <div class="starters">
+            <button class="starter" type="button">写个一分钟的短剧</button>
+            <button class="starter" type="button">给商品写条带货脚本</button>
+            <button class="starter" type="button">我有剧本，帮我拆成分镜</button>
+            <button class="starter" type="button">画一张开业海报</button>
+          </div>
+        </div>
+        <ol id="thread" class="thread" aria-label="对话"></ol>
+      </div>
+      <form id="talk-form" class="talk-form">
+        <button id="talk-latest" class="latest" type="button" hidden>回到最新</button>
+        <p id="talk-problem" class="form-message" role="alert"></p>
+        <div class="talk-box">
+          <div id="talk-chips" class="talk-chips" hidden></div>
+          <div class="talk-row">
+            <label class="attach" title="传一张图">
+              <input id="talk-file" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/bmp">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 17 4-4 3.5 3.5L16 11l5 5"/></svg><span class="visually-hidden">传一张图</span>
+            </label>
+            <label class="visually-hidden" for="talk-input">想创作什么，直接说</label>
+            <textarea id="talk-input" rows="1" maxlength="20000" autocomplete="off" placeholder="说说你想拍什么"></textarea>
+            <button id="talk-send" class="primary" type="submit">发送</button>
+          </div>
+        </div>
+        <div class="talk-foot">
+          <label id="talk-who-field" hidden>谁来想 <select id="talk-who"></select></label>
+          <span id="talk-library"></span>
+          <button id="talk-memory" class="quiet" type="button" popovertarget="memory-menu" aria-expanded="false" hidden></button>
+          <span id="talk-no-mind" hidden>还没接大模型，聊天和写稿用不了</span>
+          <span id="talk-offline" role="status" hidden>和平台断了线，正在重连。写好的不会丢。</span>
+        </div>
+      </form>
     </section>
 
+    <section id="paper-pane" class="paper-pane" aria-label="稿子" hidden>
+      <div id="paper-tabs" class="paper-tabs" role="tablist" aria-label="这次对话的稿子"></div>
+      <div id="paper-bar" class="paper-bar"></div>
+      <div id="paper-scroll" class="paper-scroll" role="tabpanel" aria-label="稿纸"><article id="sheet" class="sheet"></article></div>
+    </section>
+
+    <div id="past-menu" class="menu" popover role="dialog" aria-label="以前的对话"></div>
+    <div id="more-menu" class="menu" popover role="dialog" aria-label="更多"></div>
+    <div id="memory-menu" class="menu" popover role="dialog" aria-label="记住的习惯"></div>
+    <p id="talk-said" class="visually-hidden" role="status"></p>
+  </section>
+
+  <div class="layout" hidden>
     <aside class="card composer" aria-labelledby="composer-title">
       <h2 id="composer-title"><svg class="icon " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/></svg>生成设置</h2>
       <form id="task-form">
@@ -76,10 +112,10 @@
         </div>
         <div class="field">
           <div class="inline-head"><label for="prompt">提示词</label>
-            <a id="prompt-help" href="#ask-input"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3C11.8 10 13 11.2 20 13C13 14.8 11.8 16 10 23C8.2 16 7 14.8 0 13C7 11.2 8.2 10 10 3ZM19 0Q19.6 4.4 24 5Q19.6 5.6 19 10Q18.4 5.6 14 5Q18.4 4.4 19 0Z"/></svg>AI 创作助手帮我写</a>
+            <button id="prompt-help" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3C11.8 10 13 11.2 20 13C13 14.8 11.8 16 10 23C8.2 16 7 14.8 0 13C7 11.2 8.2 10 10 3ZM19 0Q19.6 4.4 24 5Q19.6 5.6 19 10Q18.4 5.6 14 5Q18.4 4.4 19 0Z"/></svg>AI 创作助手帮我写</button>
             <button class="link-button" id="copy-prompt" type="button" disabled><svg class="icon " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h12v12H8zM4 15V4h11"/></svg>复制</button>
           </div>
-          <textarea id="prompt" rows="4" required placeholder="直接写下画面，或让创作助手帮你填写"></textarea>
+          <textarea id="prompt" rows="4" required placeholder="直接写下画面，或让创作助手帮你写"></textarea>
         </div>
         <div class="field">
           <label for="seed">随机种子 <small>Seed</small></label>
@@ -95,7 +131,7 @@
     </aside>
 
     <section class="workspace">
-      <div id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks">
+      <div id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" hidden>
         <section class="inspiration" aria-labelledby="idea-heading">
           <div class="inline-head">
             <h2 id="idea-heading"><svg class="icon " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 4 2.2 6L18 12l-5.8 2L10 20l-2-6-6-2 6-2Z"/><path d="M19 2v5m-2.5-2.5h5M20 17v4m-2-2h4"/></svg>灵感片单</h2>
@@ -150,6 +186,7 @@
       </div>
       <div id="panel-storyboard" class="storyboard" role="tabpanel" aria-labelledby="tab-storyboard" hidden></div>
     </section>
+  </div>
   </main>
   <div id="creative-bar" class="creative-bar" role="status" hidden></div>
   <div id="studio-toast" role="status" aria-live="polite" hidden></div>
@@ -167,8 +204,9 @@
   <script src="recut.js"></script>
   <script src="form.js"></script>
   <script src="connect.js"></script>
-  <script src="ask.js"></script>
-  <script src="conversation.js"></script>
+  <script src="plan.js"></script>
+  <script src="papers.js"></script>
+  <script src="talk.js"></script>
   <script src="studio.js"></script>
 </body>
 </html>

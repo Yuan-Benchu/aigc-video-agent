@@ -97,47 +97,15 @@ fieldset { border: 0; min-width: 0; }
   background: var(--surface); border-radius: var(--radius-s); box-shadow: var(--shadow-2);
 }
 
-/* ---- 对话框：说想做什么、传图、连着聊 ---- */
+/* ---- 各处共用的小零件 ---- */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.ask-attach {
-  position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 44px;
-  border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: var(--surface);
-  font-size: var(--text-xl); line-height: 1; color: var(--ink-soft); cursor: pointer;
-}
-.ask-attach:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
-.ask-attachment { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); font-size: var(--text-s); color: var(--muted); min-width: 0; }
-.ask-attachment img, .ask-turn img { width: 48px; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-s); border: 1px solid var(--line); }
-.ask-attachment span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.ask-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin-top: var(--space-2); }
-.ask-foot .hint { flex: 1 1 280px; min-width: 0; margin: 0; }
-.ask-foot .check { font-size: var(--text-s); color: var(--ink-soft); }
-.ask-brain { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; max-width: 100%; font-size: var(--text-s); font-weight: 400; color: var(--ink-soft); }
-.ask-brain select { width: auto; max-width: 240px; min-height: 0; padding-block: 3px; padding-left: 10px; font-size: var(--text-s); }
 .link-button { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: var(--text-s); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-
-.ask-thread { list-style: none; display: grid; gap: var(--space-3); margin: 0 0 var(--space-4); padding: 0 0 var(--space-4); border-bottom: 1px solid var(--line); max-height: 420px; overflow-y: auto; scrollbar-width: thin; }
-.ask-turn { display: grid; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
-.ask-turn.user { justify-self: end; justify-items: end; max-width: min(100%, 640px); }
-.ask-turn.user p { padding: var(--space-2) var(--space-3); border-radius: var(--radius-m); background: var(--accent-soft); }
-.ask-turn .hint { margin: 0; }
-.ask-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
-.ask-plan { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-3); margin: var(--space-1) 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-s); }
-.ask-plan dt { color: var(--muted); font-size: var(--text-s); padding-top: 2px; }
-.ask-plan dd { margin: 0; min-width: 0; }
-.ask-plan dd .hint { display: block; }
-.ask-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .chip { padding: 1px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink-soft); font: inherit; font-size: var(--text-s); line-height: 22px; cursor: pointer; }
 .chip.static { cursor: default; border-color: var(--line); }
 .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 ul.plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-table.compare { min-width: 640px; }
-table.compare td { vertical-align: top; white-space: normal; overflow-wrap: anywhere; }
-table.compare td:first-child { white-space: nowrap; }
-table.compare tr.picked td { background: var(--accent-soft); }
-.ask-actions button { padding: 7px 16px; }
 .draft-text { white-space: pre-line; overflow-wrap: anywhere; }
-.kind-fixer { width: auto; min-height: 0; padding: 1px 28px 1px 10px; border-radius: var(--radius-pill); font-size: var(--text-s); color: var(--muted); background-position: right 8px center; background-size: 14px; }
 
 .workspace { min-width: 0; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); padding: var(--space-5); }

@@ -1,10 +1,9 @@
-/* 泡泡片场 · 页面框架和主视觉
+/* 泡泡片场 · 页面框架，和创作台、分镜工坊、评测中心
    颜色、字号、圆角、阴影都取自 style.css 顶上的设计表；这个页面自己的只有下面几项。
-   整页只留一个记忆点：主视觉里的兔子导演从输入框后面探出来（见 .mascot），其余保持安静。 */
+   创作助手那一页在 assistant.css。 */
 :root {
   --page: min(100% - clamp(32px, 6vw, 96px), 1296px);
   --card-pad: var(--space-5);   /* 大卡片的内边距和卡片之间的间隔，随屏幕宽度一起收 */
-  --hero-wash: linear-gradient(112deg, #ebe5ff, #f4e9ff 58%, #fdeaf2);
   --primary-fill: linear-gradient(180deg, #7b52e8, #6236cf);
   --primary-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 1px 2px rgb(72 40 160 / .35), 0 6px 14px rgb(106 63 214 / .22);
   --primary-shadow-hover: inset 0 1px 0 rgb(255 255 255 / .28), 0 2px 4px rgb(72 40 160 / .3), 0 10px 22px rgb(106 63 214 / .3);
@@ -41,12 +40,10 @@ h1 img { width: 40px; height: 40px; }
 /* 版面 */
 .layout {
   display: grid; grid-template-columns: clamp(328px, 27vw, 360px) minmax(0, 1fr);
-  grid-template-areas: "settings ask" "settings workspace"; grid-template-rows: auto 1fr;
   align-items: start; gap: var(--card-pad); padding: var(--space-6) 0 var(--space-7);
 }
-.layout.solo { grid-template-areas: "ask" "workspace"; max-width: 1120px; }
-.workspace { grid-area: workspace; }
-.composer { grid-area: settings; min-width: 0; }
+.layout.solo { max-width: 1120px; }
+.composer { min-width: 0; }
 @media (min-width: 961px) and (min-height: 855px) {
   .composer { position: sticky; top: var(--space-4); }
 }
@@ -65,8 +62,8 @@ dialog.dialog { box-shadow: var(--shadow-3); }
 .slim .link-button { min-height: 0; margin: -6px 0; padding-block: 6px; }
 #prompt-help {
   display: inline-flex; align-items: center; gap: var(--space-1); margin-right: auto; min-height: 36px;
-  font-size: var(--text-s); font-weight: 600; color: var(--accent); text-decoration: underline;
-  text-decoration-color: rgb(106 63 214 / .35);
+  padding: 0; border: 0; background: none; font-size: var(--text-s); font-weight: 600; color: var(--accent); text-decoration: underline;
+  text-decoration-color: rgb(106 63 214 / .35); text-underline-offset: 3px;
 }
 #prompt-help .icon { width: 15px; height: 15px; color: var(--gold); }
 #prompt-help:hover, #prompt-help:focus-visible { color: var(--accent-strong); text-decoration-color: currentColor; }
@@ -83,87 +80,6 @@ textarea { display: block; line-height: 1.6; }
 #submit-button { min-height: 46px; margin-top: var(--space-1); font-size: var(--text-l); }
 .form-message[data-state=success] { color: var(--ok); }
 .form-message[data-state=busy], .form-message[data-state=idle] { color: var(--accent); }
-
-/* 创作助手（主视觉） */
-.ask { grid-area: ask; min-width: 0; }
-.ask .card {
-  position: relative; isolation: isolate; scroll-margin-block: var(--space-3);
-  padding: var(--card-pad) var(--card-pad) var(--space-4);
-  border-color: var(--gold-line);
-  background: radial-gradient(closest-side at 85% 36%, rgb(255 255 255 / .92), transparent), var(--hero-wash);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), var(--shadow-1);
-  transition: box-shadow var(--calm), outline-color var(--calm);
-}
-#assistant-title {
-  width: fit-content; margin: 0 0 var(--space-3); padding: 3px 12px 3px 10px; gap: 6px;
-  border-radius: var(--radius-pill); background: rgb(255 255 255 / .85);
-  font: 600 var(--text-s)/1.6 var(--font-body); letter-spacing: .02em; color: var(--accent-strong);
-}
-#assistant-title .icon { width: 16px; height: 16px; color: var(--gold); }
-.ask .card.is-highlighted {
-  outline: 2px solid var(--accent); outline-offset: 3px;
-  box-shadow: 0 0 0 10px rgb(106 63 214 / .12), var(--shadow-2);
-}
-.is-highlighted #assistant-title { background: var(--accent); color: var(--on-accent); }
-.is-highlighted #assistant-title .icon { color: inherit; }
-/* 右边给兔子留出位置，标题和说明再长也不会压到它身上 */
-.welcome { --mascot-w: clamp(180px, 17vw, 244px); position: relative; min-height: 104px; padding: 0 calc(var(--mascot-w) + 4%) var(--space-5) 2px; }
-.welcome h3 { font: 700 var(--text-hero)/1.3 var(--font-display); letter-spacing: .02em; }
-.welcome h3 span { color: var(--accent); }
-.welcome p { margin-top: var(--space-1); color: var(--ink-soft); }
-/* 兔子导演：垫在文字和输入条下面，底边藏在输入条后面，入场时从后面探出来 */
-.mascot {
-  position: absolute; z-index: -1; right: 3%; bottom: -10px; width: var(--mascot-w); height: auto;
-  pointer-events: none; user-select: none; transform-origin: 50% 100%;
-  animation: mascot-in .9s var(--ease-out) .15s both;
-}
-@keyframes mascot-in {
-  from { opacity: 0; transform: translateY(26px) rotate(-5deg); }
-  55% { opacity: 1; transform: translateY(-4px) rotate(1.5deg); }
-  to { transform: none; }
-}
-.solo .welcome, .ask:has(.ask-thread:not([hidden])) .welcome { display: none; }
-.solo .ask .card, .ask .card:has(.ask-thread:not([hidden])) { background: var(--hero-wash); }
-.ask-row {
-  display: flex; align-items: center; gap: var(--space-3); padding: 10px 10px 10px var(--space-3);
-  background: var(--surface); border-radius: var(--radius-m); box-shadow: var(--shadow-2);
-  transition: box-shadow var(--calm);
-}
-.ask-row:focus-within { box-shadow: 0 0 0 2px var(--accent), var(--shadow-2); }
-.ask-attach { height: 44px; margin: 0; border: 0; color: var(--accent); background: var(--accent-soft); }
-.ask-attach .icon { width: 22px; height: 22px; }
-.ask-attachment:not([hidden]) { background: rgb(255 255 255 / .92); padding: var(--space-2); border-radius: var(--radius-s); }
-#ask-input {
-  flex: 1; min-height: 28px; field-sizing: content; max-height: 148px; padding: 2px 0;
-  outline: none; border: 0; border-radius: 0; font-size: var(--text-l); line-height: 1.5; resize: none;
-}
-#ask-button { min-width: 96px; min-height: 44px; font-size: var(--text-l); }
-/* 发送箭头：和其他线条图标一样用描线画，不靠字体里的符号 */
-#ask-button::after {
-  content: ""; flex: none; width: 16px; height: 16px; background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12 12 4M6 4h6v6'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12 12 4M6 4h6v6'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-.ask-foot { margin: var(--space-3) 2px 0; gap: var(--space-2) var(--space-4); }
-.ask-foot .hint { flex: 1 1 160px; color: var(--ink-soft); }
-.ask-foot label { margin: 0; color: var(--ink-soft); min-height: 32px; cursor: pointer; }
-.ask-foot .check { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; }
-.ask-foot input { margin: 0; width: 16px; height: 16px; }
-.ask-brain select { min-height: 32px; border-color: var(--line-strong); background-color: rgb(255 255 255 / .82); }
-.ask-thread { padding: 0 6px 6px; margin: 0 -6px var(--space-3); border: 0; max-height: min(65vh, 570px); }
-.ask-turn.user p { color: var(--on-accent); background: var(--accent); border-radius: var(--radius-m) var(--radius-m) var(--space-1) var(--radius-m); }
-.ask-plan { background: var(--surface); border-color: transparent; border-radius: var(--radius-m); padding: var(--space-4); row-gap: var(--space-2); box-shadow: var(--shadow-1); }
-.ask-actions { padding: 6px 0 var(--space-1); }
-.ask-actions .hint { flex: 1 1 200px; }
-.chips { gap: 6px; }
-.ask-actions button, .chip { min-height: 34px; white-space: normal; }
-.adjustment { color: var(--wait); background: var(--wait-soft); padding: 5px 10px; border-radius: var(--radius-xs); }
-.ask-plan summary { cursor: pointer; color: var(--accent); }
-.ask-plan summary + ul { margin-top: 6px; }
-.ask-plan .chip.static { min-height: 25px; }
-/* 型号一格里「为什么没选别的」：一类一行，左边一道金色细线，和帮助窗口里的小节同一种写法 */
-.ask-plan .hint strong { color: var(--ink-soft); font-weight: 600; }
-.why-not { margin-top: var(--space-1); padding-left: var(--space-3); border-left: 2px solid var(--gold-line); gap: var(--space-1); font-size: var(--text-s); color: var(--muted); }
 
 /* 灵感片单与生成记录 */
 #idea-heading .icon { color: var(--gold); }
@@ -318,7 +234,7 @@ dialog.dialog { max-height: 85dvh; }
 }
 
 /* 按钮：整页只有主按钮是实心的，其余描边；每个状态都有交代 */
-button, .ask-attach, .segments label {
+button, .attach, .segments label {
   touch-action: manipulation;
   transition: transform var(--quick) var(--ease-out), background-color var(--calm), border-color var(--calm), color var(--calm), box-shadow var(--calm), filter var(--calm);
 }
@@ -333,11 +249,11 @@ button.link-button:disabled { background: transparent; }
 button.primary:disabled { color: var(--muted); background: var(--disabled-fill); box-shadow: none; }
 #dice:disabled { color: var(--disabled); background: var(--surface-soft); }
 @media (hover: hover) and (pointer: fine) {
-  button:enabled:hover, .ask-attach:hover { border-color: var(--accent-line); background-color: var(--surface-soft); }
+  button:enabled:hover, .attach:hover { border-color: var(--accent-line); background-color: var(--surface-soft); }
   button.primary:enabled:hover { transform: translateY(-1px); filter: brightness(1.07); box-shadow: var(--primary-shadow-hover); }
   .tab:enabled:hover { background-color: rgb(255 255 255 / .7); color: var(--accent); }
   .tab[aria-selected=true]:enabled:hover { background-color: var(--surface); }
-  #dice:enabled:hover, .ask-attach:hover { background-color: var(--accent-tint); }
+  #dice:enabled:hover, .attach:hover { background-color: var(--accent-tint); }
   button.link-button:enabled:hover { background: transparent; text-decoration: underline; }
   .idea:enabled:hover { transform: translateY(-2px); border-color: var(--accent-line); background-color: var(--surface); box-shadow: var(--shadow-2); }
   .idea:hover small::after { transform: translateX(3px); background-color: var(--accent); }
@@ -346,18 +262,17 @@ button.primary:disabled { color: var(--muted); background: var(--disabled-fill);
   #summary tbody tr:hover { background-color: var(--surface-soft); }
   .task-actions a:hover, .task-source:hover { text-decoration-color: currentColor; }
 }
-button:enabled:active, .ask-attach:active, .segments label:active { transform: scale(.98); transition-duration: .06s; }
+button:enabled:active, .attach:active, .segments label:active { transform: scale(.98); transition-duration: .06s; }
 button.primary:enabled:active { filter: brightness(.96); box-shadow: var(--primary-shadow-pressed); }
-[aria-busy=true] :is(#ask-button, #submit-button), button[aria-busy=true] { cursor: progress; }
-[aria-busy=true] :is(#ask-button, #submit-button)::before, button[aria-busy=true]::before {
+[aria-busy=true] #submit-button, button[aria-busy=true] { cursor: progress; }
+[aria-busy=true] #submit-button::before, button[aria-busy=true]::before {
   content: ""; flex: none; width: 14px; height: 14px;
   border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
   animation: spin .75s linear infinite;
 }
-#ask-form[aria-busy=true] #ask-button::after { display: none; }
 
 /* 出现和点按的反馈 */
-#studio-toast, .ask-turn:last-child, [role=tabpanel]:not([hidden]), dialog[open] { animation: enter .24s var(--ease-out); }
+#studio-toast, .workspace > [role=tabpanel]:not([hidden]), dialog[open] { animation: enter .24s var(--ease-out); }
 @keyframes enter { from { opacity: 0; translate: 0 6px; } }
 @keyframes spin { to { rotate: 360deg; } }
 .tap-ring {
@@ -372,11 +287,10 @@ button.primary:enabled:active { filter: brightness(.96); box-shadow: var(--prima
   .tab { padding-inline: 14px; }
 }
 @media (max-width: 960px) {
-  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ask" "settings" "workspace"; grid-template-rows: auto; padding-top: var(--card-pad); }
+  .layout { grid-template-columns: minmax(0, 1fr); padding-top: var(--card-pad); }
   .top-inner { grid-template-columns: auto 1fr; gap: var(--space-3) var(--space-2); min-height: 0; padding: var(--space-3) 0; }
   .tabs { grid-row: 2; grid-column: 1 / -1; }
   .tab { flex: 1; justify-content: center; }
-  .welcome { --mascot-w: clamp(150px, 26vw, 210px); }
 }
 @media (max-width: 620px) {
   :root { --page: calc(100% - 24px); --card-pad: var(--space-4); }
@@ -389,24 +303,9 @@ button.primary:enabled:active { filter: brightness(.96); box-shadow: var(--prima
   .tab { min-height: 40px; padding: 0 2px; font-size: var(--text-s); gap: 5px; }
   .tab .icon { width: 16px; height: 16px; }
   .layout { padding: var(--space-4) 0 var(--space-6); }
-  #assistant-title { margin-bottom: 10px; }
-  .welcome { --mascot-w: clamp(92px, 30vw, 150px); min-height: 0; padding: 0 var(--mascot-w) 14px 0; }
-  .welcome h3 { font-size: clamp(17px, 5.2vw, 22px); }
-  .welcome p { display: none; }
-  .mascot { right: 0; bottom: -8px; }
   #prompt-help { min-height: 44px; }
   .composer .inline-head { gap: 2px 6px; }
-  .ask-row { gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-s); }
-  #ask-button { min-width: 64px; padding-inline: var(--space-3); font-size: var(--text-m); }
-  #ask-button::after { display: none; }
-  .ask-attach { width: 40px; height: 40px; }
-  .ask-foot { margin-inline: 0; gap: var(--space-2); }
-  .ask-foot .hint { flex-basis: 100%; }
-  .ask-brain { flex: 1 1 100%; }
-  .ask-brain select { flex: 1; max-width: none; min-height: 40px; font-size: 16px; }
-  .ask-plan { padding: var(--space-3); column-gap: var(--space-2); }
-  .ask-plan dt { max-width: 64px; }
-  .ask-actions button, .task-actions button { min-height: 44px; }
+  .task-actions button { min-height: 44px; }
   .idea small { justify-content: center; padding: 6px 4px; font-size: var(--text-xs); }
   .idea small::after { display: none; }
   .idea img { aspect-ratio: 4 / 3; }
@@ -437,6 +336,6 @@ button.primary:enabled:active { filter: brightness(.96); box-shadow: var(--prima
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  button, .ask-attach, .segments label, .idea { transform: none !important; }
+  button, .attach, .segments label, .idea { transform: none !important; }
   button:enabled:active { filter: brightness(.92); }
 }

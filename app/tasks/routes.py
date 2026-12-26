@@ -14,8 +14,11 @@ from pathlib import Path
 from fastapi import APIRouter, Form, HTTPException, Request, UploadFile
 from fastapi.responses import StreamingResponse
 
+from app.benchmark.store import page_scoreboard
+from app.intent.choose import usual_model
 from app.intent.scenes import BY_ID as SCENE_BY_ID, label_of
 from app.providers.catalog import ModelListing
+from app.providers.fake import FakeProvider
 from app.tasks.models import TERMINAL_STATUSES, Capability, Task
 from app.tasks.service import InvalidTaskInput, RequestIdConflict, TaskService
 from app.tasks.sidecar import sidecar_path_for
@@ -59,6 +62,7 @@ def task_to_json(task: Task) -> dict:
         "elapsed_seconds": task.elapsed_seconds,
         "scene": task.scene,
         "scene_label": label_of(task.scene),
+        "plan_id": task.plan_id,  # 是从助手的哪个方案点出来的
     }
 
 
@@ -111,13 +115,15 @@ def model_to_json(listing: ModelListing) -> dict:
 
 @router.get("/meta")
 def read_meta(request: Request) -> dict:
-    """页面开头读一次：有哪些能力、哪些型号、每个型号能选什么参数、怎么收费。"""
+    """页面开头读一次：有哪些能力、哪些型号、每个型号能选什么参数、怎么收费，每种能力先选好哪个型号。"""
+    models, rows = [model_to_json(listing) for listing in request.app.state.model_listings], page_scoreboard()["rows"]
     return {
         "capabilities": [
             {"value": capability.value, "needs_input_image": capability.needs_input_image}
             for capability in Capability
         ],
-        "models": [model_to_json(listing) for listing in request.app.state.model_listings],
+        "models": models,
+        "usual_models": {capability.value: usual_model(capability.value, models, rows) for capability in Capability},
     }
 
 
@@ -190,7 +196,9 @@ async def _read_upload(image: UploadFile) -> tuple[bytes, str]:
 @router.get("/tasks")
 def list_tasks(request: Request) -> dict:
     tasks = _store(request).list_recent(RECENT_TASK_LIMIT)
-    return {"tasks": [task_to_json(task) for task in tasks]}
+    practicing = any(listing.provider.name == FakeProvider.name for listing in request.app.state.model_listings)
+    # 以前测试时画的假图还在库里，给人用的平台上不摆出来
+    return {"tasks": [task_to_json(task) for task in tasks if practicing or task.provider != FakeProvider.name]}
 
 
 @router.get("/tasks/{task_id}")

@@ -161,3 +161,26 @@ def test_line_breaks_are_counted_the_way_the_page_counts_them(client_without_key
     """浏览器交表单会把一个换行变成两个字符。不改回来，页面上没超长的提示词，到后端就超了。"""
     form = {"model": "fake", "capability": "t2i", "prompt": "第一段\r\n第二段\r\n第三段", "request_id": "line-breaks"}
     assert client_without_keys.post("/api/tasks", data=form).json()["task"]["prompt"] == "第一段\n第二段\n第三段"
+
+
+def test_people_never_meet_the_practice_model(tmp_path, monkeypatch):
+    """画假图的接口只给测试用。给人用的平台里没有它：不在清单里，交不进去，以前画的假图也不摆出来。"""
+    from app.config import Settings
+    from app.main import create_app
+
+    def opened(**keys):
+        return TestClient(create_app(Settings(data_dir=tmp_path, poll_interval_seconds=0.05, task_deadline_seconds=60.0, **keys)))
+
+    with opened() as testing:
+        testing.post("/api/tasks", data={"model": "fake", "capability": "t2i", "prompt": "猫", "request_id": "r"})
+        assert [task["provider"] for task in testing.get("/api/tasks").json()["tasks"]] == ["fake"]
+    monkeypatch.delenv("PRACTICE_MODEL")
+    with opened(siliconflow_api_key="k", openai_api_key="k") as client:
+        meta = client.get("/api/meta").json()
+        assert "fake" not in [model["id"] for model in meta["models"]]
+        # 先选好的是真型号：图用场景评测里能用的最多、又最便宜的，视频用填了密钥的那家
+        assert meta["usual_models"] == {"t2i": "openai-gpt-image-2-low", "i2i": "openai-gpt-image-2-low", "t2v": "siliconflow-minimax-h3", "i2v": "siliconflow-minimax-h3"}
+        assert client.post("/api/tasks", data={"model": "fake", "capability": "t2i", "prompt": "猫", "request_id": "r2"}).status_code == 400
+        assert client.get("/api/tasks").json()["tasks"] == []
+    with opened() as nothing_filled_in:
+        assert set(nothing_filled_in.get("/api/meta").json()["usual_models"].values()) == {""}
