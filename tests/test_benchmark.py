@@ -54,10 +54,32 @@ def test_a_price_with_an_extra_digit_is_a_wrong_price():
         assert score.written(expected, lines), lines
 
 
-def test_usable_means_every_must_have_that_was_checked_passed():
-    assert score.usable("promo_poster", {"text": True, "adherence": True, "quality": False})  # 画质不是海报必须过的
-    assert not score.usable("promo_poster", {"text": False, "adherence": True})
-    assert not score.usable("promo_poster", {"quality": True})  # 必须过的一项都没查，不能算能用
+def test_usable_requires_evidence_for_every_mandatory_dimension():
+    poster = {"text": True, "adherence": True, "defects": True, "quality": False}
+    assert score.usable("promo_poster", poster)  # 画质不是海报必须过的
+    assert not score.usable("promo_poster", {**poster, "text": False})
+    assert not score.usable("promo_poster", {"text": True, "adherence": True})
+    assert not score.usable("promo_poster", {"quality": True})
+    assert not score.usable("ecommerce_ad", {"adherence": True})
+    ad = dict.fromkeys(("adherence", "defects", "text", "input", "stability"), True)
+    assert score.usable("ecommerce_ad", ad)
+    for dimension in ad:
+        missing = {key: ok for key, ok in ad.items() if key != dimension}
+        assert not score.usable("ecommerce_ad", missing, capability="i2v", expected_texts=["每罐4.9元"])
+        assert not score.usable("ecommerce_ad", {**ad, dimension: False})
+
+
+def test_usable_skips_only_dimensions_that_the_task_does_not_have():
+    still = {"adherence": True, "defects": True}
+    assert score.usable("short_drama", still, capability="t2i")  # 文生分镜图没有前后帧，也没有原图
+    assert not score.usable("short_drama", still, capability="i2i")  # 改图要查原图
+    assert score.usable("short_drama", {**still, "input": True}, capability="i2i")
+    assert not score.usable("short_drama", still, capability="t2v")  # 文生视频要查前后稳定
+    assert score.usable("short_drama", {**still, "stability": True}, capability="t2v")
+    ad = {**still, "input": True, "stability": True}
+    assert not score.usable("ecommerce_ad", ad, capability="i2v")
+    assert score.usable("ecommerce_ad", ad, capability="i2v", expected_texts=[])
+    assert not score.usable("ecommerce_ad", {**ad, "adherence": False}, capability="i2v", expected_texts=[])
 
 
 def test_public_opinion_only_sets_the_starting_point():

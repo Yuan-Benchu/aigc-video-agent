@@ -51,18 +51,21 @@ def most(votes: list[bool]) -> bool:
     return sum(votes) * 2 > len(votes)
 
 
-def judge_dimensions(item: dict, rounds: list[dict], quality: bool) -> dict[str, bool]:
+def judge_dimensions(item: dict, rounds: list[dict], quality: bool | None) -> dict[str, bool]:
     """看图模型看了几遍，合成这张图每一项过没过。
 
     item 是题目（checklist、expected_texts）。rounds 里每一遍有 answers、broken、texts，每一条各自过半才算。
     quality 是本机算的画质。平台盖的「AI 生成」角标不是型号写的字，不算。
     """
+    if not rounds:
+        return {}
     answers = [most([votes["answers"][index] for votes in rounds]) for index in range(len(item["checklist"]))]
     dimensions = {
         "adherence": sum(answers) / len(answers) >= CHECKLIST_LINE,
         "defects": not most([votes["broken"] for votes in rounds]),
-        "quality": quality,
     }
+    if quality is not None:
+        dimensions["quality"] = quality
     if item["expected_texts"]:
         dimensions["text"] = all(most([written(text, votes["texts"]) for votes in rounds]) for text in item["expected_texts"])
     elif most([any(_plain(text).strip() and not is_watermark(text) for text in votes["texts"]) for votes in rounds]):  # 裁判有时回一个空串
@@ -70,10 +73,18 @@ def judge_dimensions(item: dict, rounds: list[dict], quality: bool) -> dict[str,
     return dimensions
 
 
-def usable(scene_id: str, dimensions: dict[str, bool]) -> bool:
-    """这一张能不能直接拿去用：这个场景必须过的几项，查过的都过了才算。"""
-    needed = [dimensions[key] for key in SCENE_BY_ID[scene_id].must_pass if key in dimensions]
-    return bool(needed) and all(needed)
+def usable(
+    scene_id: str, dimensions: dict[str, bool], *, capability: str = "", expected_texts: list[str] | None = None,
+) -> bool:
+    """必过项缺结果就不能判可用。只根据任务和题目排除不适用项，不能从缺少的分数反推。"""
+    needed = set(SCENE_BY_ID[scene_id].must_pass)
+    if capability in ("t2i", "i2i"):
+        needed.discard("stability")  # 单张分镜图没有前后帧
+    if capability in ("t2i", "t2v"):
+        needed.discard("input")  # 文生没有参考图
+    if expected_texts == []:
+        needed.discard("text")  # 没有指定文字。要求无字却冒出字，仍由 adherence 判错
+    return bool(needed) and all(dimensions.get(key) is True for key in needed)
 
 
 def starting_points(fits: dict[str, float]) -> dict[str, float]:

@@ -164,9 +164,10 @@ def shoot(judge, platform: httpx.Client, folder: Path, question: dict, way: str,
     content = [picture(folder / shot["file"]), {"type": "text", "text": f"检查单：\n{asked}"}]
     looks = [ask_judge(judge, REVIEW_INSTRUCTIONS, content, schema_of(REVIEW_FIELDS)) for _ in range(LOOKS)]
     size = len(question["checklist"])
+    quality = [check["passed"] for check in report["checks"] if check["metric"].startswith("quality.")]
     return {
         **shot, "rounds": [{**seen, "answers": (seen["answers"] + [False] * size)[:size]} for seen, _ in looks],
-        "quality": all(check["passed"] for check in report["checks"] if check["metric"].startswith("quality.")),
+        "quality": all(quality) if quality else None,
         "ocr": [target["exact_rate"] == 1 for target in report["metrics"]["text"]["targets"]],
     }, [[JUDGE, usage] for _, usage in looks]
 
@@ -203,10 +204,11 @@ def settle(question: dict, shot: dict, override: dict) -> dict:
     rounds = shot["rounds"]
     if not question["expected_texts"] and not question.get("no_text"):
         rounds = [{**votes, "texts": []} for votes in rounds]  # 他没说图上不许有字：茶馆门口挂着招牌不算错
-    dimensions = judge_dimensions(question, rounds, shot["quality"])
+    dimensions = judge_dimensions(question, rounds, shot.get("quality"))
     must = all(most([votes["answers"][number - 1] for votes in rounds]) for number in question["must"])
     dimensions = {**dimensions, "adherence": dimensions["adherence"] and must, **override.get("dimensions", {})}
-    return {"dimensions": dimensions, "usable": usable(question["scene"], dimensions)}
+    passed = usable(question["scene"], dimensions, capability="t2i", expected_texts=question["expected_texts"])
+    return {"dimensions": dimensions, "usable": passed}
 
 
 def duel_result(row: dict, pair: str, override: dict) -> str:

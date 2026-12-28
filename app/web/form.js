@@ -39,8 +39,8 @@ async function readModels() {
   usualModels = meta.usual_models;
   const usable = models.filter((model) => model.available);
   const usableNote = document.getElementById("usable-models");
-  usableNote.textContent = `可用模型 ${usable.length} / ${models.length}`;
-  usableNote.title = usable.map((model) => model.label).join("\n");
+  usableNote.textContent = `已配置模型 ${usable.length} / ${models.length}`;
+  usableNote.title = "仅代表已配置，余额和服务状态需另行核实。\n" + usable.map((model) => model.label).join("\n");
   document.dispatchEvent(new Event("modelschange")); // 「本机模型」窗口要是正开着，跟着更新
   return meta;
 }
@@ -209,13 +209,22 @@ function promptPreview(prompt) {
     : `${characters.slice(0, PREVIEW_CHARACTERS).join("")}…（共 ${characters.length} 字，全文提交）`;
 }
 
+// 配置成功不能证明还有额度。只看这个型号最近一次有结论的任务，不代用户换平台。
+function balanceWarning(modelId, tasks) {
+  const last = tasks.find((task) => task.provider === modelId && ["failed", "succeeded"].includes(task.status));
+  return last?.status === "failed" && /余额不足|账户欠费|额度用完|积分不够|积分不足/.test(last.error_message || "")
+    ? "该型号上次因余额或额度不足失败。请先核对账户，或返回选择其他型号。" : "";
+}
+
 function confirmGeneration(draft, price, repeat) {
+  const warning = balanceWarning(selectedModel().id, latestTasks);
   const credits = creditsLabel(selectedModel(), collectParams());
   const amount = credits ? `本次${credits}` : price === null ? "总价待核实，可能收费" : `本次预计 ${price.toFixed(2)} 元`;
   return openDialog({
     title: repeat ? "相同任务已经提交，再生成一次？" : "确认生成费用",
     body: [
       el("p", { text: selectedModel().label }),
+      ...(warning ? [el("p", { className: "task-error", text: warning })] : []),
       el("p", { text: [CAPABILITY_LABELS[draft.fields.capability], ...paramWords(collectParams()), draft.image?.name].filter(Boolean).join(" · ") }),
       el("p", { text: promptPreview(draft.fields.prompt) }),
       el("strong", { text: amount }),
@@ -241,13 +250,15 @@ async function submitTask(auto = false) {
   const price = taskPrice();
   const repeat = draft.key === lastAcceptedDraft;
   const retryId = uncertainTasks.get(draft.key);
+  const warning = balanceWarning(selectedModel().id, latestTasks);
+  if (auto && warning) return reportTask(warning);
   if (auto && (price !== 0 || repeat || retryId)) return;
   taskSubmitting = true;
   updateSubmitState();
   let accepted = false;
   let requestId;
   try {
-    if (price !== 0 || repeat) {
+    if (price !== 0 || repeat || warning) {
       if (!await confirmGeneration(draft, price, repeat)) return reportTask("已取消，未提交。", "idle");
       if (readTaskDraft().key !== draft.key || taskPrice() !== price) return reportTask("内容已变更，请重新确认。");
     }

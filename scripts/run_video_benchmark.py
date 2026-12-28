@@ -350,11 +350,14 @@ def dimensions_of(item: dict, seen: dict) -> dict[str, bool]:
     """
     own = dimension_results({"checks": [check for check in seen["checks"] if check["metric"] not in item.get("expected_changes", [])]})
     by_frame = [
-        judge_dimensions(item, [{**votes, "texts": votes["texts"][index]} for votes in seen["rounds"]], own["quality"]) for index in range(FRAMES)
+        judge_dimensions(item, [{**votes, "texts": votes["texts"][index]} for votes in seen["rounds"]], own.get("quality")) for index in range(FRAMES)
     ]
     dimensions = {**own, **{key: all(frame[key] for frame in by_frame) for key in by_frame[0]}}
     if item["expected_texts"]:
-        dimensions["text"] = dimensions["text"] and own["text"]
+        if "text" in own and "text" in by_frame[0]:
+            dimensions["text"] = dimensions["text"] and own["text"]
+        else:
+            dimensions.pop("text", None)  # 指定的字缺一边检查，保留缺评状态
     return dimensions
 
 
@@ -386,7 +389,8 @@ def review(settings, port: int) -> None:
         }
         store.save_sample({**sample, "review": seen})
         dimensions = dimensions_of(item, seen)
-        print(f"{sample['id']}：{'能用' if usable(sample['scene'], dimensions) else '不能用'} {dimensions} 画坏 {[votes['broken'] for votes in rounds]}", flush=True)
+        passed = usable(sample["scene"], dimensions, capability="i2v", expected_texts=item["expected_texts"])
+        print(f"{sample['id']}：{'能用' if passed else '不能用'} {dimensions} 画坏 {[votes['broken'] for votes in rounds]}", flush=True)
         for problem in report["problems"]:
             print(f"    本机：{problem}", flush=True)
 
@@ -401,7 +405,8 @@ def judged(samples: dict[str, dict], bank: dict) -> dict[str, dict]:
         item = items[sample["prompt_id"]]
         if is_scored(sample, item):
             dimensions = {**dimensions_of(item, sample["review"]), **checked.get(key, {}).get("dimensions", {})}
-            sample = {**sample, "dimensions": dimensions, "usable": usable(sample["scene"], dimensions)}
+            passed = usable(sample["scene"], dimensions, capability="i2v", expected_texts=item["expected_texts"])
+            sample = {**sample, "dimensions": dimensions, "usable": passed}
         result[key] = sample
     return result
 

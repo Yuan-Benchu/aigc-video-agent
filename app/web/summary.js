@@ -75,7 +75,7 @@ async function refreshSummary() {
 }
 
 // 评测中心三张卡片一起更新
-const refreshScores = () => Promise.all([refreshSummary(), refreshPipeline(), refreshBenchmark()]);
+const refreshScores = () => Promise.all([refreshSummary(), refreshPipeline(), refreshBenchmark(), refreshEvidence()]);
 document.getElementById("tab-summary").addEventListener("click", refreshScores); // 打开就是新的，不用再点刷新
 document.getElementById("summary-refresh").addEventListener("click", async ({ currentTarget: button }) => {
   button.disabled = true;

@@ -82,6 +82,12 @@ class PaperStore:
             self._add(conversation_id, paper, _version(paper, version)["content"], by, f"换回第 {version} 版")
             return self._view(conversation_id, paper)
 
+    def creation_files(self) -> list[Path]:
+        """采纳统计只查本机留存的剧本和分镜，不读取便签、对话和附件。"""
+        with self._lock:
+            return [path for path in self._directory.glob("*.json")
+                    if re.fullmatch(r"[0-9a-f]{32}_(script|storyboard)-[1-9][0-9]{0,4}", path.stem)]
+
     def delete_all(self, conversation_id: str) -> None:
         with self._lock:
             for left in self._path(conversation_id).parent.glob(f"{conversation_id}_*"):

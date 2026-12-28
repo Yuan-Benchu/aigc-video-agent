@@ -333,16 +333,18 @@ def won(winner: str, loser: str) -> dict:
 def test_the_ranking_is_checked_against_real_clicks():
     numbers = {side: {"shown": 10_000, "clicks": clicks, "orders": 0} for side, clicks in (("a", 300), ("b", 200), ("c", 260))}
     check = results.reconcile(["a", "b", "c"], [won("a", "b"), won("b", "c"), {"sides": ["a", "c"], "winner": ""}], numbers)
-    assert check["hit"] and check["best"] == "a" and check["by_luck"] == 0.333
+    assert check["hit"] is None and check["best"] == "a" and check["status"] == "overlap"
     assert (check["pairs"], check["agreed"]) == (2, 1)  # 平的那一对不算；b 赢 c 那一对，点击率说反了
     assert check["rates"]["a"]["ctr"] == 0.03 and not check["clear"]
-    assert results.reconcile(["b", "a", "c"], [], numbers)["hit"] is False
+    assert results.reconcile(["b", "a", "c"], [], numbers)["hit"] is None
 
 
-def test_a_first_place_that_was_not_launched_hands_over_to_the_next():
+def test_a_first_place_that_was_not_launched_is_not_replaced():
     numbers = {"b": {"shown": 100_000, "clicks": 3000, "orders": 1}, "c": {"shown": 100_000, "clicks": 1000, "orders": 0}}
     check = results.reconcile(["a", "b", "c"], [won("a", "b")], numbers)
-    assert check["ours"] == "b" and check["hit"] and check["clear"] and check["pairs"] == 0
+    assert check["ours"] == "a" and check["hit"] is None and not check["clear"] and check["pairs"] == 0
+    assert check["status"] == "not_launched" and check["orders"]["hit"] is None
+    assert results.track_record([check]) is None
     assert results.reconcile(["a", "b"], [], {"b": numbers["b"]}) is None
 
 
@@ -352,8 +354,35 @@ def test_numbers_that_cannot_be_are_turned_away(row):
         results.clean_numbers({"a": row})
 
 
+@pytest.mark.parametrize("clicks", [0, 30])
+def test_tied_rates_are_not_wins_even_with_unequal_exposure(clicks):
+    rows = {"a": {"shown": 100, "clicks": clicks, "orders": 0}, "b": {"shown": 200, "clicks": clicks * 2, "orders": 0}}
+    check = results.reconcile(["a", "b"], [won("a", "b")], rows)
+    assert check["best"] is None and check["status"] == "tie" and check["hit"] is None
+    assert check["pairs"] == 0 and check["orders"]["status"] == "tie"
+    assert results.track_record([check]) is None
+
+
+def test_click_winner_can_lose_on_orders_and_unknown_orders_are_not_zero():
+    rows = {"a": {"shown": 10000, "clicks": 500, "orders": 0}, "b": {"shown": 20000, "clicks": 400, "orders": 150}}
+    check = results.reconcile(["a", "b", "c"], [], rows)
+    assert check["hit"] and check["orders"]["hit"] is False and check["orders"]["best"] == "b"
+    assert check["orders"]["rates"]["b"]["rate"] == 0.0075
+    assert check["ranked"] == 3 and check["launched"] == 2
+    rows["a"]["orders"] = None
+    partial = results.reconcile(["a", "b"], [], rows)["orders"]
+    assert partial["status"] == "missing" and partial["hit"] is None and "a" not in partial["rates"]
+    assert results.track_record([partial, check["orders"]]) == {"rounds": 1, "hits": 0, "by_luck": 0.5}
+
+
+@pytest.mark.parametrize("bad", [True, 1.9, "1.9", -1, None, ""])
+def test_clicks_must_be_explicit_whole_numbers(bad):
+    with pytest.raises(results.InvalidNumbers):
+        results.clean_numbers({"a": {"shown": 12, "clicks": bad}})
+
+
 def test_blank_numbers_mean_it_was_not_launched_and_rounds_add_up():
-    assert results.clean_numbers({"a": {"shown": "", "clicks": ""}, "b": {"shown": "100", "clicks": "3", "orders": ""}}) == {"b": {"shown": 100, "clicks": 3, "orders": 0}}
+    assert results.clean_numbers({"a": {"shown": "", "clicks": ""}, "b": {"shown": "100", "clicks": "3", "orders": ""}}) == {"b": {"shown": 100, "clicks": 3, "orders": None}}
     assert results.track_record([]) is None
     assert results.track_record([{"hit": True, "by_luck": 0.5}, {"hit": False, "by_luck": 0.25}]) == {"rounds": 2, "hits": 1, "by_luck": 0.8}
 
@@ -434,7 +463,10 @@ def test_from_ticking_boxes_to_a_ranking_and_back_with_real_clicks(platform):
     numbers = {order[0]: {"shown": 9000, "clicks": 300, "orders": 5}, order[1]: {"shown": 9000, "clicks": 90, "orders": 1}, "别人的": {"shown": 1}}
     saved = platform.client.post(f"/api/creative/{record['id']}/numbers", data={"group": 0, "numbers": json.dumps(numbers)}).json()["pick"]
     assert saved["checks"][0]["hit"] and saved["checks"][0]["clear"] and "别人的" not in saved["numbers"]["0"]
-    assert platform.client.get("/api/creative").json()["track_record"] == {"rounds": 1, "hits": 1, "by_luck": 0.5}
+    history = platform.client.get("/api/creative").json()
+    assert history["track_record"] == {"rounds": 1, "hits": 1, "by_luck": 0.5}
+    assert history["compared_groups"] == 1 and history["order_track_record"] is None
+    assert saved["checks"][0]["orders"]["status"] == "overlap"
     assert platform.client.get(f"/api/creative/{record['id']}/looks/{ids[0]}.jpg").headers["content-type"] == "image/jpeg"
 
 

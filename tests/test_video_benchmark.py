@@ -265,6 +265,16 @@ def dimensions(*rounds: dict, item: dict = QUESTION, failed: str = "") -> dict:
     return run.dimensions_of(item, {"rounds": list(rounds), "checks": [{"metric": metric, "passed": metric != failed} for metric in OWN]})
 
 
+def test_missing_local_evidence_cannot_pass_as_checked():
+    checks = [{"metric": metric, "passed": True} for metric in OWN if not metric.startswith(("quality.", "text."))]
+    evidence = run.dimensions_of(QUESTION, {"checks": checks, "rounds": [look()] * 3})
+    assert "text" not in evidence and "quality" not in evidence
+    assert not run.usable("ecommerce_ad", evidence)
+    unchecked = run.dimensions_of(QUESTION, {"checks": checks + [{"metric": "text.target.char_accuracy", "passed": True}], "rounds": []})
+    assert unchecked == {"input": True, "stability": True}
+    assert not run.usable("ecommerce_ad", unchecked)
+
+
 def test_the_words_must_be_right_in_every_frame():
     assert dimensions(look(), look(), look())["text"]
     assert not dimensions(look(frame4="全场五拆"), look(frame4="全场五拆"), look())["text"]  # 六帧里坏了一帧，三遍里两遍都这么说

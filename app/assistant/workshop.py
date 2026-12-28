@@ -18,17 +18,30 @@ def open_project(state, conversation_id: str, paper_id: str, picture: tuple[byte
     if not paper["content"]["shots"]:
         raise ValueError("这份分镜里一镜都没有")
     sent = {"conversation": conversation_id, "id": paper_id, "version": paper["version"], "revision": paper["revision"]}
-    if made := next((project for project in state.storyboard_workflow.list_projects() if project.get("paper") == sent), None):
-        return made
+    # 稿件版本决定是否已送过。新增的采纳快照不参与去重，旧项目也能直接打开。
+    for project in state.storyboard_workflow.list_projects():
+        ref = project.get("paper") or {}
+        if isinstance(ref, dict) and all(ref.get(key) == value for key, value in sent.items()):
+            return project
     board = paper["content"]
-    story = _story_of(state, conversation_id, board, paper_id)
+    snapshot, original = _as_sent(state, conversation_id, paper)
+    sent.update(snapshot, script=None)
+    story = paper
+    if board["script_id"]:
+        try:
+            story = state.papers.get(conversation_id, board["script_id"])
+        except KeyError:
+            pass  # 找不到关联剧本就沿用分镜，不能算剧本也送过
+        else:
+            sent["script"], original = _as_sent(state, conversation_id, story)
     advice = plan(state, paper["title"], {
         "intent": board["kind"], "reason": "", "brief": paper["title"], "prompt": paper["title"], "uses_reference_image": picture is not None,
         "hold": False, "question": "", "choices": [], "duration_seconds": round(board["seconds"]), "shot_count": len(board["shots"]),
         "shots_said": False, "aspect_ratio": board["aspect_ratio"], **EMPTY_TAGS, "named_models": [], "excluded_models": [], "method": "agent",
         "judged_by": "创作助手",
     }, 1 if picture else 0)
-    text, by_agent = story
+    text = to_text(story["type"], story["content"])
+    by_agent = to_text(original["type"], original["content"])
     state.feedback_store.set_draft(advice["plan_id"], by_agent)  # 助手写的那一版。和人改过的一比，就知道稿子有没有被采纳
     models = {step: model["id"] for step, model in (advice["route"].get("model_advice") or {}).items()}
     return state.storyboard_workflow.create_project(
@@ -37,16 +50,12 @@ def open_project(state, conversation_id: str, paper_id: str, picture: tuple[byte
     )
 
 
-def _story_of(state, conversation_id: str, board: dict, paper_id: str) -> tuple[str, str]:
-    """这条片子讲什么：有剧本用剧本，没有就用分镜自己。回（现在的样子，助手最后写的那一版）。"""
-    story_id = paper_id
-    if board["script_id"]:
-        try:
-            state.papers.get(conversation_id, board["script_id"])
-            story_id = board["script_id"]
-        except KeyError:
-            pass  # 剧本不在了，用分镜自己
-    now = state.papers.get(conversation_id, story_id)
-    written = next((version["n"] for version in reversed(now["versions"]) if version["by"] == "agent"), now["version"])
-    before = state.papers.get(conversation_id, story_id, written)
-    return to_text(now["type"], now["content"]), to_text(before["type"], before["content"])
+def _as_sent(state, conversation_id: str, paper: dict) -> tuple[dict, dict]:
+    """送出当时比一次。人接连改字会覆盖同一个版本号，事后只拿版本号会对错稿。"""
+    written = next((v["n"] for v in reversed(paper["versions"]) if v["by"] == "agent"), None)
+    original = paper
+    if written and written != paper["version"]:
+        original = state.papers.get(conversation_id, paper["id"], written)
+    snapshot = {key: paper[key] for key in ("id", "version", "revision")}
+    snapshot.update(agent_version=written, unchanged=paper["content"] == original["content"] if written else None)
+    return snapshot, original

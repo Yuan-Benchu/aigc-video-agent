@@ -115,6 +115,35 @@ textarea { display: block; line-height: 1.6; }
 .task-actions a, .task-source { text-decoration-color: rgb(106 63 214 / .35); }
 
 /* 评测中心 */
+/* 评测中心 · 先看各项数量，再核对分母和逐题依据 */
+.adoption { margin-top: var(--space-5); }
+.adoption-grid, .proof-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: var(--space-3); margin: var(--space-3) 0; }
+.adoption-item, .proof-stat { border-radius: var(--radius-m); background: var(--surface-soft); padding: var(--space-4); min-width: 0; }
+.adoption-item strong, .proof-stat strong { font: 700 var(--text-2xl)/1.3 var(--font-display); color: var(--accent-strong); font-variant-numeric: tabular-nums; }
+.adoption-item p, .proof-stat p { margin: var(--space-1) 0 0; }
+.adoption-item h4 { margin: 0; }
+.adoption-bar { height: 7px; border-radius: var(--radius-pill); overflow: hidden; display: flex; margin-top: var(--space-3); }
+.adoption-legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: var(--text-xs); list-style: none; margin: var(--space-2) 0 var(--space-3); padding: 0; }
+.adoption-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+.adoption .unchanged { background: var(--accent); }
+.adoption .edited { background: var(--gold); }
+.adoption .unsent { background: var(--accent-line); }
+.adoption .unknown { background: var(--muted); }
+.proof-controls { display: flex; gap: var(--space-2); flex-wrap: wrap; margin: var(--space-3) 0; align-items: center; }
+.proof-controls button { min-height: 36px; padding: 6px 14px; border-radius: var(--radius-pill); }
+.proof-controls button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.proof-body h3 { margin: var(--space-3) 0; }
+.proof-body .table-scroll { margin-block: var(--space-3); }
+.proof-body table { min-width: 520px; }
+.proof-body .proof-ok { color: var(--ok); }
+.proof-body .proof-warn { color: var(--wait); font-weight: 600; }
+.proof-body details { padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+.proof-body summary { cursor: pointer; font-weight: 600; }
+.proof-body details p { margin-top: var(--space-2); }
+.proof-stat span { display: block; color: var(--ink-soft); }
+.proof-stat strong { display: block; margin: var(--space-1) 0; }
+.proof-source { overflow-wrap: anywhere; color: var(--muted); font-family: var(--mono); font-size: var(--text-xs); }
+
 #summary tbody tr { transition: background-color var(--calm); }
 
 /* 先定主角：定妆照要看得到全身，两个人并排的也不能切掉边 */

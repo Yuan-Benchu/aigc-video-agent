@@ -167,11 +167,14 @@ def publish(settings) -> None:
         for arm in ARMS:
             sample = pairs[item["id"]][arm]
             fix = checked.get(f"{sample['id']}#{arm}", {})  # 两组的样本编号一样，改判的名字后面加上是哪一组
-            dimensions = {**exam.dimensions_of(item, sample["review"]), **fix.get("dimensions", {})}
+            initial = exam.dimensions_of(item, sample["review"])
+            dimensions = {**initial, **fix.get("dimensions", {})}
+            judged = usable(SCENE, initial, capability="i2v", expected_texts=item["expected_texts"])
+            passed = usable(SCENE, dimensions, capability="i2v", expected_texts=item["expected_texts"])
             row["arms"][arm] = {
-                "characters": sample["characters"], "usable": usable(SCENE, dimensions), "dimensions": dimensions, "seconds": sample["seconds"], "yuan": sample["yuan"],
+                "characters": sample["characters"], "usable": passed, "dimensions": dimensions, "seconds": sample["seconds"], "yuan": sample["yuan"],
                 "answers": [sum(votes["answers"][index] for votes in sample["review"]["rounds"]) for index in range(len(item["checklist"]))],
-                "problems": sample["review"]["problems"], "judged": usable(SCENE, exam.dimensions_of(item, sample["review"])), "checked": fix.get("why", ""),
+                "problems": sample["review"]["problems"], "judged": judged, "checked": fix.get("why", ""),
             }
             usages += [votes["usage"] for votes in sample["review"]["rounds"]]
             cell = np.hstack([fitted(frame, 169, 300) for frame in exam.six_frames(settings, sample)])

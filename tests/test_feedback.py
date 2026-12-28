@@ -238,6 +238,22 @@ def test_from_a_sentence_to_the_numbers(tmp_path):
 
 
 
+def test_ad_video_scores_keep_pairs_separate_from_the_blind_choice(tmp_path, monkeypatch):
+    from app.feedback import offline
+
+    score = offline.offline_scores()["clip"]
+    assert (score["good"], score["total"]) == (5, 6)
+    assert "短写 4/6" in score["detail"] and "仅详写过 1" in score["detail"]
+    assert "都过 4，都没过 1" in score["detail"]
+    path = tmp_path / "video.json"
+    paper = json.loads(offline.VIDEO_RESULT.read_text(encoding="utf-8"))
+    monkeypatch.setattr(offline, "VIDEO_RESULT", path)
+    assert "clip" not in offline.offline_scores()
+    for invalid in (paper["rows"] * 2, [{"id": "missing", "arms": {}}], []):
+        path.write_text(json.dumps({**paper, "rows": invalid}), encoding="utf-8")
+        assert "clip" not in offline.offline_scores()
+
+
 def test_the_film_step_says_how_many_frames_come_through_untouched():
     """接成一条最要紧的是原片动没动过。页面上的数和 docs/film/joins.json 是同一份，以前的做法是多少也写。"""
     from app.feedback.offline import FILM_RESULT, offline_scores
@@ -266,3 +282,52 @@ def test_the_prompt_step_says_how_rewriting_compares_with_the_users_own_words():
     assert (prompt["good"], prompt["total"]) == (exam["usable"]["now"], exam["total"])
     for pair, whom in (("now:plain", "比原话"), ("now:before", "比上一版")):
         assert "{} {good} 好 {same} 平 {bad} 差".format(whom, **exam["duels"][pair]) in prompt["detail"]
+
+
+def test_pipeline_matches_the_active_classifier_without_contacting_a_model(tmp_path):
+    with TestClient(create_app(settings_for(tmp_path, deepseek_api_key=API_KEY, anthropic_api_key=API_KEY, openai_api_key=API_KEY))) as client:
+        state = client.app.state
+
+        def stages():
+            return {row["key"]: row for row in client.get("/api/pipeline").json()["stages"]}
+
+        rows = stages()
+        score = rows["intent"]["offline"]
+        assert (score["good"], score["total"]) == (98, 100)
+        assert "DeepSeek" in score["name"] and "未考助手多轮" in score["detail"]
+        assert "旧" in rows["outline"]["offline"]["name"] and "旧" in rows["script"]["offline"]["name"]
+
+        state.intent_brain = "claude"
+        assert stages()["intent"]["offline"]["good"] == 99
+        state.intent_brain = "gpt"
+        assert "gpt-6.1-terra" in stages()["intent"]["offline"]["detail"]
+        state.intent_brain = ""
+        state.deepseek_model = "unexamined"
+        row = stages()["intent"]
+        assert row["offline"] is None and "暂无盲测成绩" in row["label"]
+
+        state.deepseek_client = None
+        relay = stages()["intent"]["offline"]
+        assert "两级接力" in relay["name"] and (relay["good"], relay["total"]) == (100, 100)
+        state.intent_model = "different-tiebreaker"
+        assert stages()["intent"]["offline"] is None
+        state.intent_client = state.gpt_client = None
+        local = stages()["intent"]["offline"]
+        assert "本机规则" in local["name"] and (local["good"], local["total"]) == (47, 100)
+
+
+def test_unknown_or_broken_exam_does_not_borrow_another_score(tmp_path, monkeypatch):
+    from app.feedback import offline
+
+    monkeypatch.setattr(offline, "INTENT_RESULTS", tmp_path)
+    with TestClient(create_app(settings_for(tmp_path, deepseek_api_key=API_KEY))) as client:
+        state = client.app.state
+        assert "intent" not in offline.offline_scores(state)
+        path = tmp_path / "deepseek@deepseek-flash+blind.json"
+        path.write_text("{", encoding="utf-8")
+        assert "intent" not in offline.offline_scores(state)
+        result = {"method": "deepseek", "model": state.deepseek_model, "paper": "blind", "accuracy_range": [0.9, 1],
+                  "correct": 100, "cases": 100, "answered_by_other_model": 2}
+        path.write_text(json.dumps(result), encoding="utf-8")
+        assert "intent" not in offline.offline_scores(state)
+        assert "intent" not in offline.offline_scores()

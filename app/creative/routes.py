@@ -168,7 +168,9 @@ async def list_picks(request: Request) -> dict:
     records = [_for_page(state, record) for record in read_folder(state.creative_dir).values()]
     checks = [check for record in records for check in record["checks"] if check]
     newest = sorted(records, key=lambda record: -record["at"])[:SHOWN_BEFORE]
-    return {"picks": newest, "track_record": track_record(checks), "fewest": FEWEST, "most": MOST}
+    return {"picks": newest, "track_record": track_record(checks),
+            "order_track_record": track_record([check["orders"] for check in checks]),
+            "compared_groups": len(checks), "fewest": FEWEST, "most": MOST}
 
 
 @router.get("/{pick_id}/looks/{task_id}.jpg")

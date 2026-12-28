@@ -97,25 +97,36 @@ function closeCreative() {
 
 // ---- 第一步：先想人 ----
 
+const emptyPerson = () => ({ who: "", cares: [], fears: [], when: "" });
+
 function startDraft() {
   const chosen = latestTasks.filter((task) => creative.chosen.has(task.id)).reverse(); // 先出的排前面
-  creative.draft = { files: chosen.map((task) => [task.id, task.result_url]), product: "", people: [], busy: false, problem: "" };
+  creative.draft = { files: chosen.map((task) => [task.id, task.result_url]), product: "", people: [emptyPerson()], busy: false, problem: "" };
   creative.record = null;
   setPicking(false);
-  thinkOfPeople();
+  drawCreative(true); // 允许先自己填人群，此时不请求外部服务。
   creativeCard.scrollIntoView({ block: "start" });
 }
 
 async function thinkOfPeople() {
   const draft = creative.draft;
+  if (!draft || draft.busy) return;
+  const filled = draft.people.some((person) => [person.who, person.when, ...person.cares, ...person.fears].some((value) => value.trim()));
+  if (filled && !await openDialog({
+    title: "重新分析目标人群？",
+    body: [el("p", { text: "模型会读取商品说明和已有素材的提示词，可能收费。成功后将替换当前填写的人群。" })],
+    confirmLabel: "分析并替换", read: () => true,
+  })) return;
+  if (creative.draft !== draft || draft.busy) return;
   Object.assign(draft, { busy: true, problem: "" });
   drawCreative(true);
   try {
     const answer = await creativeCall("/people", { task_ids: draft.files.map(([id]) => id).join(), product: draft.product });
-    Object.assign(draft, { product: answer.product, people: answer.people });
+    if (answer.people.length) Object.assign(draft, { product: answer.product, people: answer.people });
+    else draft.problem = "没得到可用的人群建议。可以继续手动填写。";
   } catch (error) { draft.problem = error.message; }
   draft.busy = false;
-  if (!draft.people.length) draft.people = [{ who: "", cares: [], fears: [], when: "" }]; // 没想出来，也能自己填
+  if (!draft.people.length) draft.people = [emptyPerson()]; // 没想出来，也能自己填
   if (creative.draft === draft) drawCreative(true);
 }
 
@@ -141,6 +152,7 @@ function renderPerson(person, index, draft) {
 function renderDraft(draft) {
   const product = el("input", { type: "text", id: "creative-product", maxlength: 200, placeholder: "比如：保温杯，投给早上赶地铁的上班族" });
   product.value = draft.product;
+  product.disabled = draft.busy;
   product.addEventListener("input", () => { draft.product = product.value; });
   const ready = !draft.busy && draft.people.length;
   return [
@@ -148,10 +160,22 @@ function renderDraft(draft) {
     el("div", { className: "creative-strip" }, ...draft.files.map(([, url]) => creativeMedia(url))),
     el("label", { for: "creative-product", text: "卖什么，投给谁" }),
     el("div", { className: "creative-product" }, product,
-      el("button", { type: "button", disabled: draft.busy, "aria-busy": String(draft.busy), text: draft.busy ? "正在想谁会买…" : "重新想", onclick: thinkOfPeople })),
+      el("button", { type: "button", disabled: draft.busy, "aria-busy": String(draft.busy), text: draft.busy ? "正在分析…" : "让 AI 分析人群", onclick: thinkOfPeople })),
+    el("p", { className: "hint", text: "可直接填写一到两群人，每群至少写清是谁、在乎什么。AI 分析人群会发送说明与素材提示词，开始挑选会分析素材，两步都可能收费。" }),
     draft.problem ? el("p", { className: "task-error", role: "alert", text: draft.problem }) : null,
     ready ? el("div", { className: "people" }, ...draft.people.map((person, index) => renderPerson(person, index, draft))) : null,
-    ready ? el("button", { type: "button", className: "primary creative-go", text: "开始挑", onclick: () => startPick(draft.files.map(([id]) => id), draft) }) : null,
+    ready && draft.people.length < 2 ? el("button", { type: "button", className: "link-button creative-go", text: "再加一群人", onclick: () => {
+      draft.people.push(emptyPerson());
+      drawCreative(true);
+    } }) : null,
+    ready ? el("button", { type: "button", className: "primary creative-go", text: "开始挑", onclick: () => {
+      if (!draft.people.every((p) => p.who.trim() && p.cares.some((care) => care.trim()))) {
+        draft.problem = "每群人都要填「是谁」和「在乎什么」。多余的一组可以移除。";
+        drawCreative(true);
+        return;
+      }
+      startPick(draft.files.map(([id]) => id), draft);
+    } }) : null,
   ];
 }
 
@@ -264,14 +288,18 @@ function renderNumbers(record, ranking) {
   const saved = record.numbers[creative.group] || {};
   const check = record.checks[creative.group];
   const form = el("form", { className: "numbers" });
+  const percent = (rate) => rate == null ? "—" : `${(rate * 100).toFixed(2)}%`;
   const rows = ranking.order.map((id) => el("tr", {}, el("th", { scope: "row", text: `${ranking.order.indexOf(id) + 1}. ${numberOf(record, id)}` }),
     ...[["shown", "展示"], ["clicks", "点击"], ["orders", "下单"]].map(([key, label]) => el("td", {},
       el("input", { type: "number", min: 0, step: 1, inputmode: "numeric", name: `${id}:${key}`, value: saved[id]?.[key], "aria-label": `${numberOf(record, id)}的${label}` }))),
-    el("td", { className: "number", text: check?.rates[id] ? `${(check.rates[id].ctr * 100).toFixed(2)}%` : "—" })));
+    el("td", { className: "number", text: percent(check?.rates[id]?.ctr) }),
+    el("td", { className: "number", text: percent(check?.orders?.rates[id]?.rate) })));
   const problem = el("p", { className: "task-error", role: "alert" });
   form.append(el("div", { className: "table-scroll" }, el("table", {},
-    el("thead", {}, el("tr", {}, ...["名次", "展示", "点击", "下单", "点击率"].map((text, index) => el("th", { className: index === 4 ? "number" : "", text })))),
-    el("tbody", {}, ...rows))), problem, ...checkWords(record, check), el("button", { type: "submit", text: "对一下账" }));
+    el("thead", {}, el("tr", {}, ...["名次", "展示", "点击", "下单", "点击率", "下单率"].map((text, index) => el("th", { className: index >= 4 ? "number" : "", text })))),
+    el("tbody", {}, ...rows))),
+    el("p", { className: "hint", text: "同一人群、同一时段和版位，至少两条有展示才比较。两项都除以展示次数。没有点击或下单填 0，没拿到下单数据留空。" }),
+    problem, ...checkWords(record, check), el("button", { type: "submit", text: "对一下账" }));
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const numbers = {};
@@ -289,10 +317,21 @@ function renderNumbers(record, ranking) {
 
 function checkWords(record, check) {
   if (!check) return [];
-  const words = [check.hit ? "说中了：我们排在最前的，真的点得最多。" : `没说中：点得最多的是 ${numberOf(record, check.best)}。`];
-  if (check.pairs) words.push(`裁判分出胜负的 ${check.pairs} 对，点击率也这么说的 ${check.agreed} 对。`);
-  if (!check.clear) words.push("展示还少，点击率分不出高下，先看个大概。");
-  return [el("p", { className: `repair-end ${check.hit ? "ok" : "bad"}`, text: words[0] }), el("p", { className: "hint", text: words.slice(1).join("") })];
+  if (!check.orders) return [el("p", { className: "hint", text: "请重启本机服务以查看新版对账。" })];
+  const result = (name, item) => {
+    const reasons = {
+      not_launched: "推荐第一没投，无法核对。",
+      missing: "下单数据没填齐，暂不比较。",
+      tie: "最高值并列，暂不计入命中统计。",
+      overlap: "领先者和其他素材的 95% 区间重叠，暂不计入命中统计。",
+    };
+    const lead = item.best ? `${numberOf(record, item.best)}最高，` : "";
+    const conclusion = reasons[item.status] || (item.hit ? "与推荐第一一致。" : "与推荐第一不同。");
+    return el("p", { className: item.hit == null ? "hint" : `repair-end ${item.hit ? "ok" : "bad"}`, text: `${name} · ${lead}${conclusion}` });
+  };
+  const scope = `只比已投的 ${check.launched} 条，共推荐 ${check.ranked} 条。`;
+  const pairs = check.pairs ? `双方都分出高低的 ${check.pairs} 对中，点击率与推荐顺序一致的有 ${check.agreed} 对。` : "";
+  return [el("p", { className: "hint", text: scope + pairs }), result("点击率", check), result("下单率", check.orders)];
 }
 
 function renderDone(record) {
@@ -317,7 +356,11 @@ function renderDone(record) {
   ];
 }
 
-const trackWords = () => (creative.track ? `投过 ${creative.track.rounds} 批，第一名说中 ${creative.track.hits} 批，瞎猜大约中 ${creative.track.by_luck} 批` : "");
+function trackWords() {
+  if (!creative.compared) return "";
+  const show = (name, record) => record ? `${name}可判断 ${record.rounds} 组，命中 ${record.hits} 组` : `${name}暂无明确结果`;
+  return `共 ${creative.compared} 组至少投了两条。${show("点击率", creative.track)}。${show("下单率", creative.orderTrack)}`;
+}
 
 // 以前挑过的，翻得到
 function renderHistory() {
@@ -363,8 +406,8 @@ async function refreshCreative() {
   clearTimeout(creativeTimer);
   let wait = CREATIVE_POLL_MILLISECONDS;
   try {
-    const { picks, track_record: track, fewest, most } = await creativeCall("");
-    Object.assign(creative, { picks, track, fewest, most });
+    const { picks, track_record: track, order_track_record: orderTrack, compared_groups: compared, fewest, most } = await creativeCall("");
+    Object.assign(creative, { picks, track, orderTrack, compared, fewest, most });
     const opening = !creative.record && !creative.draft && drawnCreative === "";
     if (opening && picks.length && localStorage.getItem(CREATIVE_CLOSED) !== picks[0].id) showPick(picks[0]);
     else if (creative.record) showPick(picks.find((pick) => pick.id === creative.record.id) || null);

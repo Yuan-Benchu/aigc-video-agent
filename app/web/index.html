@@ -165,10 +165,15 @@
       <div id="panel-summary" class="scores" role="tabpanel" aria-labelledby="tab-summary" hidden>
         <section class="card" aria-labelledby="pipeline-title">
           <div class="card-head">
-            <div><h2 id="pipeline-title">每一环节的指标</h2><p class="hint">离线考的随时能比两个版本，真用的时候才知道人买不买账。</p></div>
+            <div><h2 id="pipeline-title">每一环节的指标</h2><p class="hint">离线分数看固定题的表现，实际使用看创作者怎样选、改和继续。</p></div>
             <button id="summary-refresh" type="button">刷新</button>
           </div>
           <div id="pipeline">加载中…</div>
+        </section>
+        <section class="card" aria-labelledby="evidence-title">
+          <div class="card-head"><div><h2 id="evidence-title">逐题看实验</h2>
+          <p class="hint">按历史答卷复算。切换实验和查看错例都不会请求模型。</p></div></div>
+          <div id="evidence">加载中…</div>
         </section>
         <section class="card" aria-labelledby="benchmark-title">
           <div class="card-head">
@@ -195,6 +200,7 @@
   <script src="verdict.js"></script>
   <script src="summary.js"></script>
   <script src="pipeline.js"></script>
+  <script src="evidence.js"></script>
   <script src="benchmark.js"></script>
   <script src="tasks.js"></script>
   <script src="repair.js"></script>
