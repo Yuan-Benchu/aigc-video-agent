@@ -92,6 +92,31 @@ def test_older_projects_do_not_claim_a_missing_script_version_or_overwritten_edi
     assert data["script"]["send_rate"] is None
 
 
+def test_deleting_a_sent_conversation_does_not_hide_the_rates_of_the_rest(client):
+    state = client.app.state
+    for conversation in (ID, OTHER):
+        state.papers.save(conversation, "script", script(), by="agent")
+        state.papers.save(conversation, "storyboard", storyboard(), by="agent")
+    project = open_project(state, OTHER, "storyboard-1")
+    old_ref = {key: project["paper"][key] for key in ("conversation", "id", "version", "revision")}
+    open_project(state, ID, "storyboard-1")
+    state.papers.delete_all(OTHER)
+
+    data = counts(client)
+    assert data["unreadable"] == 0
+    assert [(data[kind]["total"], data[kind]["keep_rate"]) for kind in ("script", "storyboard")] == [(1, 1), (1, 1)]
+    assert adoption.assistant_adoption(state.papers, [{**project, "paper": old_ref}])["unreadable"] == 0  # 旧项目也一样
+
+
+def test_a_single_lost_paper_in_a_kept_conversation_still_counts_as_unverifiable(client, tmp_path):
+    papers = client.app.state.papers
+    papers.save(ID, "script", script(), by="agent")
+    papers.save(ID, "storyboard", storyboard(), by="agent")
+    open_project(client.app.state, ID, "storyboard-1")
+    (tmp_path / "papers" / f"{ID}_storyboard-1.json").rename(tmp_path / "lost.json")
+    assert counts(client)["unreadable"] == 1
+
+
 def test_cache_reads_only_changed_papers_and_handles_bad_history(client, tmp_path, monkeypatch):
     papers = client.app.state.papers
     papers.save(ID, "script", script(), by="agent")

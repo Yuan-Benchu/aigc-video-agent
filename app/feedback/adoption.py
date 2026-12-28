@@ -53,6 +53,7 @@ def assistant_adoption(papers, projects: list[dict]) -> dict:
             histories[key] = _history(path, stat.st_mtime_ns, stat.st_size)
         except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError):
             missing.add(key)
+    kept = {conversation for conversation, _ in (*histories, *missing)}  # 稿子还在的对话。读不出来的也算在
 
     def sent(key, same):
         if key not in histories:
@@ -68,6 +69,8 @@ def assistant_adoption(papers, projects: list[dict]) -> dict:
             missing.add(project["id"])
             continue
         conversation = ref["conversation"]
+        if conversation not in kept:  # 用户删掉了那次对话，稿子跟着没了，工坊里的分镜还在。只计现存稿件，跳过
+            continue
         key = conversation, ref["id"]
         if "script" in ref:  # 新记录在送出时已比较过，后续手动存盘不会覆盖当时的结果
             sent(key, ref.get("unchanged"))

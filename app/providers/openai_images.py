@@ -54,7 +54,7 @@ USD_PER_INPUT_IMAGE = 0.012
 # 对方说「这句话或这张图过不了内容审核」时用的错误代码
 BLOCKED_CODES = frozenset({"moderation_blocked", "content_policy_violation"})
 # 对方说「钱不够了」时用的错误代码。这种等一会儿再试也没用
-OUT_OF_MONEY_CODES = frozenset({"insufficient_quota", "billing_hard_limit_reached"})
+OUT_OF_MONEY_CODES = frozenset({"insufficient_quota", "billing_hard_limit_reached", "credit_balance_exhausted"})
 
 
 @dataclass(frozen=True)

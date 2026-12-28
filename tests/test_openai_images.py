@@ -120,6 +120,7 @@ def test_the_seed_is_never_sent_and_the_page_is_told_so():
         (403, "", ErrorKind.PROVIDER, False),
         (429, "rate_limit_exceeded", ErrorKind.PROVIDER, True),
         (429, "insufficient_quota", ErrorKind.PROVIDER, False),
+        (429, "credit_balance_exhausted", ErrorKind.PROVIDER, False),
         (500, "server_error", ErrorKind.PROVIDER, True),
     ],
 )
