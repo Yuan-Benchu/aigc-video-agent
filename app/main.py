@@ -153,7 +153,7 @@ def create_app(
             store.close()
 
     app = FastAPI(title="AIGC 生图生视频平台", lifespan=lifespan)
-    app.add_middleware(LocalAccessMiddleware)
+    app.add_middleware(LocalAccessMiddleware, key=settings.miniprogram_key)
     app.include_router(tasks_router)
     app.include_router(evaluation_router)
     app.include_router(storyboard_router)

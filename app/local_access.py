@@ -1,5 +1,10 @@
-"""只认本机来的请求：看来访地址、Host 头，和浏览器说的来源。"""
+"""只认本机来的请求：看来访地址、Host 头，和浏览器说的来源。
 
+小程序是例外：它发来的请求总带着微信的来源，照上面的规矩一条都进不来。带对了通行码（.env 里的 MINIPROGRAM_KEY）就放行，
+别的网页不知道通行码，还是冒充不了。来访地址照样要是本机：放到服务器上，也只收同一台机器上的反向代理转过来的。
+"""
+
+import hmac
 import re
 from ipaddress import ip_address
 
@@ -20,10 +25,15 @@ def _from_this_machine(scope: Scope) -> bool:
     return (getattr(address, "ipv4_mapped", None) or address).is_loopback
 
 
-def _allowed(scope: Scope) -> bool:
+KEY_HEADER = "x-studio-key"
+
+
+def _allowed(scope: Scope, key: str) -> bool:
     if not _from_this_machine(scope):
         return False
     headers = Headers(scope=scope)
+    if key and hmac.compare_digest(headers.get(KEY_HEADER, "").encode(), key.encode()):
+        return True
     hosts = headers.getlist("host")
     if len(hosts) != 1:
         return False
@@ -56,8 +66,8 @@ def _allowed(scope: Scope) -> bool:
 
 
 class LocalAccessMiddleware:
-    def __init__(self, app: ASGIApp) -> None:
-        self.app = app
+    def __init__(self, app: ASGIApp, key: str = "") -> None:
+        self.app, self.key = app, key  # key 空着就是没开小程序那条路
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -71,7 +81,7 @@ class LocalAccessMiddleware:
                 headers["X-Frame-Options"] = "DENY"
             await send(message)
 
-        if not _allowed(scope):
+        if not _allowed(scope, self.key):
             response = PlainTextResponse("请从本机工作台发起请求。", status_code=403)
             await response(scope, receive, protect)
             return

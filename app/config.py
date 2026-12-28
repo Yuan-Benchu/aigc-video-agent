@@ -44,6 +44,7 @@ class Settings:
     skill_pinned: tuple[str, ...] = ()  # 摆在明面上给助手挑的那几张，写技能的编号。空着就是第一个文件夹里的全部
     # 画假图的假接口，只给测试用：测试和走查页面的脚本自己打开它。给人用的平台里没有它，不会有人拿假图当真
     practice_model: bool = field(default_factory=lambda: os.getenv("PRACTICE_MODEL", "") == "1")
+    miniprogram_key: str = field(default="", repr=False)  # 小程序的通行码。空着就不接小程序
     connect_dir: Path | None = None  # 连 LibTV 的授权存在哪个文件夹。留空就是数据目录里的 connect
     libtv_url: str = ""  # 留空就连真的 LibTV。拿假的 LibTV 走查页面时，指到本机那个（scripts/smoke_libtv.py）
 
@@ -97,6 +98,7 @@ def load_settings() -> Settings:
         gpt_agent_model=os.getenv("OPENAI_AGENT_MODEL", "").strip() or "gpt-6.2-sol",
         skill_dirs=tuple(Path(folder.strip()) for folder in os.getenv("SKILL_DIRS", "").split(";") if folder.strip()),
         skill_pinned=tuple(name.strip() for name in os.getenv("SKILL_PINNED", "").split(";") if name.strip()),
+        miniprogram_key=os.getenv("MINIPROGRAM_KEY", "").strip(),
         connect_dir=Path(folder) if (folder := os.getenv("CONNECT_DIR", "").strip()) else None,
         libtv_url=os.getenv("LIBTV_MCP_URL", "").strip(),
     )
