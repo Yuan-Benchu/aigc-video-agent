@@ -29,9 +29,10 @@ from app.storyboard.onetake import (
     texts_on_screen, wording_faults,
 )
 
-GPT_WRITER, CLAUDE_WRITER = "gpt-6-luna", "claude-haiku-5-5"  # 每家用哪个型号写。先问谁、为什么：docs/onetake/README.md
+DEEPSEEK_WRITER, GPT_WRITER, CLAUDE_WRITER = "deepseek-flash", "gpt-6-luna", "claude-haiku-5-5"  # 每家用哪个型号写。先问谁、为什么：docs/onetake/README.md
 PICTURE_SIDE = 1024  # 首帧图长边缩到这么多像素再给大模型看，看得清、又省钱
 MAX_TOKENS = 16_000  # 想的那部分也算在里面。两镜分两万字时，一镜要写八千多字
+DEEPSEEK_EFFORT = "none"  # 不先想：规矩已经写得很细，它一想就是三万多个 token、两分半钟，照样写成这些
 WAIT_SECONDS = 150.0
 
 
@@ -65,7 +66,8 @@ def _messages(turns: list[str], opening: list[dict]) -> list[dict]:
     return [{"role": "user", "content": opening}, *rest]
 
 
-def gpt_writer(client, model: str) -> Writer:
+def gpt_writer(client, model: str, effort: str = "low") -> Writer:
+    """接口像 GPT 的两家都用它。effort 是动笔前想多深。"""
     def ask(rules: str, turns: list[str], picture: Path | None, schema: dict) -> tuple[dict, dict]:
         opening: list[dict] = [{"type": "input_text", "text": turns[0]}]
         if picture:
@@ -73,15 +75,15 @@ def gpt_writer(client, model: str) -> Writer:
         try:
             payload = read_payload(client.create({
                 "model": model, "instructions": rules, "input": _messages(turns, opening), "max_output_tokens": MAX_TOKENS,
-                "store": False, "reasoning": {"effort": "low"},
+                "store": False, "reasoning": {"effort": effort},
                 "text": {"format": {"type": "json_schema", "name": "sheet", "strict": True, "schema": schema}},
-            }), model)
+            }), model, client.house)
         except httpx.TransportError as error:
-            raise IntentError("没等到 OpenAI 的回音。") from error
-        answer, refused = answer_of(payload, "写提示词")
+            raise IntentError(f"没等到 {client.house.company} 的回音。") from error
+        answer, refused = answer_of(payload, "写提示词", client.house.name)
         if refused:
-            raise IntentError("GPT 因为安全规则没有写。")
-        return _read(answer, "GPT"), gpt_usage_of(payload.get("usage"))
+            raise IntentError(f"{client.house.name} 因为安全规则没有写。")
+        return _read(answer, client.house.name), gpt_usage_of(payload.get("usage"))
 
     return Writer(model, ask)
 

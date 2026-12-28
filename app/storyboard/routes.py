@@ -175,7 +175,7 @@ def _parse_named(raw: str) -> list[str]:
 
 def _can_plan(state) -> bool:
     """会拆镜头的几家里，有没有哪一家填了密钥。"""
-    return bool(state.judge_api_key) or state.gpt_client is not None or state.intent_client is not None
+    return bool(state.judge_api_key) or state.deepseek_client is not None or state.gpt_client is not None or state.intent_client is not None
 
 
 @router.get("")
@@ -266,7 +266,7 @@ async def create_storyboard(
         try:  # 调接口要等几秒，放到线程里，不堵住别的请求
             plan = await asyncio.to_thread(
                 split_into_shots, brief, shot_count, api_key=state.judge_api_key, transport=state.judge_transport,
-                gpt=state.gpt_client, claude=state.intent_client, claude_model=state.intent_model,
+                deepseek=state.deepseek_client, gpt=state.gpt_client, claude=state.intent_client, claude_model=state.intent_model,
                 material_image=material, kind=kind, named=listed,
             )
         except PlanError as error:

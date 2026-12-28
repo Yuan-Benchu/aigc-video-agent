@@ -1,4 +1,4 @@
-"""谁来做「判断」和「改写」这两步：Claude、GPT 或 Gemini。
+"""谁来做「判断」和「改写」这两步：DeepSeek、Claude、GPT 或 Gemini。
 
 各家用同一份提示词和回话格式，只是接口不同，所以在别的代码看来它们是一样的东西：
 一个名字、一个客户端、一个型号、一个判断的函数、一个改写的函数。
@@ -36,8 +36,9 @@ class Brain:
 
 
 def all_brains(state) -> list[Brain]:
-    """全部识别服务。INTENT_BRAIN 点了名的排在前面。"""
+    """全部识别服务。DeepSeek 最便宜，填了密钥就由它先来；INTENT_BRAIN 点了名的排在最前。"""
     brains = [
+        Brain("deepseek", "DeepSeek", "DEEPSEEK_API_KEY", state.deepseek_client, state.deepseek_model, classify_with_gpt, rewrite_with_gpt),
         Brain("claude", "Claude", "ANTHROPIC_API_KEY", state.intent_client, state.intent_model, classify_with_claude, rewrite_with_claude),
         Brain("gpt", "GPT", "OPENAI_API_KEY", state.gpt_client, state.gpt_model, classify_with_gpt, rewrite_with_gpt),
         Brain("gemini", "Gemini", "GEMINI_API_KEY", state.gemini_client, state.gemini_model, classify_with_gemini, rewrite_with_gemini),
@@ -103,9 +104,9 @@ def ask_json_usage(brain: Brain, instructions: str, message: str | list, schema:
             "output_config": {"effort": "low", "format": {"type": "json_schema", "schema": schema}},
         })
         answer, usage = next((block.text for block in response.content if block.type == "text"), ""), claude_usage(response.usage)
-    elif brain.id == "gpt":
+    elif brain.id in ("gpt", "deepseek"):  # 两家的接口一个样子
         payload, _ = ask_gpt(brain.client, brain.model, instructions, message, "answer", schema)
-        answer, usage = answer_of(payload, "回答")[0], gpt_usage(payload.get("usage"))
+        answer, usage = answer_of(payload, "回答", brain.name)[0], gpt_usage(payload.get("usage"))
     else:
         answer, extra = brain.client.generate(brain.model, instructions, message, schema)
         usage = extra.get("usage", {})

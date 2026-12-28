@@ -29,8 +29,8 @@ WRITTEN_CELLS = ("brief", "prompt")
 
 
 def quick_brains(state) -> list[Brain]:
-    """先判的两家。缺一家的密钥，或者在 INTENT_BRAIN 里点了名要谁先判，就不接力，回空的。"""
-    if state.intent_brain or state.intent_client is None or state.gpt_client is None:
+    """先判的两家。缺一家的密钥、在 INTENT_BRAIN 里点了名要谁先判，或者填了 DeepSeek 的密钥（它一家判就够便宜），就不接力，回空的。"""
+    if state.intent_brain or state.deepseek_client is not None or state.intent_client is None or state.gpt_client is None:
         return []
     return [
         replace(wait_for(brain, QUICK_WAIT_SECONDS), model=QUICK_MODELS[brain.id])

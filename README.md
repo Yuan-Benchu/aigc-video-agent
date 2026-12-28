@@ -50,7 +50,7 @@
 
 评测一张图时填了该有的字，结果没写对，生成记录里就会出现「让它自己改到对」按钮。点了以后，第一步照规矩，不问大模型：写字考过、张张全对的型号里，换成最便宜的那个重出一张。
 字还不对，再请大模型看着图上读到了什么，想哪里不对，决定换个说法还是换个型号，然后再看一遍（这种想一步、做一步、看一步的做法叫 ReAct）。
-字对了马上停，最多再出 2 张，出图的钱不超过人填的上限。每一步是照规矩定的还是大模型想的，都写在那张卡片下面。没填 Claude 或 GPT 的密钥，照规矩那一步也能用。看图用两双眼睛：认字程序在本机先看，说没写对的，再请便宜的看图模型照抄一遍。
+字对了马上停，最多再出 2 张，出图的钱不超过人填的上限。每一步是照规矩定的还是大模型想的，都写在那张卡片下面。没填大模型的密钥，照规矩那一步也能用。看图用两双眼睛：认字程序在本机先看，说没写对的，再请便宜的看图模型照抄一遍。
 拿 11 张写错字的图考过，救回 11 张，只有 1 张问到大模型，平均又出 1.1 张、等 22 秒、多花 0.05 元；每一步都问大模型，救回 10 张，等 30 秒、多花 0.15 元。对照图和逐张的过程在 [docs/benchmark](docs/benchmark/README.md)。为什么只在这一处用它，写在 [docs/architecture](docs/architecture/README.md)。
 
 ## 使用创作台
@@ -62,7 +62,7 @@
 - 对话、稿子和记住的习惯都存在本机（`data/conversations/`、`data/papers/`、`data/memory.json`），刷新、断网、平台重启以后接着来。办到一半平台关了，点「接着办」；没办成的，点「再试一次」。以前的对话点「以前的」翻出来；「⋯」里删掉这次对话，说过的话、稿子和传的图一起从这台电脑上删掉，生成过的图片、视频和送进工坊的分镜还在。
 - 聊天时，说过的话、稿子、记住的习惯、读到的技能卡和传的图，会发给大模型；它要看出好的图，那张图也会发。聊天写稿、出图方案、生成、看图评测和分镜规划各自计费。每一轮回话下面写着型号、用了几秒、花了约多少钱。
 - 出图出视频，它只摆出方案和价钱，点「开始生成」才交出去。话里明说了「直接生成」，又是免费的单个任务，才直接交。生成前核对模型、画幅和报价；主表单和分镜生成遇到收费或价格待核实的任务都会先要求确认。
-- 输入框下面「谁来想」选自动、Claude 或 GPT（填了密钥的才列出来）。自动是先用 Claude，没回来换 GPT。
+- 输入框下面「谁来想」选自动、DeepSeek、Claude 或 GPT（填了密钥的才列出来）。自动是先用 DeepSeek，没回来换 Claude，再换 GPT。
 - 手动修改会让旧方案失效。任务提交结果不明时，先查生成记录。同一页面、同一份主表单内容的重试沿用原请求编号。刷新后不会保留这个编号。
 - 类别判得不对，在方案的「判得不对？」里选对的那一类，等于说一句「应该是某某」。
 - 分镜草稿切换项目后会保留在当前页面，刷新前请先保存。生成前自动保存当前镜头与外观。
@@ -155,10 +155,12 @@ Windows 已建好虚拟环境后也可以双击 `start-studio.cmd`。服务就�
 
 首次将 `.env.example` 复制为 `.env`，填写自己的密钥并重启。已有 `.env` 时按需添加缺少的项，不要覆盖文件。请勿将真实密钥写进代码、示例、截图或提交记录。
 
-创作助手要在 `.env` 里填这几样。两把密钥填一把就能聊，两把都填，一家没回来换另一家：
+创作助手要在 `.env` 里填这几样。三把密钥填一把就能聊，填了几把，一家没回来就换下一家：
 
 | 变量 | 填什么 |
 |---|---|
+| `DEEPSEEK_API_KEY` | DeepSeek 的密钥，填了就由它先来 |
+| `DEEPSEEK_MODEL` | 用 DeepSeek 的哪个型号，留空是 deepseek-flash |
 | `ANTHROPIC_API_KEY` | Claude 的密钥 |
 | `OPENAI_API_KEY` | GPT 的密钥 |
 | `AGENT_MODEL` | 助手用的 Claude 型号，留空是 claude-opus-5-6 |
@@ -172,11 +174,12 @@ Windows 已建好虚拟环境后也可以双击 `start-studio.cmd`。服务就�
 
 | 识别服务 | 本机密钥变量 | 可选型号变量 |
 |---|---|---|
+| DeepSeek | `DEEPSEEK_API_KEY` | `DEEPSEEK_MODEL` |
 | Claude | `ANTHROPIC_API_KEY` | `INTENT_MODEL` |
 | GPT | `OPENAI_API_KEY` | `OPENAI_INTENT_MODEL` |
 | Gemini | `GEMINI_API_KEY` | `GEMINI_INTENT_MODEL` |
 
-两家的密钥都填了，自动模式走两级接力：claude-haiku-5-5 和 gpt-6-luna 先各判一遍，说法不一样再问 claude-opus-5-5；只填了一家，就由那一家判。Gemini 的判断与润色接口照官方文档写好（默认型号 `gemini-3.5-flash-lite`），填写密钥后可手动选择它，或设置 `INTENT_BRAIN=gemini` 把它加入自动模式并优先使用。生成模型另选。
+填了 DeepSeek 的密钥，自动模式就由它判：盲出的 100 题对了 98 题，每句平均 2.3 秒、不到一分钱。没填它、Claude 和 GPT 的都填了，自动模式走两级接力：claude-haiku-5-5 和 gpt-6-luna 先各判一遍，说法不一样再问 claude-opus-5-5；只填了一家，就由那一家判。Gemini 的判断与润色接口照官方文档写好（默认型号 `gemini-3.5-flash-lite`），填写密钥后可手动选择它，或设置 `INTENT_BRAIN=gemini` 把它加入自动模式并优先使用。生成模型另选。
 
 想看哪些型号现在能用（只说有没有，不会打印密钥）：
 
@@ -399,7 +402,7 @@ Windows 已建好虚拟环境后也可以双击 `start-studio.cmd`。服务就�
 
 1. **写大纲，传素材图**（素材图可以不传）。自己写大纲，或者让创作助手写好分镜直接送进来。送进来的项目镜头已经拆好，每一镜带着台词、声音、秒数，出图、出视频的型号也挑好了，对话里传过的图当素材图，从第 3 步接着做。素材图是人物或商品的参考图。
 2. **拆成镜头**，最多 6 个。两种拆法：自己写，一行一个镜头；或者让看图大模型拆（拆完另请一家核一遍点名的有没有漏，漏了补 1 次，一共几分钱）。平时几秒就好，等久了可以点「停下来」。
-   填了哪家的密钥就用哪家，先用 gpt-6-luna，没成换 Qwen3-VL-32B，再换 Claude。核对用 Claude 的密钥，没填就跳过这一步。
+   填了哪家的密钥就用哪家，先用 deepseek-flash，没成换 gpt-6-luna，再没成换 Qwen3-VL-32B，再换 Claude。核对用 Claude 的密钥，没填就跳过这一步。
    模型会照着素材图写一句「主体外观」和一句「画面风格」，再照这一类片子的规矩把大纲拆成几个镜头，标出每一镜拍的是大纲哪几格、用户点名的哪几样。每个镜头两段话：
    「画面」是这一镜定格时看得到什么，「运动」是从这张画面开始什么东西怎么动。
    拆完马上查四件事：有没有两镜的画面差不多，相邻两镜的远近有没有变化，大纲里要拍的格子、用户点名要拍的每一样是不是都安排到了哪一镜。查出来的直接写在页面上，每一镜拍了点名的哪几样也标着。重复的线是怎么定的、核对的人准不准，在 [docs/outline](docs/outline/README.md)。
@@ -644,13 +647,13 @@ app/
                    相邻两镜接不接得上、按切点切开（film.py）、不重新编码地接成一条（lossless.py）、接口（routes.py），
                    页面上改现成片子的接口（recut.py）
   assistant/       创作助手：一轮怎么跑（turn.py）、13 样工具（tools.py）、写给它的规矩（prompt.py）、
-                   Claude 和 GPT 两家流式加工具（minds.py）、技能库（library.py）、记住的习惯（memory.py）、
+                   DeepSeek、Claude 和 GPT 三家流式加工具（minds.py）、技能库（library.py）、记住的习惯（memory.py）、
                    对话存在后端、断了接着来（conversations.py）、稿子的存取和接口（papers.py、paper_routes.py）、
                    稿子的格子、核对和排成文字（paper_shape.py、paper_checks.py、paper_text.py）、
                    分镜送进工坊（workshop.py）、别的接口（routes.py）
   intent/          意图识别（出图方案用）：平台能办的事和带到哪一页（catalog.py）、分类标签（tags.py）、业务场景（scenes.py）、
-                   兜底的本机规则与和例句比字面（offline.py）、冻结的关键词对照组（baseline.py）、Claude 判断（claude.py）、GPT 和 Gemini 判断与改写（gpt.py、gemini.py）、
-                   三家并列（brains.py）、两级接力（relay.py）、例句（examples.json）、
+                   兜底的本机规则与和例句比字面（offline.py）、冻结的关键词对照组（baseline.py）、Claude 判断（claude.py）、GPT、DeepSeek 和 Gemini 判断与改写（gpt.py、deepseek.py、gemini.py）、
+                   几家并列（brains.py）、两级接力（relay.py）、例句（examples.json）、
                    型号优缺点表（market.json、market.py）、选型号（choose.py）、写法卡片（skills.py）、
                    大纲的格子（outline.py）、Claude 改写（rewrite.py）、评分（scoring.py）、
                    接口（routes.py）

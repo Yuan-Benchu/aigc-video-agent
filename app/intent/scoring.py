@@ -14,6 +14,8 @@ from app.intent.catalog import INTENT_IDS, REFERENCE_IDS
 # 每 100 万 token 的美元价：（输入，输出，读缓存）。写缓存按输入价的 1.25 倍。
 # 来源：Anthropic 公开价目（2026-11-03 抄的，5.6 两个是 2026-12-25）、OpenAI 公开价目（2026-12-09 抄的，6.3 astra 和 6.1 sol 是 2026-12-25）；型号不在表里就不算钱
 PRICES_PER_MILLION = {
+    "deepseek-flash": (0.30, 1.20, 0.006),  # DeepSeek 公开价目（2026-12-28 抄的），按忙时算；晚上和周末是半价
+    "deepseek-v4-pro": (1.32, 3.96, 0.044),
     "claude-fable-5-2": (8.0, 40.0, 0.20),
     "claude-opus-5-6": (4.0, 20.0, 0.20),
     "claude-opus-5-5": (4.0, 20.0, 0.20),

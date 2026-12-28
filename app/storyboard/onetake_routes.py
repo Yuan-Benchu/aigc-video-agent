@@ -27,7 +27,7 @@ from app.storyboard.onetake import (
     LONG_CHARACTERS, SHOT_SECONDS, check_prompt, compare_cuts, cut_times, find_cut_times, misfit, named_to_film, needed_characters,
     texts_on_screen, usual_seconds,
 )
-from app.storyboard.onetake_writer import CLAUDE_WRITER, GPT_WRITER, SPARE, WAIT_SECONDS, Writer, claude_writer, gpt_writer, write_prompt
+from app.storyboard.onetake_writer import CLAUDE_WRITER, DEEPSEEK_EFFORT, DEEPSEEK_WRITER, GPT_WRITER, SPARE, WAIT_SECONDS, Writer, claude_writer, gpt_writer, write_prompt
 from app.storyboard.routes import _parse_generation, _run, _workflow
 from app.storyboard.workflow import WorkflowError
 from app.tasks.models import Capability, TaskStatus
@@ -36,7 +36,7 @@ from app.tasks.routes import model_to_json, submit_in_background, task_to_json
 router = APIRouter(prefix="/api/storyboards")
 logger = logging.getLogger("aigc")
 CELL = "onetake"  # 项目里存这件事的那一格
-NO_WRITER = "要让大模型写，得先在 .env 里填 OPENAI_API_KEY 或 ANTHROPIC_API_KEY。也可以自己写好贴进来"
+NO_WRITER = "要让大模型写，得先在 .env 里填 DEEPSEEK_API_KEY、OPENAI_API_KEY 或 ANTHROPIC_API_KEY。也可以自己写好贴进来"
 CUT_OFF = "写到一半平台重启了，再点一次就好。"
 REPLACED = "这份提示词在别的页面换过了，没有存，免得盖掉那一份。"
 MOVED = "秒数、提示词或者首帧在别的页面改过了，没有交，也没有扣。卡片已经换成最新的，看一眼再点。"
@@ -144,8 +144,11 @@ def _writing_name(project_id: str) -> str:
 
 def _writers(state) -> list[Writer]:
     """填了密钥的几家。便宜又过关的排前面，它没写成就换下一家（docs/onetake）。填了不止一家，每家就只问一次，不让人干等。"""
-    retries = 0 if state.gpt_client is not None and state.intent_client is not None else 1
+    filled = [client for client in (state.deepseek_client, state.gpt_client, state.intent_client) if client is not None]
+    retries = 0 if len(filled) > 1 else 1
     writers = []
+    if state.deepseek_client is not None:
+        writers.append(gpt_writer(state.deepseek_client.with_options(timeout=WAIT_SECONDS, max_retries=retries), DEEPSEEK_WRITER, DEEPSEEK_EFFORT))
     if state.gpt_client is not None:
         writers.append(gpt_writer(state.gpt_client.with_options(timeout=WAIT_SECONDS, max_retries=retries), GPT_WRITER))
     if state.intent_client is not None:

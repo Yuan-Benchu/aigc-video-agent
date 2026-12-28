@@ -54,6 +54,8 @@ MAX_BRIEF_LENGTH = 2000  # 连着聊几轮以后，合起来的内容会比一�
 MAX_MEMO_LENGTH = 700  # 平台自己回的那句记录：走哪条流程、画风、合起来的内容。比用户的一句话长一点
 MAX_ATTACHMENTS = 1  # 图生图、图生视频现在都只收一张图
 METHOD_LABELS = {
+    "deepseek": "DeepSeek（清单加例句）",
+    "deepseek-zero": "DeepSeek（只给清单）",
     "claude": "Claude（清单加例句）",
     "claude-zero": "Claude（只给清单）",
     "gpt": "GPT（清单加例句）",
@@ -80,7 +82,7 @@ def recognize(
     history = history or []
     if method in LOCAL_METHODS:
         return {**judge_locally(text, method, history, attachments), "method": method}
-    classify = {"claude": classify_with_claude, "gpt": classify_with_gpt, "gemini": classify_with_gemini}[method.split("-")[0]]
+    classify = {"claude": classify_with_claude, "gpt": classify_with_gpt, "deepseek": classify_with_gpt, "gemini": classify_with_gemini}[method.split("-")[0]]
     result = classify(
         text, client=client, model=model, few_shot="zero" not in method, history=history, attachments=attachments, corrected=corrected
     )
@@ -124,7 +126,7 @@ def judge_automatically(
             result.update(method=RELAY, judged_by=f"{both} 说法不一样，{brain.model} 定的")
         return result, brain, reasons_of(problems) + (f"这次改由 {brain.name} 来判。" if problems else "")
     by_words = {**recognize(text, "rules", None, "", turns, attachments), "needs_confirmation": True}
-    why = f"{reasons_of(problems)}{GUESSED}，先看看类别对不对。" if brains else "还没填 Claude 或 GPT 的密钥，这次是按关键词猜的，先看看类别对不对。"
+    why = f"{reasons_of(problems)}{GUESSED}，先看看类别对不对。" if brains else "还没填 DeepSeek、Claude 或 GPT 的密钥，这次是按关键词猜的，先看看类别对不对。"
     return by_words, None, why + _not_written(by_words["intent"])
 
 
@@ -370,7 +372,8 @@ def read_intent_meta(request: Request) -> dict:
         "intents": [{"id": intent.id, "label": intent.label, "meaning": intent.meaning} for intent in INTENTS],
         "generating": list(GENERATING_IDS),  # 判错了可以改成的那几类
         "methods": [{"id": method, "label": label} for method, label in METHOD_LABELS.items()
-                    if not method.startswith("gemini") or state.gemini_client is not None],
+                    if not (method.startswith("gemini") and state.gemini_client is None)
+                    and not (method.startswith("deepseek") and state.deepseek_client is None)],
         "styles": [{"id": style.id, "label": style.label, "meaning": style.meaning} for style in STYLES],
         "claude_available": state.intent_client is not None,
         "model": state.intent_model,

@@ -31,6 +31,7 @@ from app.feedback.store import FeedbackStore
 from app.local_access import LocalAccessMiddleware
 from app.evaluation.routes import router as evaluation_router
 from app.intent.claude import build_client
+from app.intent.deepseek import deepseek_client
 from app.intent.gpt import GPTClient
 from app.intent.gemini import GeminiClient
 from app.intent.routes import router as intent_router
@@ -122,6 +123,8 @@ def create_app(
         # GPT 也能做这两步，和 Claude 并列；没填 OpenAI 的密钥就是 None
         app.state.gpt_client = GPTClient(settings.openai_api_key) if settings.openai_api_key else None
         app.state.gpt_model = settings.gpt_intent_model
+        app.state.deepseek_client = deepseek_client(settings.deepseek_api_key) if settings.deepseek_api_key else None
+        app.state.deepseek_model = settings.deepseek_model
         app.state.gemini_client = GeminiClient(settings.gemini_api_key) if settings.gemini_api_key else None
         app.state.gemini_model = settings.gemini_intent_model
         app.state.intent_brain = settings.intent_brain

@@ -285,7 +285,7 @@ def _yuan(usages: list[tuple[str, dict]]) -> float | None:
 
 def _without_a_mind(state, said: dict, job) -> None:
     """一把密钥都没填：聊不了天，写不了稿。要一张图、一段视频的，还能照关键词猜一次，把表单填好，写明是猜的。"""
-    note = "还没接上大模型，聊天和写稿都用不了。在 .env 里填 ANTHROPIC_API_KEY 或 OPENAI_API_KEY，重开平台就好。"
+    note = "还没接上大模型，聊天和写稿都用不了。在 .env 里填 DEEPSEEK_API_KEY、ANTHROPIC_API_KEY 或 OPENAI_API_KEY，重开平台就好。"
     guessed = plan_for(state, said["text"], "auto", [], 1 if said.get("picture") else 0)
     if guessed["route"].get("tab") == "tasks":
         job.record("step", tool="prepare_generation", label=f"按关键词猜的：{guessed['label']}", ok=True, seconds=0.0,

@@ -1,4 +1,4 @@
-"""替助手想事情的大模型：Claude 和 GPT。两家接口不一样，这里包成同一个样子，外面不用管现在是谁在想。
+"""替助手想事情的大模型：DeepSeek、Claude 和 GPT。接口有两种样子，这里包成同一个，外面不用管现在是谁在想。
 
 走一步（step）＝把到现在为止的话和工具清单交过去，它回：说几句话，或者要用几样工具，或者两样都有。
 要用工具的，turn.py 去办，把结果接在后面再走下一步；不用工具，这一轮就说完了。
@@ -191,9 +191,9 @@ class GPTMind:
         self._client, self.model = client.with_options(timeout=WAIT_SECONDS, max_retries=2), model
 
     def step(self, system: str, tools: list[dict], turns: list[dict], show: Show, keep: int = 0) -> Step:
-        """keep 用不着：OpenAI 自己会认出开头一样的部分。"""
+        """keep 用不着：这两家自己会认出开头一样的部分。"""
         body = {
-            "model": self.model, "instructions": system, "input": _gpt_input(turns), "max_output_tokens": MAX_TOKENS, "store": False,
+            "model": self.model, "instructions": system, "input": _gpt_input(turns, self.id), "max_output_tokens": MAX_TOKENS, "store": False,
             "reasoning": {"effort": EFFORT}, "include": ["reasoning.encrypted_content"],  # 不存在对方那里，它想到哪了就得自己带着
             "tools": [{"type": "function", "name": tool["name"], "description": tool["description"], "parameters": tool["input_schema"], "strict": False} for tool in tools],
         }
@@ -214,12 +214,12 @@ class GPTMind:
             else:
                 show()  # 它还在想，没什么可报的；用户点了停，也在这里停下
         if payload is None:
-            raise IntentError("和 OpenAI 的接口断了线，检查网络。")
+            raise IntentError(f"和 {self._client.house.company} 的接口断了线，检查网络。")
         if payload.get("status") == "failed":
-            raise IntentError(f"OpenAI 接口报错：{(payload.get('error') or {}).get('message', '没说原因')}")
-        text, refused = answer_of(payload, "写")
+            raise IntentError(f"{self._client.house.company} 接口报错：{(payload.get('error') or {}).get('message', '没说原因')}")
+        text, refused = answer_of(payload, "写", self.name)
         if refused:
-            raise IntentError("GPT 因为安全规则没有往下写。")
+            raise IntentError(f"{self.name} 因为安全规则没有往下写。")
         calls = [item for item in payload["output"] if item["type"] == "function_call"]
         return Step(
             text=text.strip(), calls=tuple(Call(item["call_id"], item["name"], _whole(item["arguments"])) for item in calls),
@@ -227,7 +227,13 @@ class GPTMind:
         )
 
 
-def _gpt_input(turns: list[dict]) -> list[dict]:
+class DeepSeekMind(GPTMind):
+    """接口和 GPT 一个样子，只是换一家。"""
+
+    id, name = "deepseek", "DeepSeek"
+
+
+def _gpt_input(turns: list[dict], mind_id: str) -> list[dict]:
     items = []
     for turn in turns:
         if turn["role"] == "user":
@@ -237,7 +243,7 @@ def _gpt_input(turns: list[dict]) -> list[dict]:
             for result in turn["results"]:
                 output = [{"type": "input_text", "text": result["text"]}, _gpt_picture(result["picture"])] if result.get("picture") else result["text"]
                 items.append({"type": "function_call_output", "call_id": result["id"], "output": output})
-        elif turn.get("raw") and turn["raw"][0] == GPTMind.id:
+        elif turn.get("raw") and turn["raw"][0] == mind_id:
             items += turn["raw"][1]
         else:
             if turn["text"]:
@@ -254,8 +260,9 @@ def _gpt_picture(path: Path) -> dict:
 
 
 def minds_for(state, who: str = "auto") -> list[ClaudeMind | GPTMind]:
-    """填了密钥的几家，先 Claude 后 GPT：前一家没回来，后一家接着办。用户点名要哪一家的，就只用那一家。"""
+    """填了密钥的几家，先 DeepSeek，再 Claude，再 GPT：前一家没回来，后一家接着办。用户点名要哪一家的，就只用那一家。"""
     minds = [
+        DeepSeekMind(state.deepseek_client, state.deepseek_model) if state.deepseek_client is not None else None,
         ClaudeMind(state.intent_client, state.agent_model) if state.intent_client is not None else None,
         GPTMind(state.gpt_client, state.gpt_agent_model) if state.gpt_client is not None else None,
     ]

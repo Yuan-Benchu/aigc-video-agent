@@ -173,7 +173,7 @@ def _ask(state, message: str) -> dict:
             return ask_json(brain, INSTRUCTIONS, message, SCHEMA)
         except IntentError as error:
             problems.append(str(error))
-    raise IntentError("".join(problems) or "要让大模型看着结果接着想，得先在 .env 里填 Claude 或 GPT 的密钥。")
+    raise IntentError("".join(problems) or "要让大模型看着结果接着想，得先在 .env 里填 DeepSeek、Claude 或 GPT 的密钥。")
 
 
 # ---- 做：再出一张 ----

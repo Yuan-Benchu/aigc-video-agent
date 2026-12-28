@@ -11,12 +11,13 @@
     python scripts/evaluate_intent.py --method claude --paper turns   换成多轮和传图的那份小考卷
     python scripts/evaluate_intent.py --method gpt                   GPT，清单加例句，全卷（收费）
     python scripts/evaluate_intent.py --method gpt --model gpt-6-luna   GPT 换个型号再考
+    python scripts/evaluate_intent.py --method deepseek --paper blind   DeepSeek（收费）
     python scripts/evaluate_intent.py --method gemini --limit 1   Gemini，先试一题（可能收费）
     python scripts/evaluate_intent.py --method relay --paper blind   两级接力，走的就是页面自动模式那段代码（收费）
     python scripts/evaluate_intent.py --table                 把存下来的成绩排成一张对比表
     python scripts/evaluate_intent.py --compare               同一份盲出的卷：加例句、换贵的型号、两级接力各有没有用（不调接口）
 
-Claude 的两种做法要在 .env 里填 ANTHROPIC_API_KEY，GPT 要填 OPENAI_API_KEY，Gemini 要填 GEMINI_API_KEY，接力要填前两样。几家用的是同一份提示词，
+Claude 的两种做法要在 .env 里填 ANTHROPIC_API_KEY，GPT 要填 OPENAI_API_KEY，DeepSeek 要填 DEEPSEEK_API_KEY，Gemini 要填 GEMINI_API_KEY，接力要填前两样。几家用的是同一份提示词，
 成绩可以直接比。答过的题存在 .jsonl 里，中途断了再跑不会重问、
 不会重复收钱；想从头再考加 --fresh。接口出错的题记在 .errors.jsonl 里，不算成答错。
 """
@@ -40,6 +41,7 @@ from app.intent import baseline
 from app.intent.brains import RELAY
 from app.intent.catalog import BY_ID, REFERENCE_IDS
 from app.intent.claude import IntentError, build_client
+from app.intent.deepseek import deepseek_client
 from app.intent.gpt import GPTClient
 from app.intent.gemini import GeminiClient
 from app.intent.relay import LABEL as RELAY_LABEL, quick_brains
@@ -66,7 +68,7 @@ PAPER_LABELS = {
 LABELS = {**METHOD_LABELS, "rules": "现在的本机规则", "keywords": "最早的关键词表（对照组）", RELAY: RELAY_LABEL}
 RESULTS_DIR = PROJECT_ROOT / "docs" / "intent" / "results"
 PARALLEL_CALLS = 4
-PAID_PREFIXES = ("claude", "gpt", "gemini", RELAY)  # 云端识别可能计费
+PAID_PREFIXES = ("claude", "gpt", "deepseek", "gemini", RELAY)  # 云端识别可能计费
 # 判断那一步除了「哪一类」还填的格子，evaluate_fields.py 考它们对不对
 CELLS = ("uses_reference_image", "duration_seconds", "shot_count", "aspect_ratio", "style", "style_stated", "use", "needs", "brief")
 # 听出来的话外音，evaluate_reading.py 考：要不要先停下、反问的按钮、镜头数是不是他说的、点名和不要哪个型号
@@ -86,7 +88,7 @@ def relay_state(settings) -> SimpleNamespace:
     return SimpleNamespace(
         intent_client=build_client(settings.anthropic_api_key, settings.intent_base_url), intent_model=settings.intent_model,
         gpt_client=GPTClient(settings.openai_api_key), gpt_model=settings.gpt_intent_model,
-        gemini_client=None, gemini_model="", intent_brain="",
+        deepseek_client=None, deepseek_model="", gemini_client=None, gemini_model="", intent_brain="",
     )
 
 
@@ -152,6 +154,11 @@ def examine(method: str, model: str, limit: int, fresh: bool, paper: str = "sing
         if not settings.gemini_api_key:
             sys.exit("请先在 .env 中配置 GEMINI_API_KEY。")
         client = GeminiClient(settings.gemini_api_key)
+    elif method.startswith("deepseek"):
+        settings = load_settings()
+        if not settings.deepseek_api_key:
+            sys.exit("还没填 DeepSeek 的密钥：在 .env 里加一行 DEEPSEEK_API_KEY=你的密钥，再跑。")
+        client = deepseek_client(settings.deepseek_api_key)
     elif method.startswith("gpt"):
         settings = load_settings()
         if not settings.openai_api_key:

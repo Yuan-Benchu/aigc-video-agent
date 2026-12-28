@@ -29,12 +29,14 @@ class Settings:
     intent_base_url: str = ""  # 留空就连 Anthropic 官方地址
     openai_api_key: str = field(default="", repr=False)  # GPT Image 生图，和让 GPT 做意图识别
     gpt_intent_model: str = "gpt-6.1-terra"
+    deepseek_api_key: str = field(default="", repr=False)  # 填了就由它先来：聊天写稿、判断、改写、拆镜头，别家接班
+    deepseek_model: str = "deepseek-flash"
     # 留空：两家便宜的先判，说法不一样再问 Claude（intent/relay.py）；凑不齐两家的密钥，就先 Claude 再 GPT。
     # 填 claude、gpt、gemini 之一：不接力，先问填的那家。Gemini 仅在手选或在这里填了时使用
     intent_brain: str = ""
     gemini_api_key: str = field(default="", repr=False)
     gemini_intent_model: str = DEFAULT_GEMINI_INTENT_MODEL
-    # 助手（聊天、写剧本、写分镜）用哪个型号。先用 Claude，它没回来再换 GPT
+    # 助手（聊天、写剧本、写分镜）用哪个型号。填了 DeepSeek 的密钥先用它，再 Claude，再 GPT
     agent_model: str = "claude-opus-5-6"
     gpt_agent_model: str = "gpt-6.2-sol"
     # 技能库在本机的哪几个文件夹（GitHub 仓库的克隆），排在最前的当自家的。空着就不带技能库
@@ -86,6 +88,8 @@ def load_settings() -> Settings:
         intent_base_url=os.getenv("INTENT_BASE_URL", "").strip(),
         openai_api_key=os.getenv("OPENAI_API_KEY", "").strip(),
         gpt_intent_model=os.getenv("OPENAI_INTENT_MODEL", "").strip() or "gpt-6.1-terra",
+        deepseek_api_key=os.getenv("DEEPSEEK_API_KEY", "").strip(),
+        deepseek_model=os.getenv("DEEPSEEK_MODEL", "").strip() or "deepseek-flash",
         intent_brain=os.getenv("INTENT_BRAIN", "").strip().lower(),
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         gemini_intent_model=os.getenv("GEMINI_INTENT_MODEL", "").strip() or DEFAULT_GEMINI_INTENT_MODEL,

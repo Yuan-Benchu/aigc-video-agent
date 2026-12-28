@@ -358,7 +358,7 @@ def test_the_exam_keeps_every_answer_and_adds_up_each_call_at_its_own_price(monk
         **read_judgement(json.dumps(said[model]), "", {}), "method": method, "model": model, "seconds": 1.0, "usage": {"input_tokens": 1_000_000, "output_tokens": 0},
     })
     pretend = SimpleNamespace(with_options=lambda **options: None)
-    state = SimpleNamespace(intent_client=pretend, intent_model=OPUS, gpt_client=pretend, gpt_model=TERRA,
+    state = SimpleNamespace(deepseek_client=None, deepseek_model="", intent_client=pretend, intent_model=OPUS, gpt_client=pretend, gpt_model=TERRA,
                             gemini_client=None, gemini_model="", intent_brain="")
 
     row = evaluate_intent.answer_row({"id": "a", "text": "换掉一截", "expected": "recut"}, evaluate_intent.ask_relay(state, {"text": "换掉一截"}))

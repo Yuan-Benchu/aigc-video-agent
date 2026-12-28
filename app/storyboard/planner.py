@@ -44,10 +44,12 @@ WAIT_SECONDS = (75, 90)
 PLAN_MAX_TOKENS = 2000
 CLAUDE_MAX_TOKENS = 4000  # 想的那部分也算在里面
 GPT_MODEL = "gpt-6-luna"
+DEEPSEEK_MODEL = "deepseek-flash"
 GPT_MAX_TOKENS = 6000  # 同上
+DEEPSEEK_WAIT_SECONDS = 60.0
 GPT_WAIT_SECONDS = 25.0  # 量过的几十次平均 6 秒，最慢 9 秒
 CLAUDE_WAIT_SECONDS = 60.0  # 只在前两家都没成时顶上，也只问一次
-NO_KEY = "要让模型拆镜头，得先在 .env 里填 OPENAI_API_KEY、SILICONFLOW_API_KEY、ANTHROPIC_API_KEY 里的一个"
+NO_KEY = "要让模型拆镜头，得先在 .env 里填 DEEPSEEK_API_KEY、OPENAI_API_KEY、SILICONFLOW_API_KEY、ANTHROPIC_API_KEY 里的一个"
 
 PLAN_INSTRUCTION = """你是分镜师。把下面的{material}拆成 {count} 个镜头，只输出一个 JSON 对象，不要输出别的字。
 
@@ -251,17 +253,21 @@ def _encoded(material_image: tuple[bytes, str]) -> tuple[str, str]:
     return f"image/{'jpeg' if extension == 'jpg' else extension}", base64.b64encode(data).decode("ascii")
 
 
-def plan(brief: str, shot_count: int, *, api_key: str = "", transport: httpx.BaseTransport | None = None, gpt=None, claude=None,
+def plan(brief: str, shot_count: int, *, api_key: str = "", transport: httpx.BaseTransport | None = None, deepseek=None, gpt=None, claude=None,
          claude_model: str = "", material_image: tuple[bytes, str] | None = None, kind: str = "", named: list[str] | None = None) -> dict:
-    """填了密钥的几家按便宜的 GPT、千问、Claude 排，用第一家；它断了、超时了，就换下一家顶上，不让人干等。
+    """填了密钥的几家按 DeepSeek、便宜的 GPT、千问、Claude 排，用第一家；它断了、超时了，就换下一家顶上，不让人干等。
     填了不止一家，每家就只问一次：前面的都没回来多半是断网，最后一家再试几次也是白等。只填了一家才多试。
 
-    为什么这么排：同一份规矩、同样的大纲，前两家各拆一遍，GPT 漏得少、回得快，价钱都是几厘（docs/outline/README.md「谁来拆」）。
-    Claude 拆一份要两毛多，只留着顶班。前两家拆的，点名的都请 Claude 核一遍；Claude 自己拆的没人核，不自己审自己。
+    为什么这么排：DeepSeek 填了密钥，到处都由它先来。后面几家，同一份规矩、同样的大纲，GPT 和千问各拆一遍，GPT 漏得少、回得快，价钱都是几厘（docs/outline/README.md「谁来拆」）。
+    Claude 拆一份要两毛多，只留着顶班。别家拆的，点名的都请 Claude 核一遍；Claude 自己拆的没人核，不自己审自己。
     """
     options = {"material_image": material_image, "kind": kind, "named": named}
     check = partial(find_filmed, client=claude, senior=claude_model) if claude is not None else None
     makers: list[Callable[[bool], dict]] = []  # 传进去的是：要不要只问一次
+    if deepseek is not None:
+        makers.append(lambda once: plan_with_gpt(
+            brief, shot_count, client=deepseek.with_options(timeout=DEEPSEEK_WAIT_SECONDS, max_retries=0 if once else 1), model=DEEPSEEK_MODEL,
+            check=check, **options))
     if gpt is not None:
         makers.append(lambda once: plan_with_gpt(
             brief, shot_count, client=gpt.with_options(timeout=GPT_WAIT_SECONDS, max_retries=0 if once else 1), check=check, **options))
@@ -285,7 +291,7 @@ def plan_with_gpt(
     brief: str, shot_count: int, *, client, model: str = GPT_MODEL, material_image: tuple[bytes, str] | None = None, kind: str = "",
     named: list[str] | None = None, check: Callable | None = None,
 ) -> dict:
-    """和 plan_with_model 一样的规矩、一样的返回，换成便宜的 GPT 来拆。"""
+    """和 plan_with_model 一样的规矩、一样的返回，换成便宜的 GPT 或 DeepSeek 来拆：两家的接口一个样子。"""
     instruction, labels, to_shoot = _instruction(brief, shot_count, kind, bool(material_image), named)
     content: list[dict] = [{"type": "input_text", "text": instruction}]
     if material_image:
@@ -298,8 +304,8 @@ def plan_with_gpt(
                 "model": model, "input": [{"role": "user", "content": content}, *turns],
                 "max_output_tokens": GPT_MAX_TOKENS, "store": False, "reasoning": {"effort": "low"},
             })
-            payload = read_payload(response, model)
-            return answer_of(payload, "拆镜头")[0], gpt_usage_of(payload.get("usage"))
+            payload = read_payload(response, model, client.house)
+            return answer_of(payload, "拆镜头", client.house.name)[0], gpt_usage_of(payload.get("usage"))
         except (httpx.TransportError, IntentError) as error:
             raise PlanError(f"{model} 没拆成：{str(error) or type(error).__name__}") from error
 

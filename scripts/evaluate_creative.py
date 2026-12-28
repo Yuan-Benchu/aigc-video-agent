@@ -309,7 +309,7 @@ async def answer(question: dict, folder: Path, bench: Bench) -> dict:
 
 async def run(name: str, questions: list[dict], folder: Path, settings) -> None:
     state = SimpleNamespace(
-        intent_client=build_client(settings.anthropic_api_key), intent_model=settings.intent_model, intent_brain="",
+        deepseek_client=None, deepseek_model="", intent_client=build_client(settings.anthropic_api_key), intent_model=settings.intent_model, intent_brain="",
         gpt_client=None, gpt_model="", gemini_client=None, gemini_model="",  # 题是 GPT 出的，答题只用 Claude
     )
     engine, lock = build_rapidocr_engine(), asyncio.Lock()

@@ -378,7 +378,7 @@ async def say(
     request: Request,
     request_id: str = Form(...),
     text: str = Form(...),
-    who: str = Form("auto"),  # 交给哪一家想：auto、claude、gpt
+    who: str = Form("auto"),  # 交给哪一家想：auto、deepseek、claude、gpt
     picture: str = Form(""),  # 跟着这句话的图：pictures 那个接口回的 {file, name}
     quote: str = Form(""),  # 对着稿子哪一处说的：{paper, row}
     view: str = Form(""),  # 他现在看着哪一页：{tab, paper, project}
@@ -390,7 +390,7 @@ async def say(
         raise HTTPException(status_code=400, detail="先写一句想做什么")
     if len(text) > MAX_TEXT_LENGTH:
         raise HTTPException(status_code=400, detail=f"太长了，一次最多 {MAX_TEXT_LENGTH} 个字。长稿子分几段贴")
-    if who not in ("auto", "claude", "gpt"):
+    if who not in ("auto", "deepseek", "claude", "gpt"):
         raise HTTPException(status_code=400, detail=f"没有「{who}」这一家")
     state = request.app.state
     said = {"request_id": request_id, "text": text, "who": who, "picture": _read_object(picture), "quote": _read_object(quote), "view": _read_object(view)}

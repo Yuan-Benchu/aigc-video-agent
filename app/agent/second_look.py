@@ -24,7 +24,7 @@ from app.intent.claude import IntentError
 
 logger = logging.getLogger("aigc")
 
-READERS = {"claude": "claude-haiku-5-5", "gpt": "gpt-6-luna"}  # 每一家看得了图的型号里最便宜的
+READERS = {"deepseek": "deepseek-flash", "claude": "claude-haiku-5-5", "gpt": "gpt-6-luna"}  # 每一家看得了图的型号里最便宜的
 SIDE = 1536  # 大图的长边缩到这么多像素再发：再小，海报上的小字就糊了
 INSTRUCTIONS = (
     "把图上看得清的每一行字照着抄下来，一个字都不改：写错的字照错的抄，缺的字不要补，认不出来的写「□」。一行一条。"
@@ -37,7 +37,7 @@ SCHEMA = {
 
 
 def _picture_message(brain_id: str, path: Path) -> list[dict]:
-    """一条只有图的消息。两家要的写法不一样。"""
+    """一条只有图的消息。Claude 和另外两家要的写法不一样。"""
     image = read_image(path)
     small = resize_to_side(image, min(SIDE, max(image.shape[:2])))
     data = base64.b64encode(cv2.imencode(".jpg", small, [cv2.IMWRITE_JPEG_QUALITY, 92])[1].tobytes()).decode("ascii")
