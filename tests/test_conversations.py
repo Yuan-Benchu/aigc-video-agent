@@ -413,3 +413,15 @@ def test_conversations_never_go_into_the_repository():
     if ignored.returncode == 128:
         pytest.skip("不在 git 仓库里")
     assert len(ignored.stdout.split()) == len(private)
+
+
+def test_the_mini_program_sees_the_thinking_until_the_writing_starts(tmp_path):
+    store = conversations.Conversations(tmp_path)
+    job = store.say("a" * 32, {"request_id": "r", "text": "写"})
+    job.show(thought="Let me think. ")
+    assert job.progress()["thought"] == ""  # 用外文想的不给人看
+    job.show(thought="很早以前想的。" * 40 + "女主先认出那枚戒指")
+    assert job.progress()["thought"].endswith("女主先认出那枚戒指") and len(job.progress()["thought"]) <= 120
+    job.show(tool="write_script", written='{"beats": [{"seconds": 5}, {"seconds": 6}')
+    live = job.progress()
+    assert (live["status"], live["thought"], live["rows"]) == ("写剧本…", "", 2) and "draft" not in live

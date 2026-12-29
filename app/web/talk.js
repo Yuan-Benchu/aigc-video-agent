@@ -216,6 +216,7 @@ function drawItems(items) {
 // 认不得的记录（以前的对话框留下的）跳过
 function drawItem(item) {
   if (item.type === "said") return startTurn(item);
+  if (item.type === "decided") return drawDecided(item.proposal_id, item.agreed);
   if (item.type === "submitted") {
     usedPlans.add(item.plan_id);
     return updatePlanCards();
@@ -280,6 +281,7 @@ function drawStep(step) {
     if (step.paper.title) setTitle(step.paper.title);
     if (!restoring) paperWritten(step.paper);
   }
+  if (step.proposal) putCard(`proposal-${step.proposal.paper_id}`, proposalCard(step.proposal));
   if (step.plan) {
     putCard(step.plan.plan_id, planCard(step.plan));
     turn.plans.add(planCards.at(-1));
@@ -307,6 +309,45 @@ function paperCard(paper) {
   return el("button", { type: "button", className: "talk-card row paper-card", "aria-label": `打开${PAPER_NAMES[paper.type]}《${paper.title}》`, onclick: () => { showPane("paper"); showPaper(paper.id); } },
     el("span", { className: `paper-icon is-${paper.type}`, "aria-hidden": "true" }),
     el("span", { className: "card-words" }, el("strong", { text: paper.title || PAPER_NAMES[paper.type] }), el("small", { text: facts.filter(Boolean).join(" · ") })));
+}
+
+// 他亲手改过的稿子，助手要再改得他点头。点之前稿子一个字没动
+const decidedProposals = new Map(); // 改法的编号 → 同意没有
+const proposalCards = new Map();
+function proposalCard(proposal) {
+  const card = el("section", { className: "talk-card" });
+  proposalCards.set(proposal.id, { card, proposal });
+  drawProposal(proposal.id);
+  return card;
+}
+
+function drawProposal(id, problem = "") {
+  const { card, proposal } = proposalCards.get(id);
+  const buttons = decidedProposals.has(id)
+    ? el("p", { className: "hint", text: decidedProposals.get(id) ? "你同意了，已经改好。" : "你没同意，稿子没动。" })
+    : el("div", { className: "choices" }, el("button", { type: "button", className: "primary", text: "同意修改", onclick: () => decide(id, true) }), el("button", { type: "button", text: "不改", onclick: () => decide(id, false) }));
+  card.replaceChildren(...[
+    el("strong", { text: `想改你改过的《${proposal.title}》，同意吗？` }), el("ul", {}, ...proposal.changes.map((text) => el("li", { text }))), buttons,
+    problem ? el("p", { className: "form-message", text: problem }) : null,
+  ].filter(Boolean));
+}
+
+function drawDecided(id, agreed) {
+  decidedProposals.set(id, agreed);
+  if (proposalCards.has(id)) drawProposal(id);
+}
+
+async function decide(id, agreed) {
+  const { card, proposal } = proposalCards.get(id);
+  for (const button of card.querySelectorAll("button")) button.disabled = true;
+  try {
+    const { paper } = await conversationCall(`/papers/${proposal.paper_id}/proposals/${id}`, { method: "POST", body: formBody({ agreed }) });
+    drawDecided(id, agreed);
+    otherTabs.postMessage({ id: conversationId });
+    if (agreed) await paperWritten(paper);
+  } catch (error) {
+    drawProposal(id, error.message);
+  }
 }
 
 function projectCard(project) {

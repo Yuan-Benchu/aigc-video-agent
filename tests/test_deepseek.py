@@ -115,3 +115,14 @@ def test_when_it_never_keeps_the_format_the_next_one_takes_over_and_a_good_answe
     seen.clear()
     fake(lambda request: seen.append(request) or told(GOOD)).create(BODY)
     assert len(seen) == 1
+
+
+def test_what_it_is_thinking_is_shown_while_it_thinks():
+    script, shown = Script({"say": "好"}), []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        thinking = [f'data: {json.dumps({"type": "response.reasoning_text.delta", "delta": part}, ensure_ascii=False)}\n\n'.encode() for part in ("先定人物，", "再想反转。")]
+        return httpx.Response(200, headers={"content-type": "text/event-stream"}, content=b"".join([*thinking, *gpt_events(script._next(request))]))
+
+    DeepSeekMind(fake(handle), "deepseek-flash").step("规矩", [], [{"role": "user", "text": "写", "pictures": []}], lambda **parts: shown.append(parts))
+    assert [parts["thought"] for parts in shown if "thought" in parts] == ["先定人物，", "先定人物，再想反转。"]

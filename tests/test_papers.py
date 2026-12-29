@@ -12,7 +12,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.assistant.paper_routes import router
-from app.assistant.papers import (
+from app.assistant.papers import (LockedPaper, 
     PaperError, PaperStore, StalePaper, apply_changes, check, clean, facts, to_markdown, to_project_plan, to_text, what_changed,
 )
 from app.storyboard.planner import image_prompt, video_prompt
@@ -348,14 +348,20 @@ def store(tmp_path) -> PaperStore:
     return PaperStore(tmp_path / "papers")
 
 
+def agree(store: PaperStore, paper_id: str, content: dict) -> dict:
+    """用户改过的稿子，助手交改法，用户点了同意。"""
+    proposal = store.propose(ID, paper_id, content, note="改", base=store.get(ID, paper_id)["revision"])
+    return store.decide(ID, paper_id, proposal["id"], True)
+
+
 def test_versions_grow_but_one_run_of_hand_edits_is_one_version(store):
     first = store.save(ID, "script", script(), by="agent", note="第一稿")
     assert (first["id"], first["version"], first["title"], first["checks"]) == ("script-1", 1, "送错门的蛋糕", [])
     for title in ("蛋", "蛋糕"):
         edited = store.save(ID, "script", script(title=title), by="user", paper_id="script-1")
     assert (edited["version"], edited["title"]) == (2, "蛋糕")
-    store.save(ID, "script", script(title="新的"), by="agent", paper_id="script-1")
-    assert store.save(ID, "script", script(title="新的"), by="agent", paper_id="script-1")["version"] == 3  # 一个字没变，不多记一版
+    assert store.save(ID, "script", script(title="蛋糕"), by="user", paper_id="script-1")["version"] == 2  # 一个字没变，不多记一版
+    agree(store, "script-1", script(title="新的"))
     assert store.get(ID, "script-1", 1)["title"] == "送错门的蛋糕"
     back = store.restore(ID, "script-1", 1, "user")
     assert (back["version"], back["title"], back["versions"][-1]["by"], back["versions"][-1]["note"]) == (4, "送错门的蛋糕", "user", "换回第 1 版")
@@ -398,10 +404,40 @@ def test_hand_edits_on_an_old_version_are_not_saved(store):
     store.save(ID, "script", script(), by="agent")
     assert store.save_by_hand(ID, "script-1", script(title="我改的"), base=1)["version"] == 2
     assert store.save_by_hand(ID, "script-1", script(title="接着改"), base=2)["version"] == 2
-    store.save(ID, "script", script(title="助手改的"), by="agent", paper_id="script-1")
+    agree(store, "script-1", script(title="助手改的"))
     with pytest.raises(StalePaper):
         store.save_by_hand(ID, "script-1", script(title="还照着旧的"), base=2)
     assert store.get(ID, "script-1")["title"] == "助手改的"
+
+
+def test_what_the_person_edited_is_locked_until_they_agree(store):
+    store.save(ID, "script", script(), by="agent")
+    assert not store.get(ID, "script-1")["locked"]
+    store.save_by_hand(ID, "script-1", script(title="我改的"), base=1)
+    for _ in range(2):  # 同意过一次，下一次照样要问
+        now = store.get(ID, "script-1")
+        with pytest.raises(LockedPaper):
+            store.save(ID, "script", script(title="助手乱改"), by="agent", paper_id="script-1")
+        proposal = store.propose(ID, "script-1", script(title=now["title"] + "！"), note="加感叹号", base=now["revision"])
+        assert proposal["changes"] == [f"片名：『{now['title']}』改成『{now['title']}！』"]
+        assert store.proposed(ID, "script-1", proposal["id"])["title"] == now["title"] + "！"
+        assert store.get(ID, "script-1")["title"] == now["title"]  # 没点之前，稿子一个字没动
+        after = store.decide(ID, "script-1", proposal["id"], True)
+        assert after["title"] == now["title"] + "！" and after["locked"]
+
+
+def test_a_refused_or_outdated_change_never_lands(store):
+    store.save(ID, "script", script(title="我写的"), by="user")
+    first = store.propose(ID, "script-1", script(title="一"), note="", base=1)
+    second = store.propose(ID, "script-1", script(title="二"), note="", base=1)
+    with pytest.raises(StalePaper):  # 换了新的改法，旧的那个按钮就不算数
+        store.decide(ID, "script-1", first["id"], True)
+    assert store.decide(ID, "script-1", second["id"], False)["title"] == "我写的"
+    third = store.propose(ID, "script-1", script(title="三"), note="", base=1)
+    store.save_by_hand(ID, "script-1", script(title="我又改了"), base=1)
+    with pytest.raises(StalePaper):
+        store.decide(ID, "script-1", third["id"], True)
+    assert store.get(ID, "script-1")["title"] == "我又改了"
 
 
 def test_papers_saved_at_the_same_time_do_not_overwrite_each_other(store):

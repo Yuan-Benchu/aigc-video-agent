@@ -203,6 +203,8 @@ def plain_errors(model: str) -> Iterator[None]:
         raise IntentError("Claude 那边说请求太快了，过一会儿再试。") from error
     except anthropic.APIStatusError as error:
         said = (error.body.get("error") or {}).get("message") if isinstance(error.body, dict) else ""  # SDK 自己拼的那句里夹着一整段 JSON
+        if "credit balance is too low" in (said or ""):
+            raise IntentError("Anthropic 账户的额度用完了。") from error
         raise IntentError(f"Claude 接口报错（{error.status_code}）：{said or error.message}。") from error
     except anthropic.APIConnectionError as error:
         raise IntentError("没连上 Claude 的接口，检查网络。") from error

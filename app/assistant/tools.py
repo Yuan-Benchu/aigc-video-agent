@@ -16,7 +16,8 @@ import cv2
 import numpy as np
 from fastapi import HTTPException
 
-from app.assistant.papers import PaperError, StalePaper, apply_changes, clean, to_text
+from app.assistant.papers import LockedPaper, PaperError, StalePaper, apply_changes, clean, to_text
+from app.assistant.paper_checks import not_his_words
 from app.assistant.workshop import open_project
 from app.evaluation.media import MediaReadError, read_clip
 from app.intent.claude import IntentError
@@ -163,10 +164,16 @@ def _save(desk: Desk, paper_type: str, content: dict, note: str, paper_id: str) 
     before = desk.state.papers.get(desk.conversation_id, paper_id) if paper_id else None
     if before and before["type"] != paper_type:
         raise ToolError(f"{paper_id} 是{PAPER_NAMES[before['type']]}，不是{PAPER_NAMES[paper_type]}。新写一份就别填 paper_id。")
+    if paper_type == "storyboard":
+        _keep_his_lines(desk, content)
+    if not before:
+        _no_second_copy(desk, paper_type, content)
     try:
         paper = desk.state.papers.save(desk.conversation_id, paper_type, content, by="agent", note=note, paper_id=paper_id, base=desk.seen.get(paper_id, 0))
     except StalePaper as error:
         raise ToolError("他刚刚自己动手改了这份稿子，这一下没存。先用 read_paper 看最新的，在他改过的上面接着写，别把他改的盖掉。") from error
+    except LockedPaper:
+        return _propose(desk, paper_type, content, note, paper_id)
     desk.seen[paper["id"]] = paper["revision"]
     facts = paper["facts"]
     size = f"{facts['rows']} {'格' if paper_type == 'script' else '镜'}，合计 {facts['seconds']:g} 秒。" if paper_type != "note" else ""
@@ -179,6 +186,40 @@ def _save(desk: Desk, paper_type: str, content: dict, note: str, paper_id: str) 
         f"{did}{PAPER_NAMES[paper_type]}《{paper['title']}》" + (f"：{note}" if before and note else ""),
         {"paper": {key: value for key, value in paper.items() if key != "content"}},
     )
+
+
+def _propose(desk: Desk, paper_type: str, content: dict, note: str, paper_id: str) -> Done:
+    """他亲手改过的稿子：摆出改法等他点，稿子先不动。"""
+    try:
+        proposal = desk.state.papers.propose(desk.conversation_id, paper_id, content, note=note, base=desk.seen.get(paper_id, 0))
+    except StalePaper as error:
+        raise ToolError("他刚刚又动手改了这份稿子。先用 read_paper 看最新的，再照新的写改法。") from error
+    return Done(
+        f"《{proposal['title']}》他亲手改过，没有存。改法已经摆给他看，上面有「同意修改」和「不改」两个按钮，他点了同意才会改。"
+        "现在稿子还是他的原文：别说成已经改好了，也别接着改，用一两句话说清想改哪里、为什么，等他点。",
+        f"想改{PAPER_NAMES[paper_type]}《{proposal['title']}》，等你同意", {"proposal": proposal},
+    )
+
+
+def _his_papers(desk: Desk, paper_type: str) -> list[dict]:
+    """他亲手改过的这一种稿子。"""
+    return [paper for paper in desk.state.papers.list(desk.conversation_id) if paper["type"] == paper_type and paper["locked"]]
+
+
+def _no_second_copy(desk: Desk, paper_type: str, content: dict) -> None:
+    """不许绕开他改过的那份，另起一份同名的重写。"""
+    if same := next((paper for paper in _his_papers(desk, paper_type) if paper["title"] == content["title"]), None):
+        raise ToolError(f"《{same['title']}》（{same['id']}）他亲手改过，不能另写一份同名的顶替。他要你改，就填 paper_id={same['id']}，平台会先问他；他没说要改，就用他的原文。")
+
+
+def _keep_his_lines(desk: Desk, board: dict) -> None:
+    """照他改过的剧本拆分镜：台词一个字不能多、不能少、不能改。"""
+    script_id = board["script_id"]
+    if not any(paper["id"] == script_id for paper in _his_papers(desk, "script")):
+        return
+    script = desk.state.papers.get(desk.conversation_id, script_id)["content"]
+    if wrong := not_his_words(board["shots"], script["beats"]):
+        raise ToolError("剧本是他亲手改过的，台词只能用他的原文，分镜没有存。这几处不对：\n" + "\n".join(f"- {words}" for words in wrong[:12]))
 
 
 def _write_script(desk: Desk, change_note: str = "", paper_id: str = "", **content) -> Done:

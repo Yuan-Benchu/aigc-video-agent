@@ -100,6 +100,10 @@ def _table(heads: list[str], rows: list[list]) -> str:
 # ---- 用户手改了哪儿 ----
 
 def what_changed(paper_type: str, before: dict, after: dict) -> str:
+    return "；".join(changes_between(paper_type, before, after))
+
+
+def changes_between(paper_type: str, before: dict, after: dict) -> list[str]:
     """一格一句。行号是改过以后的；删掉的那几行已经没有了，说的是原来的行号。没变回空的。"""
     changes = _text_changes(before["text"], after["text"]) if paper_type == "note" else []
     rows = ROWS.get(paper_type, "")
@@ -112,7 +116,7 @@ def what_changed(paper_type: str, before: dict, after: dict) -> str:
         changes += _row_changes(paper_type, before[rows], after[rows])
     if len(changes) > SHOWN_CHANGES:
         changes = [*changes[:SHOWN_CHANGES], f"另有 {len(changes) - SHOWN_CHANGES} 处"]
-    return "；".join(changes)
+    return changes
 
 
 def _cell(value, paper_type: str) -> str:

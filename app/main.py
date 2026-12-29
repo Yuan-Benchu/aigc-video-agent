@@ -20,6 +20,7 @@ from app.assistant.memory import Memory
 from app.assistant.paper_routes import router as papers_router
 from app.assistant.papers import PaperStore
 from app.assistant.routes import router as assistant_router
+from app.assistant.speech import Speech, router as speech_router
 from app.benchmark.routes import router as benchmark_router
 from app.benchmark.store import BenchmarkStore
 from app.config import Settings, load_settings
@@ -92,6 +93,9 @@ def create_app(
         app.state.task_store = store
         app.state.task_service = service
         app.state.model_listings = model_listings
+        app.state.speech = (
+            Speech(settings.bailian_api_key, settings.bailian_workspace_id) if settings.bailian_api_key and settings.bailian_workspace_id else None
+        )
         app.state.libtv = libtv  # 页面上的「连接 LibTV」按钮和它的几个型号用的是同一个
         app.state.storyboard_workflow = StoryboardWorkflow(
             StoryboardStore(settings.storyboards_dir), service, store, settings.files_dir
@@ -163,6 +167,7 @@ def create_app(
     app.include_router(conversations_router)
     app.include_router(papers_router)
     app.include_router(assistant_router)
+    app.include_router(speech_router)
     app.include_router(feedback_router)
     app.include_router(benchmark_router)
     app.include_router(agent_router)

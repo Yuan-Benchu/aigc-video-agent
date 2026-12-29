@@ -10,6 +10,7 @@
   again      没办成的，人点了「再试一次」：接着上面办，不从头来
   dropped    人点了停
   submitted  照方案点了生成
+  decided    助手想改他改过的稿子，他点了同意或者不改
 
 还有没有没办完的，看最后一轮有没有结尾就知道（unfinished），不另外记一个「正在办」：平台办到一半被关掉时，没人能去把它改回来。
 谁正在办只记在内存里，平台一关就没了。所以重启以后，记录上没结尾、又没有人在办的，就是断在那里了，页面上给一个「接着办」。
@@ -52,7 +53,7 @@ from pathlib import Path
 from fastapi import APIRouter, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 
-from app.assistant.minds import can_open, half_written
+from app.assistant.minds import CHINESE, can_open, half_written
 from app.assistant.tools import BY_NAME
 from app.assistant.turn import Stopped, run_turn, split_choices
 from app.evaluation.records import _when_free, read_json, write_json
@@ -68,6 +69,8 @@ LISTED = 40
 ENDINGS = ("reply", "problem", "dropped")
 OLD_ENDINGS = ("plan", "draft")  # 早先「一句话填一张表」那时候存下的对话，停在这两种上就是办完了
 WRITERS = {"write_script": "script", "write_storyboard": "storyboard", "write_note": "note"}  # 写到一半就能给人看的几样
+THOUGHT_LENGTH = 120  # 它想的原话有几千字，页面上只滚动给最后这么多
+NOTHING_YET = {"text": "", "status": "", "thought": "", "tool": "", "written": ""}
 CHECK_SECONDS = 0.12
 QUIET_SECONDS = 15  # 这么久没东西可送，就发一行空话，免得连接被当成断了
 RECONNECT_MILLISECONDS = 1000  # 断了线，叫浏览器隔这么久再连一次。不说的话它要等三秒
@@ -92,6 +95,15 @@ def shown(item: dict) -> dict:
     return {key: value for key, value in item.items() if not key.startswith("_")}
 
 
+def tail_of(thought: str) -> str:
+    """它想的原话，留最后一小段，从一句话的开头起。偶尔用外文想，那就不给人看。"""
+    words = " ".join(thought.split())
+    tail = words[-THOUGHT_LENGTH:]
+    if len(words) > THOUGHT_LENGTH:
+        tail = re.split(r"[。！？；!?;]", tail, maxsplit=1)[-1].strip() or tail
+    return tail if CHINESE.search(tail) else ""
+
+
 class Job:
     """正在办的一轮。live 是助手写到哪了，每变一次 version 加一；只在内存里。"""
 
@@ -99,7 +111,7 @@ class Job:
         self._store, self._conversation_id = store, conversation_id
         self.stopped = False
         self.version = 0
-        self._live = {"text": "", "status": "", "tool": "", "written": ""}
+        self._live = dict(NOTHING_YET)
 
     def items(self) -> list[dict]:
         return self._store.look(self._conversation_id)[0]["items"]
@@ -116,7 +128,7 @@ class Job:
         """办完一样，存一条。不用它办了（人点了停、对话删掉了）就不存，回 False。"""
         if not self._store.record(self._conversation_id, self, kind, **fields):
             return False
-        self._live = {"text": "", "status": "", "tool": "", "written": ""}  # 已经存成记录了，正在写的那一段清空
+        self._live = dict(NOTHING_YET)  # 已经存成记录了，正在写的那一段清空
         self.version += 1
         return True
 
@@ -126,7 +138,15 @@ class Job:
         tool = BY_NAME.get(now["tool"])
         draft = {"type": WRITERS[now["tool"]], "content": half_written(now["written"])} if now["tool"] in WRITERS and now["written"] else None
         status = f"{tool.doing}…" if tool else now["status"] or ("" if now["text"] else "想一想…")
-        return {"text": split_choices(now["text"])[0], "status": status, "tool": now["tool"], "draft": draft}
+        # 开口说话、动手写了，就不用再看它怎么想的
+        thought = "" if now["text"] or tool else tail_of(now["thought"])
+        return {"text": split_choices(now["text"])[0], "status": status, "thought": thought, "tool": now["tool"], "draft": draft}
+
+    def progress(self) -> dict:
+        """同一份进度，给隔一会儿来问一次的小程序：写到一半的稿子不整份送，只说写了几格。"""
+        live = self.live()
+        content = (live.pop("draft") or {}).get("content") or {}
+        return {**live, "rows": len(content.get("beats") or content.get("shots") or [])}
 
 
 class Conversations:
@@ -215,6 +235,10 @@ class Conversations:
     def submitted(self, conversation_id: str, plan_id: str, message: str) -> None:
         with self._lock:
             self._add(self._required(conversation_id), "submitted", plan_id=plan_id, message=message)
+
+    def decided(self, conversation_id: str, proposal_id: str, agreed: bool, title: str) -> None:
+        with self._lock:
+            self._add(self._required(conversation_id), "decided", proposal_id=proposal_id, agreed=agreed, title=title)
 
     def keep_picture(self, conversation_id: str, content: bytes, extension: str) -> str:
         """文件名是内容算出来的，同一张图传几次都是一份。"""
@@ -336,7 +360,7 @@ def read_conversation(conversation_id: str, request: Request) -> dict:
     if conversation is None:
         raise HTTPException(status_code=404, detail="没有这次对话")
     items = conversation["items"]
-    return {**conversation, "items": [shown(item) for item in items], "busy": job is not None, "used": _used_plans(state, items)}
+    return {**conversation, "items": [shown(item) for item in items], "busy": job is not None, "live": job.progress() if job else None, "used": _used_plans(state, items)}
 
 
 @router.get("/{conversation_id}/stream")

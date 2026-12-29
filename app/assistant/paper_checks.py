@@ -189,6 +189,20 @@ def _against_script(shots: list[dict], beats: list[dict]) -> list[str]:
              for number in range(1, len(beats) + 1) if number not in filmed]
     words += [f"第 {number} 镜说拍的是剧本{_at(outside, '格')}，剧本只有 {len(beats)} 格。"
               for number, shot in enumerate(shots, start=1) if (outside := [beat for beat in shot["beats"] if beat > len(beats)])]
+    return words + _lines_lost(shots, beats)
+
+
+def not_his_words(shots: list[dict], beats: list[dict]) -> list[str]:
+    """剧本是用户亲手改过的：少了哪句、改了哪句、多出哪句。空的就是全照他的原文。"""
+    his = "".join(_plain(line["text"]) for beat in beats for line in beat["lines"])
+    added = [f"第 {number} 镜多了一句剧本里没有的「{_short(line['text'], 40)}」，删掉。"
+             for number, shot in enumerate(shots, start=1) for line in shot["lines"] if _plain(line["text"]) not in his]
+    return _lines_lost(shots, beats) + added
+
+
+def _lines_lost(shots: list[dict], beats: list[dict]) -> list[str]:
+    """剧本里的每一句，有没有哪一镜照着说。"""
+    words = []
     said = [(number, line) for number, shot in enumerate(shots, start=1) for line in shot["lines"]]
     all_said = "".join(_plain(line["text"]) for _, line in said)
     on_screen = _plain("".join(shot["scene"] + shot["motion"] + shot["sound"] for shot in shots))

@@ -38,6 +38,7 @@ CHOICES = re.compile(r"<choices>(.*?)(?:</choices>|$)", re.DOTALL)
 CHOICES_TAG = "<choices>"
 RESULT_WORDS = {TaskStatus.SUCCEEDED: "出好了", TaskStatus.FAILED: "没出成", TaskStatus.TIMEOUT: "太久没出来", TaskStatus.SUBMIT_UNKNOWN: "不知道交没交成"}
 LONG_READS = ("read_skill", "read_paper")
+LOCK = ' locked="他亲手改过，要改得他点同意"'
 PUT_AWAY = "（读过了，正文已经收起来。还要用，就再读一遍。）"
 OLD_DRAFT_CHARS = 60000  # 以前几轮写过的稿子，最多原样带这么多字。最新版反正每次都摆着，不能聊得越久背得越重
 
@@ -94,6 +95,8 @@ def turns_of(items: list[dict], picture_path=lambda picture: None) -> tuple[list
             turns.append({"role": "assistant", "text": item["plan"].get("memo") or "摆了一份方案。", "calls": []})
         elif kind == "submitted":
             events.append("他照方案点了开始生成")
+        elif kind == "decided":
+            events.append(f"他{'同意了' if item['agreed'] else '没同意'}你对《{item['title']}》的改法，稿子{'已经照着改好' if item['agreed'] else '一个字没动'}")
     turns = [turn for turn in turns if turn["role"] != "tools" or turn["results"]]  # 说了半句就被叫停的，没有结果可摆
     before = next(index for index, turn in enumerate(turns) if turn is newest)
     _put_away_old_drafts(turns[:before])
@@ -125,7 +128,7 @@ def _papers_now(state, conversation_id: str, said: dict) -> str:
     parts = []
     for paper in listed:
         versions = "；".join(f"{one['n']} {one['note'] or '没写'}{'（他自己改的）' if one['by'] == 'user' else ''}" for one in paper["versions"])
-        head = f'<paper id="{paper["id"]}" type="{PAPER_NAMES[paper["type"]]}" title="{paper["title"]}" version="{paper["version"]}" versions="{versions}">'
+        head = f'<paper id="{paper["id"]}" type="{PAPER_NAMES[paper["type"]]}" title="{paper["title"]}" version="{paper["version"]}" versions="{versions}"{LOCK if paper["locked"] else ""}>'
         if paper["id"] in in_full:
             content = state.papers.get(conversation_id, paper["id"])["content"]
             parts.append(f"{head}\n{to_text(paper['type'], content)}\n</paper>")
@@ -196,7 +199,7 @@ def _think(minds: list[ClaudeMind | GPTMind], system: str, turns: list[dict], be
     """走一步。前一家没成，换后一家接着办；只有一家的，再给它一次机会。回（这一步，接下来用哪几家，没成的原因）。"""
     problems: list[str] = []
     for number, mind in enumerate(minds if len(minds) > 1 else minds * 2):
-        job.show(text="", status="", tool="", written="")
+        job.show(text="", status="", thought="", tool="", written="")
         try:
             return mind.step(system, tool_specs(), turns, job.show, keep=before), minds[number:] or minds, problems
         except IntentError as error:

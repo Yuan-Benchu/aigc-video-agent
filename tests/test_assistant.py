@@ -240,9 +240,47 @@ def test_it_never_writes_over_what_the_person_just_changed(talk):
         return {"use": [("write_script", {**SCRIPT, "paper_id": "script-1", "change_note": "重写"})]}
 
     edit = ("edit_paper", {"paper_id": "script-1", "change_note": "改调子", "changes": [{"op": "set", "value": {"style": "冷调"}}]})
-    items = ask(talk, "重写一遍", person_edits_meanwhile, {"use": [("read_paper", {"paper_id": "script-1"})]}, {"use": [edit]}, {"say": "接着你改的写了。"})
-    refused, read, edited = [item for item in items if item["type"] == "step"]
-    assert not refused["ok"] and read["ok"] and edited["ok"] and edited["paper"]["title"] == "我起的名字"
+    items = ask(talk, "重写一遍", person_edits_meanwhile, {"use": [("read_paper", {"paper_id": "script-1"})]}, {"use": [edit]}, {"say": "改法摆出来了，你点同意我就改。"})
+    refused, read, asked = [item for item in items if item["type"] == "step"]
+    assert not refused["ok"] and read["ok"] and asked["ok"] and "paper" not in asked
+    assert "没有存" in json.dumps(talk.script.asked[-1]["messages"], ensure_ascii=False)
+
+    path, proposal = f"{talk.root}/papers/script-1", asked["proposal"]
+    now = talk.client.get(path).json()["paper"]
+    assert (now["title"], now["content"]["style"], now["proposal"]) == ("我起的名字", SCRIPT["style"], proposal["id"])
+    assert talk.client.get(f"{path}/proposals/{proposal['id']}").json()["paper"]["content"]["style"] == "冷调"
+    agreed = talk.client.post(f"{path}/proposals/{proposal['id']}", data={"agreed": "true"}).json()["paper"]
+    assert (agreed["title"], agreed["content"]["style"]) == ("我起的名字", "冷调")
+    assert talk.client.post(f"{path}/proposals/{proposal['id']}", data={"agreed": "true"}).status_code == 409  # 连点两下不会改两次
+    ask(talk, "谢了", {"say": "不客气。"})
+    assert "同意了你对《我起的名字》的改法" in last_words(talk) and "locked=" in last_words(talk)
+
+
+def hand_edit(talk, **cells):
+    path = f"{talk.root}/papers/script-1"
+    paper = talk.client.get(path).json()["paper"]
+    assert talk.client.put(path, data={"content": json.dumps({**paper["content"], **cells}), "base": paper["revision"]}).status_code == 200
+
+
+def test_it_cannot_get_around_the_lock_with_a_second_copy(talk):
+    ask(talk, "写", {"use": [("write_script", SCRIPT)]}, {"say": "好了。"})
+    hand_edit(talk, logline="我自己写的")
+    items = ask(talk, "拆分镜吧", {"use": [("write_script", SCRIPT)]}, {"use": [("write_script", {**SCRIPT, "title": "第二集"})]}, {"say": "好。"})
+    assert [item["ok"] for item in items if item["type"] == "step"] == [False, True]  # 同名的不许顶替，写下一集可以
+    assert talk.client.get(f"{talk.root}/papers/script-1").json()["paper"]["content"]["logline"] == "我自己写的"
+
+
+def test_a_storyboard_from_an_edited_script_uses_only_their_words(talk):
+    ask(talk, "写", {"use": [("write_script", SCRIPT)]}, {"say": "好了。"})
+    beats = json.loads(json.dumps(SCRIPT["beats"]))
+    beats[1]["lines"][0]["text"] = "我、我全款！"
+    hand_edit(talk, beats=beats)
+    shots = json.loads(json.dumps(BOARD["shots"]))
+    shots[1]["lines"][0]["text"] = "我、我全款！"
+    extra = [shots[0], {**shots[1], "lines": [*shots[1]["lines"], {"who": "女儿", "text": "真的假的", "manner": ""}]}]
+    items = ask(talk, "拆分镜", {"use": [("write_storyboard", BOARD)]}, {"use": [("write_storyboard", {**BOARD, "shots": extra})]},
+                {"use": [("write_storyboard", {**BOARD, "shots": shots})]}, {"say": "好了。"})
+    assert [item["ok"] for item in items if item["type"] == "step"] == [False, False, True]  # 照旧台词写的、多编一句的，都不收
 
 
 def test_two_tabs_editing_the_same_version_cannot_lose_each_others_words(talk):

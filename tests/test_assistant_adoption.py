@@ -28,7 +28,8 @@ def test_unsent_manual_and_same_ids_in_different_conversations(client):
     for conversation in (ID, OTHER):
         state.papers.save(conversation, "storyboard", storyboard(script_id=""), by="agent")
     state.papers.save(ID, "script", script(), by="user")
-    state.papers.save(ID, "script", script(title="助手润色"), by="agent", paper_id="script-1")
+    proposal = state.papers.propose(ID, "script-1", script(title="助手润色"), note="", base=1)
+    state.papers.decide(ID, "script-1", proposal["id"], True)
     state.papers.save(ID, "note", {"title": "", "text": "笔记"}, by="agent")
     open_project(state, ID, "storyboard-1")
     data = counts(client)

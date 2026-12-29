@@ -55,7 +55,7 @@ class Step:
     usage: dict
 
 
-# 边写边报：text 是正在说的话（到现在为止的整段），status 是它在想什么，tool 和 written 是正在填哪样工具、填到哪了
+# 边写边报：text 是正在说的话（到现在为止的整段），status 是它在想什么（一句短标题），thought 是它想的原话（DeepSeek 会送过来），tool 和 written 是正在填哪样工具、填到哪了
 Show = Callable[..., None]
 
 
@@ -197,7 +197,7 @@ class GPTMind:
             "reasoning": {"effort": EFFORT}, "include": ["reasoning.encrypted_content"],  # 不存在对方那里，它想到哪了就得自己带着
             "tools": [{"type": "function", "name": tool["name"], "description": tool["description"], "parameters": tool["input_schema"], "strict": False} for tool in tools],
         }
-        said, tool, written, payload = "", "", "", None
+        said, thought, tool, written, payload = "", "", "", "", None
         for event in self._client.events(body):
             kind = event["type"]
             if kind == "response.output_text.delta":
@@ -209,6 +209,9 @@ class GPTMind:
             elif kind == "response.function_call_arguments.delta":
                 written += event["delta"]
                 show(tool=tool, written=written)
+            elif kind == "response.reasoning_text.delta":
+                thought += event["delta"]
+                show(thought=thought)
             elif kind in ("response.completed", "response.incomplete", "response.failed"):
                 payload = event["response"]
             else:

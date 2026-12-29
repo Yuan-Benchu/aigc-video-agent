@@ -50,6 +50,20 @@ def restore_paper(conversation_id: str, paper_id: str, request: Request, version
     return {"paper": _run(lambda: request.app.state.papers.restore(conversation_id, paper_id, version, "user"))}
 
 
+@router.get("/{paper_id}/proposals/{proposal_id}")
+def read_proposal(conversation_id: str, paper_id: str, proposal_id: str, request: Request) -> dict:
+    return {"paper": _run(lambda: request.app.state.papers.proposed(conversation_id, paper_id, proposal_id))}
+
+
+@router.post("/{paper_id}/proposals/{proposal_id}")
+def decide_proposal(conversation_id: str, paper_id: str, proposal_id: str, request: Request, agreed: bool = Form(...)) -> dict:
+    """用户改过的稿子，助手要再改得他点头：这里就是那个「同意」和「不改」。"""
+    state = request.app.state
+    paper = _run(lambda: state.papers.decide(conversation_id, paper_id, proposal_id, agreed))
+    _run(lambda: state.conversations.decided(conversation_id, proposal_id, agreed, paper["title"]))
+    return {"paper": paper}
+
+
 @router.get("/{paper_id}/download")
 def download_paper(conversation_id: str, paper_id: str, request: Request) -> Response:
     paper = _run(lambda: request.app.state.papers.get(conversation_id, paper_id))
